@@ -105,7 +105,7 @@ public final class SubscriptionManagerNode implements SubscriptionManager, Named
         namedFeedSubscriptionMap.computeIfPresent(subscription, (k, i) -> {
             if (--i < 1) {
                 registeredNameEventFeedMap.values().forEach(e -> e.unSubscribe(eventProcessor, subscription));
-                return 1;
+                return null;
             }
             return i;
         });
