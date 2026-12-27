@@ -158,6 +158,36 @@ public class SubscriptionManagerNodeTest {
         manager.unSubscribeToNamedFeed("x");
         assertEquals(list("unsub x"), a.takeLog());
         assertEquals(list("unsub x"), b.takeLog());
+
+        manager.deRegisterEventFeedService(a, "A");
+        assertEquals(list("removeAll"), a.takeLog());
+        assertEquals(NOTHING, b.takeLog());
+    }
+
+    @Test
+    public void plainFeedSequence() {
+        LoggingPlainFeed a = new LoggingPlainFeed("A");
+        LoggingPlainFeed b = new LoggingPlainFeed("B");
+
+        manager.addEventProcessorFeed(a);
+        manager.subscribe("x");
+        manager.unSubscribe("x");
+        assertEquals(list("register", "sub x", "unsub x"), a.takeLog());
+
+        manager.addEventProcessorFeed(b);
+        assertEquals(list("register"), b.takeLog());
+
+        manager.subscribe("x");
+        assertEquals(list("sub x"), a.takeLog());
+        assertEquals(list("sub x"), b.takeLog());
+
+        manager.unSubscribe("x");
+        assertEquals(list("unsub x"), a.takeLog());
+        assertEquals(list("unsub x"), b.takeLog());
+
+        manager.removeEventProcessorFeed(a);
+        assertEquals(list("removeAll"), a.takeLog());
+        assertEquals(NOTHING, b.takeLog());
     }
 
     @Test
@@ -172,5 +202,162 @@ public class SubscriptionManagerNodeTest {
         assertEquals(list("unsub x"), a.takeLog());
         manager.unSubscribeToNamedFeed("x");
         assertEquals("an unknown subscription is ignored", NOTHING, a.takeLog());
+    }
+
+    // ---- detach exactly once ----------------------------------------------------------------------------------
+
+    @Test
+    public void deregisteredFeedIsDetachedOnceAndForgotten() {
+        LoggingFeed a = new LoggingFeed("A");
+        LoggingFeed b = new LoggingFeed("B");
+        manager.registerEventFeedService(a, "A");
+        manager.registerEventFeedService(b, "B");
+        manager.subscribeToNamedFeed("x");
+        a.takeLog();
+        b.takeLog();
+
+        manager.deRegisterEventFeedService(a, "A");
+        manager.deRegisterEventFeedService(a, "A");
+        assertEquals(list("removeAll"), a.takeLog());
+
+        manager.subscribeToNamedFeed("y");
+        manager.tearDown();
+        assertEquals(NOTHING, a.takeLog());
+        assertEquals(list("sub y", "removeAll"), b.takeLog());
+    }
+
+    @Test
+    public void removedPlainFeedIsDetachedOnceAndForgotten() {
+        LoggingPlainFeed a = new LoggingPlainFeed("A");
+        LoggingPlainFeed b = new LoggingPlainFeed("B");
+        manager.addEventProcessorFeed(a);
+        manager.addEventProcessorFeed(b);
+        manager.subscribe("x");
+        a.takeLog();
+        b.takeLog();
+
+        manager.removeEventProcessorFeed(a);
+        manager.removeEventProcessorFeed(a);
+        assertEquals(list("removeAll"), a.takeLog());
+
+        manager.subscribe("y");
+        manager.tearDown();
+        assertEquals(NOTHING, a.takeLog());
+        assertEquals(list("sub y", "removeAll"), b.takeLog());
+    }
+
+    @Test
+    public void removingAFeedThatWasNeverAddedDoesNothing() {
+        LoggingPlainFeed a = new LoggingPlainFeed("A");
+        manager.removeEventProcessorFeed(a);
+        LoggingFeed n = new LoggingFeed("N");
+        manager.deRegisterEventFeedService(n, "N");
+        assertEquals(NOTHING, a.takeLog());
+        assertEquals(NOTHING, n.takeLog());
+    }
+
+    @Test
+    public void namedFeedThatThrowsWhileDetachedIsStillDeregistered() {
+        LoggingFeed a = new LoggingFeed("A");
+        a.throwOn = "removeAll";
+        manager.registerEventFeedService(a, "A");
+        a.takeLog();
+
+        IllegalStateException thrown = assertThrows(IllegalStateException.class,
+                () -> manager.deRegisterEventFeedService(a, "A"));
+        assertEquals("A failed on removeAll", thrown.getMessage());
+        assertEquals(list("removeAll"), a.takeLog());
+
+        manager.subscribeToNamedFeed("x");
+        manager.deRegisterEventFeedService(a, "A");
+        manager.tearDown();
+        assertEquals(NOTHING, a.takeLog());
+
+        LoggingFeed replacement = new LoggingFeed("A2");
+        manager.registerEventFeedService(replacement, "A");
+        assertEquals("the name is free again", list("register"), replacement.takeLog());
+    }
+
+    @Test
+    public void plainFeedThatThrowsWhileDetachedIsStillRemoved() {
+        LoggingPlainFeed a = new LoggingPlainFeed("A");
+        a.throwOn = "removeAll";
+        manager.addEventProcessorFeed(a);
+        a.takeLog();
+
+        assertThrows(IllegalStateException.class, () -> manager.removeEventProcessorFeed(a));
+        assertEquals(list("removeAll"), a.takeLog());
+
+        manager.subscribe("x");
+        manager.removeEventProcessorFeed(a);
+        manager.tearDown();
+        assertEquals(NOTHING, a.takeLog());
+    }
+
+    // ---- deregistration is by name and feed -----------------------------------------------------------------
+
+    @Test
+    public void deregisteringANameWithAFeedThatIsNotBoundToItChangesNothing() {
+        LoggingFeed first = new LoggingFeed("first");
+        LoggingFeed second = new LoggingFeed("second");
+        manager.registerEventFeedService(first, "A");
+        manager.registerEventFeedService(second, "A");
+        first.takeLog();
+
+        manager.deRegisterEventFeedService(second, "A");
+        assertEquals(NOTHING, first.takeLog());
+        assertEquals(NOTHING, second.takeLog());
+
+        manager.subscribeToNamedFeed("x");
+        assertEquals("the first feed is still bound to the name", list("sub x"), first.takeLog());
+
+        manager.deRegisterEventFeedService(first, "A");
+        assertEquals(list("removeAll"), first.takeLog());
+        assertEquals(NOTHING, second.takeLog());
+    }
+
+    // ---- through a generated processor's service calls --------------------------------------------------------
+
+    @Test
+    public void processorServiceCallsRegisterAndDetachNamedFeeds() {
+        DefaultEventProcessor processor = new DefaultEventProcessor(new ObjectEventHandlerNode());
+        processor.init();
+        LoggingFeed a = new LoggingFeed("A");
+        LoggingFeed b = new LoggingFeed("B");
+        SubscriptionManager subscriptions = processor.getSubscriptionManager();
+
+        processor.registerService(new Service<NamedFeed>(a, NamedFeed.class, "A"));
+        assertSame(processor, a.subscriber);
+        subscriptions.subscribeToNamedFeed("x");
+        subscriptions.unSubscribeToNamedFeed("x");
+        assertEquals(list("register", "sub x", "unsub x"), a.takeLog());
+
+        processor.registerService(new Service<NamedFeed>(b, NamedFeed.class, "B"));
+        assertEquals(list("register"), b.takeLog());
+
+        subscriptions.subscribeToNamedFeed("x");
+        subscriptions.unSubscribeToNamedFeed("x");
+        assertEquals(list("sub x", "unsub x"), a.takeLog());
+        assertEquals(list("sub x", "unsub x"), b.takeLog());
+
+        processor.deRegisterService(new Service<NamedFeed>(a, NamedFeed.class, "A"));
+        processor.deRegisterService(new Service<NamedFeed>(a, NamedFeed.class, "A"));
+        assertEquals(list("removeAll"), a.takeLog());
+
+        processor.tearDown();
+        assertEquals(NOTHING, a.takeLog());
+        assertEquals(list("removeAll"), b.takeLog());
+    }
+
+    @Test
+    public void processorRemoveEventFeedDetachesThePlainFeed() {
+        DefaultEventProcessor processor = new DefaultEventProcessor(new ObjectEventHandlerNode());
+        processor.init();
+        LoggingPlainFeed a = new LoggingPlainFeed("A");
+        processor.addEventFeed(a);
+        processor.getSubscriptionManager().subscribe("x");
+        processor.removeEventFeed(a);
+        processor.tearDown();
+        assertEquals(list("register", "sub x", "removeAll"), a.takeLog());
     }
 }
