@@ -75,6 +75,10 @@ public final class SubscriptionManagerNode implements SubscriptionManager, Named
         });
     }
 
+    /**
+     * Binds the feed to the name and tells it about every current named subscription. The first feed registered
+     * under a name keeps it; a later feed under the same name is ignored until the first one is deregistered.
+     */
     @ServiceRegistered
     public void registerEventFeedService(NamedFeed eventFeed, String feedName) {
         if (!registeredNameEventFeedMap.containsKey(feedName)) {

@@ -294,7 +294,18 @@ public class SubscriptionManagerNodeTest {
         assertEquals(NOTHING, a.takeLog());
     }
 
-    // ---- deregistration is by name and feed -----------------------------------------------------------------
+    // ---- first registration under a name wins ----------------------------------------------------------------
+
+    @Test
+    public void secondFeedUnderARegisteredNameIsIgnored() {
+        LoggingFeed first = new LoggingFeed("first");
+        LoggingFeed second = new LoggingFeed("second");
+        manager.registerEventFeedService(first, "A");
+        manager.registerEventFeedService(second, "A");
+        manager.subscribeToNamedFeed("x");
+        assertEquals(list("register", "sub x"), first.takeLog());
+        assertEquals(NOTHING, second.takeLog());
+    }
 
     @Test
     public void deregisteringANameWithAFeedThatIsNotBoundToItChangesNothing() {
