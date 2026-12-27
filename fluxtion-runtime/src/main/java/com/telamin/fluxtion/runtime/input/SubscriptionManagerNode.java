@@ -15,9 +15,11 @@ import com.telamin.fluxtion.runtime.node.EventSubscription;
 import com.telamin.fluxtion.runtime.node.NamedNode;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public final class SubscriptionManagerNode implements SubscriptionManager, NamedNode {
 
@@ -42,19 +44,25 @@ public final class SubscriptionManagerNode implements SubscriptionManager, Named
         }
     }
 
+    /**
+     * Removes the feed and tells it to drop every subscription of this processor, unless the feed is still
+     * registered under a name. A feed that is not registered is ignored. The feed is removed before it is told, so a
+     * feed that throws is still removed.
+     */
     public void removeEventProcessorFeed(EventFeed eventProcessorFeed) {
-        registeredFeeds.remove(eventProcessorFeed);
+        int index = registeredFeeds.indexOf(eventProcessorFeed);
+        if (index >= 0) {
+            detachIfReleased(registeredFeeds.remove(index));
+        }
     }
 
     @Override
     public void subscribe(Object subscriptionId) {
-        subscriptionMap.compute(subscriptionId, (k, v) -> {
-            if (v == null) {
-                registeredFeeds.forEach(e -> e.subscribe(eventProcessor, subscriptionId));
-                return 1;
-            }
-            return ++v;
-        });
+        Integer count = subscriptionMap.get(subscriptionId);
+        subscriptionMap.put(subscriptionId, count == null ? 1 : count + 1);
+        if (count == null) {
+            tellEachFeed(registeredFeeds, e -> e.subscribe(eventProcessor, subscriptionId));
+        }
     }
 
     @Override
@@ -68,6 +76,10 @@ public final class SubscriptionManagerNode implements SubscriptionManager, Named
         });
     }
 
+    /**
+     * Binds the feed to the name and tells it about every current named subscription. The first feed registered
+     * under a name keeps it; a later feed under the same name is ignored until the first one is deregistered.
+     */
     @ServiceRegistered
     public void registerEventFeedService(NamedFeed eventFeed, String feedName) {
         if (!registeredNameEventFeedMap.containsKey(feedName)) {
@@ -79,20 +91,35 @@ public final class SubscriptionManagerNode implements SubscriptionManager, Named
         }
     }
 
+    /**
+     * Unbinds the feed from the name and tells it to drop every subscription of this processor, unless the feed is
+     * still registered under another name or as a plain feed. Nothing happens unless this feed is the one bound to
+     * the name: a feed that was ignored because the name was already taken does not unbind the feed that holds it.
+     * The feed is unbound before it is told, so a feed that throws is still unbound.
+     */
     @ServiceDeregistered
     public void deRegisterEventFeedService(NamedFeed eventFeed, String feedName) {
-        registeredNameEventFeedMap.remove(feedName);
+        NamedFeed registered = registeredNameEventFeedMap.get(feedName);
+        if (registered != null && registered.equals(eventFeed)) {
+            registeredNameEventFeedMap.remove(feedName);
+            detachIfReleased(registered);
+        }
+    }
+
+    /** Tells a feed this node has just let go of to drop this processor's subscriptions, once it holds it nowhere. */
+    private void detachIfReleased(EventFeed feed) {
+        if (!registeredFeeds.contains(feed) && !registeredNameEventFeedMap.containsValue(feed)) {
+            feed.removeAllSubscriptions(eventProcessor);
+        }
     }
 
     @Override
     public void subscribeToNamedFeed(EventSubscription<?> subscription) {
-        namedFeedSubscriptionMap.compute(subscription, (k, v) -> {
-            if (v == null) {
-                registeredNameEventFeedMap.values().forEach(e -> e.subscribe(eventProcessor, subscription));
-                return 1;
-            }
-            return ++v;
-        });
+        Integer count = namedFeedSubscriptionMap.get(subscription);
+        namedFeedSubscriptionMap.put(subscription, count == null ? 1 : count + 1);
+        if (count == null) {
+            tellEachFeed(registeredNameEventFeedMap.values(), e -> e.subscribe(eventProcessor, subscription));
+        }
     }
 
     @Override
@@ -105,7 +132,7 @@ public final class SubscriptionManagerNode implements SubscriptionManager, Named
         namedFeedSubscriptionMap.computeIfPresent(subscription, (k, i) -> {
             if (--i < 1) {
                 registeredNameEventFeedMap.values().forEach(e -> e.unSubscribe(eventProcessor, subscription));
-                return 1;
+                return null;
             }
             return i;
         });
@@ -123,6 +150,29 @@ public final class SubscriptionManagerNode implements SubscriptionManager, Named
         //
         registeredNameEventFeedMap.values().forEach(e -> e.removeAllSubscriptions(eventProcessor));
         namedFeedSubscriptionMap.clear();
+    }
+
+    /**
+     * Calls every feed, even when one throws. The subscription is recorded before the feeds are told, so a retry
+     * after a failure does not tell any feed twice. The first exception is rethrown after the last feed, with any
+     * later ones added to it as suppressed.
+     */
+    private static <F> void tellEachFeed(Collection<F> feeds, Consumer<F> call) {
+        RuntimeException failure = null;
+        for (F feed : feeds) {
+            try {
+                call.accept(feed);
+            } catch (RuntimeException e) {
+                if (failure == null) {
+                    failure = e;
+                } else if (failure != e) {
+                    failure.addSuppressed(e);
+                }
+            }
+        }
+        if (failure != null) {
+            throw failure;
+        }
     }
 
     @Override
