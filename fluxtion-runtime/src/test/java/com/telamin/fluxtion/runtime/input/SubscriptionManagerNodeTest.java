@@ -316,6 +316,66 @@ public class SubscriptionManagerNodeTest {
         assertEquals(NOTHING, second.takeLog());
     }
 
+    // ---- a feed that throws part-way through a subscribe ------------------------------------------------------
+
+    @Test
+    public void namedSubscribeTellsEveryFeedOnceWhenOneThrows() {
+        LoggingFeed good = new LoggingFeed("good");
+        LoggingFeed bad = new LoggingFeed("bad");
+        bad.throwOn = "sub";
+        bad.throwsLeft = 1;
+        manager.registerEventFeedService(good, "good");
+        manager.registerEventFeedService(bad, "bad");
+        good.takeLog();
+        bad.takeLog();
+
+        IllegalStateException thrown = assertThrows(IllegalStateException.class,
+                () -> manager.subscribeToNamedFeed("x"));
+        assertEquals("bad failed on sub", thrown.getMessage());
+        assertEquals(list("sub x"), good.takeLog());
+        assertEquals(list("sub x"), bad.takeLog());
+
+        manager.subscribeToNamedFeed("x");
+        assertEquals("a retry does not subscribe a feed twice", NOTHING, good.takeLog());
+        assertEquals(NOTHING, bad.takeLog());
+
+        manager.unSubscribeToNamedFeed("x");
+        manager.unSubscribeToNamedFeed("x");
+        assertEquals(list("unsub x"), good.takeLog());
+        assertEquals(list("unsub x"), bad.takeLog());
+    }
+
+    @Test
+    public void plainSubscribeTellsEveryFeedOnceWhenOneThrows() {
+        LoggingPlainFeed good = new LoggingPlainFeed("good");
+        LoggingPlainFeed bad = new LoggingPlainFeed("bad");
+        LoggingPlainFeed alsoBad = new LoggingPlainFeed("alsoBad");
+        bad.throwOn = "sub";
+        bad.throwsLeft = 1;
+        alsoBad.throwOn = "sub";
+        alsoBad.throwsLeft = 1;
+        manager.addEventProcessorFeed(bad);
+        manager.addEventProcessorFeed(good);
+        manager.addEventProcessorFeed(alsoBad);
+        good.takeLog();
+        bad.takeLog();
+        alsoBad.takeLog();
+
+        IllegalStateException thrown = assertThrows(IllegalStateException.class, () -> manager.subscribe("x"));
+        assertEquals("the first failure is reported", "bad failed on sub", thrown.getMessage());
+        assertEquals(1, thrown.getSuppressed().length);
+        assertEquals("alsoBad failed on sub", thrown.getSuppressed()[0].getMessage());
+        assertEquals(list("sub x"), good.takeLog());
+
+        manager.subscribe("x");
+        assertEquals(NOTHING, good.takeLog());
+        manager.unSubscribe("x");
+        manager.unSubscribe("x");
+        assertEquals(list("unsub x"), good.takeLog());
+        assertEquals(list("sub x", "unsub x"), bad.takeLog());
+        assertEquals(list("sub x", "unsub x"), alsoBad.takeLog());
+    }
+
     // ---- through a generated processor's service calls --------------------------------------------------------
 
     @Test
