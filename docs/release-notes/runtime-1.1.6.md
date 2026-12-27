@@ -8,7 +8,8 @@ Mongoose to 1.3.1 in the same change.
 
 If you import `fluxtion-bom`, check which Mongoose you get: the BOM releases from 1.0.85 up to and including 1.0.93
 manage Mongoose at 1.1.2. A Mongoose dependency written without a version then resolves to 1.1.2. Put version 1.3.1
-on the Mongoose dependency, or in your own `dependencyManagement`.
+on the Mongoose dependency, or in your own `dependencyManagement`. [BOM 1.0.94](bom-1.0.94.md) manages this runtime
+and Mongoose 1.3.1 together.
 
 With Mongoose 1.3.0 and this runtime, a processor that unsubscribes from one named feed is cut off from **all** of its
 named feeds, every time it does so. With runtime 1.1.4 or 1.1.5 this already happened, but only the first time.
@@ -85,8 +86,8 @@ Compiler 1.0.93, released separately, fixes two faults in generated source; thos
   compiler 1.0.92 and 1.0.93.
 - The `fluxtion-bom` releases up to and including 1.0.93 manage `fluxtion-runtime` at 1.1.4. If you import the BOM,
   declare `fluxtion-runtime` 1.1.6 yourself (a version in your own `dependencyManagement`, or on the dependency
-  itself) until a BOM release moves to 1.1.6. The same BOM releases from 1.0.85 manage Mongoose at 1.1.2; see the
-  first section.
+  itself), or import [BOM 1.0.94](bom-1.0.94.md), which manages 1.1.6. The same BOM releases from 1.0.85 manage
+  Mongoose at 1.1.2; see the first section.
 
 ## Known limits, unchanged in this release
 
