@@ -108,7 +108,7 @@ unregisters from the previous dispatcher, so a node reused by another processor 
 - **Callback payloads:** `CallBackNode` and `AbstractCallbackNode` payloads are discarded with a failed cycle
   (`QueuedPayloadOwner` / `QueuedPayloadRegistry`).
 
-## Retrying audit publication (runtime 1.1.5, unreleased)
+## Retrying audit publication (runtime 1.1.5)
 
 A completed text or binary audit record keeps its first end time and close result
 when publication is retried after a listener throws. `EventLogManager.processingComplete()`
