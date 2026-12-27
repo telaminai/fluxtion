@@ -257,6 +257,42 @@ public class SubscriptionManagerNodeTest {
     }
 
     @Test
+    public void feedHeldUnderTwoNamesIsDetachedWhenTheLastNameGoes() {
+        LoggingFeed a = new LoggingFeed("A");
+        manager.registerEventFeedService(a, "A");
+        manager.registerEventFeedService(a, "A2");
+        a.takeLog();
+
+        manager.deRegisterEventFeedService(a, "A");
+        assertEquals("still held under A2", NOTHING, a.takeLog());
+        manager.deRegisterEventFeedService(a, "A2");
+        assertEquals(list("removeAll"), a.takeLog());
+        manager.tearDown();
+        assertEquals(NOTHING, a.takeLog());
+    }
+
+    @Test
+    public void feedHeldAsPlainAndNamedIsDetachedWhenTheLastHoldGoes() {
+        LoggingFeed a = new LoggingFeed("A");
+        manager.addEventProcessorFeed(a);
+        manager.registerEventFeedService(a, "A");
+        a.takeLog();
+
+        manager.removeEventProcessorFeed(a);
+        assertEquals("still held under A", NOTHING, a.takeLog());
+        manager.deRegisterEventFeedService(a, "A");
+        assertEquals(list("removeAll"), a.takeLog());
+
+        manager.registerEventFeedService(a, "A");
+        manager.addEventProcessorFeed(a);
+        a.takeLog();
+        manager.deRegisterEventFeedService(a, "A");
+        assertEquals("still held as a plain feed", NOTHING, a.takeLog());
+        manager.removeEventProcessorFeed(a);
+        assertEquals(list("removeAll"), a.takeLog());
+    }
+
+    @Test
     public void namedFeedThatThrowsWhileDetachedIsStillDeregistered() {
         LoggingFeed a = new LoggingFeed("A");
         a.throwOn = "removeAll";

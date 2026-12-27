@@ -45,13 +45,14 @@ public final class SubscriptionManagerNode implements SubscriptionManager, Named
     }
 
     /**
-     * Removes the feed and tells it to drop every subscription of this processor. A feed that is not registered is
-     * ignored. The feed is removed before it is told, so a feed that throws is still removed.
+     * Removes the feed and tells it to drop every subscription of this processor, unless the feed is still
+     * registered under a name. A feed that is not registered is ignored. The feed is removed before it is told, so a
+     * feed that throws is still removed.
      */
     public void removeEventProcessorFeed(EventFeed eventProcessorFeed) {
         int index = registeredFeeds.indexOf(eventProcessorFeed);
         if (index >= 0) {
-            registeredFeeds.remove(index).removeAllSubscriptions(eventProcessor);
+            detachIfReleased(registeredFeeds.remove(index));
         }
     }
 
@@ -91,17 +92,24 @@ public final class SubscriptionManagerNode implements SubscriptionManager, Named
     }
 
     /**
-     * Unbinds the feed from the name and tells it to drop every subscription of this processor. Nothing happens
-     * unless this feed is the one bound to the name: a feed that was ignored because the name was already taken
-     * does not unbind the feed that holds it. The feed is unbound before it is told, so a feed that throws is still
-     * unbound.
+     * Unbinds the feed from the name and tells it to drop every subscription of this processor, unless the feed is
+     * still registered under another name or as a plain feed. Nothing happens unless this feed is the one bound to
+     * the name: a feed that was ignored because the name was already taken does not unbind the feed that holds it.
+     * The feed is unbound before it is told, so a feed that throws is still unbound.
      */
     @ServiceDeregistered
     public void deRegisterEventFeedService(NamedFeed eventFeed, String feedName) {
         NamedFeed registered = registeredNameEventFeedMap.get(feedName);
         if (registered != null && registered.equals(eventFeed)) {
             registeredNameEventFeedMap.remove(feedName);
-            registered.removeAllSubscriptions(eventProcessor);
+            detachIfReleased(registered);
+        }
+    }
+
+    /** Tells a feed this node has just let go of to drop this processor's subscriptions, once it holds it nowhere. */
+    private void detachIfReleased(EventFeed feed) {
+        if (!registeredFeeds.contains(feed) && !registeredNameEventFeedMap.containsValue(feed)) {
+            feed.removeAllSubscriptions(eventProcessor);
         }
     }
 
