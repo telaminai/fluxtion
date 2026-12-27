@@ -147,6 +147,28 @@ public class NamedFeedEventImplSequenceTest {
     }
 
     @Test
+    public void tableNeverAppliesANegativeSequenceNumber_constructorWithoutTopic() {
+        assertNegativeNeverApplied(WITHOUT_TOPIC);
+    }
+
+    @Test
+    public void tableNeverAppliesANegativeSequenceNumber_constructorWithTopic() {
+        assertNegativeNeverApplied(WITH_TOPIC);
+    }
+
+    /** A table starts below 0, so an event numbered -1 or lower is ignored even when it is the first. */
+    private static void assertNegativeNeverApplied(Events events) {
+        Table table = new Table();
+        table.send(events.event(-1, new City("LONDON", 1)));
+        table.send(events.event(Long.MIN_VALUE, new City("PARIS", 2)));
+        assertEquals(map(), table.contents());
+
+        table.send(events.event(0, new City("ROME", 3)));
+        table.send(events.event(-1, new City("LONDON", 4)));
+        assertEquals(map("ROME", "ROME:3"), table.contents());
+    }
+
+    @Test
     public void tableAppliesDeletesBySequence() {
         Table table = new Table();
         table.send(WITHOUT_TOPIC.event(5, new City("LONDON", 1)));

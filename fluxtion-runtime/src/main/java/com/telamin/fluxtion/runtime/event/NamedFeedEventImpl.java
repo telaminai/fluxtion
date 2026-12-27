@@ -31,7 +31,9 @@ public class NamedFeedEventImpl<T> extends DefaultEvent implements NamedFeedEven
      * An event of the named feed with no topic, carrying {@code sequenceNumber} as given.
      *
      * @param filterId       the feed name, also the event's filter
-     * @param sequenceNumber the event's sequence number
+     * @param sequenceNumber the event's sequence number. A {@link com.telamin.fluxtion.runtime.node.NamedFeedTableNode}
+     *                       applies only an event numbered higher than the last one it applied, and starts below 0,
+     *                       so it never applies an event numbered -1 or lower
      * @param data           the event's data
      */
     public NamedFeedEventImpl(String filterId, long sequenceNumber, T data) {
