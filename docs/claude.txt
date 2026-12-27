@@ -10,7 +10,7 @@ This file is the canonical author-orientation document maintained by Telamin AI.
 Current runtime, builder-api, builder, BOM and starter releases are published to the Fluxtion public repository, https://repo.repsy.io/mvn/fluxtion/fluxtion-public - declare it. Maven Central has only an outdated 1.0.9 runtime and builder and no BOM; the `fluxtion-maven-plugin` is published to Maven Central.
 <!-- /fluxtion:repository-note -->
 
-- BOM `com.telamin.fluxtion:fluxtion-bom:1.0.91`, builder `com.telamin.fluxtion:fluxtion-builder:1.0.91`, runtime `com.telamin.fluxtion:fluxtion-runtime:1.1.4`.
+- BOM `com.telamin.fluxtion:fluxtion-bom:1.0.91`, builder `com.telamin.fluxtion:fluxtion-builder:1.0.91`, runtime `com.telamin.fluxtion:fluxtion-runtime:1.1.6`.
 - JBang: `//REPOS mavencentral,fluxtion=https://repo.repsy.io/mvn/fluxtion/fluxtion-public` then `//DEPS com.telamin.fluxtion:fluxtion-builder:1.0.91`.
 
 <!-- fluxtion:remote-build-note - generated from mkdocs.yml extra: by scripts/check-doc-versions.py --write; edit there -->
