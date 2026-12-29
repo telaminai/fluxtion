@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-const root=path.resolve(import.meta.dirname,'..'),site=path.resolve(root,process.argv.find(x=>x.startsWith('--site='))?.split('=',2)[1]||'site-preview');
+const root=path.resolve(import.meta.dirname,'..'),site=path.resolve(root,process.argv.find(x=>x.startsWith('--site='))?.split('=',2)[1]||'site');
 const data=JSON.parse(fs.readFileSync(path.join(site,'search/search_index.json'),'utf8'));
 const roots=data.docs.filter(x=>!x.location.includes('#'));
 assert.equal(roots.length,98);assert.equal(new Set(roots.map(x=>x.location)).size,98);

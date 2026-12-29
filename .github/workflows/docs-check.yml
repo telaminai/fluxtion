@@ -54,15 +54,17 @@ jobs:
         run: |
           python scripts/check_versions.py
           python scripts/check_example_gate.py
+          python scripts/check_link_policy.py
 
       - name: Build and check public site
         run: |
-          mkdocs build --strict -f mkdocs.public-candidate.yml -d site
-          python scripts/check_site.py --public --site=site
+          mkdocs build --strict
+          python scripts/check_site.py --site=site
           node scripts/check_search.mjs --site=site
+          python scripts/sync_legacy_claude.py --check
 
       - name: Check public links and artifact availability
-        run: python scripts/check_external_links.py --site=site
+        run: python scripts/check_external_links.py --site=site --third-party=warn
 
       - name: Save check reports
         if: always()

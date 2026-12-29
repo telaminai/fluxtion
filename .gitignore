@@ -56,5 +56,5 @@ __pycache__/
 /.venv-docs/
 
 # The Build guides are authored documentation, not build output.
-!/draft-docs/build/
-!/draft-docs/build/**
+!/docs-site/build/
+!/docs-site/build/**

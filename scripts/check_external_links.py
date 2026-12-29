@@ -44,10 +44,33 @@ def public_url(url):
         return bool(host and '.' in host)
 
 
+def owned_address(url):
+    parsed = urlsplit(url)
+    host = (parsed.hostname or '').lower()
+    if host in ('telaminai.github.io', 'fluxtion-playground.dev', 'telamin.com', 'www.telamin.com'):
+        return True
+    if host in ('github.com', 'raw.githubusercontent.com'):
+        return parsed.path.split('/')[1:2] == ['telaminai']
+    if host == 'repo.repsy.io':
+        return parsed.path.startswith('/mvn/fluxtion/')
+    return False
+
+
+def problem_level(result, third_party='warn'):
+    if result['status'] == 'passed':
+        return None
+    if (result['status'] == 'refused-non-public-url' or result['kind'] == 'artifact'
+            or owned_address(result['url']) or third_party == 'fail'):
+        return 'error'
+    return 'warning'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--site', default='site')
     parser.add_argument('--workers', type=int, default=6)
+    parser.add_argument('--third-party', choices=('warn', 'fail'), default='warn',
+                        help='Warnings do not block a release; owned links and artifacts always must pass.')
     args = parser.parse_args()
     site = ROOT / args.site
     reports = ROOT / 'build-reports'
@@ -131,18 +154,25 @@ def main():
         futures = [executor.submit(check, url) for url in sorted(targets)]
         for future in as_completed(futures):
             result = future.result()
+            result['severity'] = problem_level(result, args.third_party)
+            result['required'] = result['kind'] == 'artifact' or owned_address(result['url'])
             results.append(result)
-            if result['status'] != 'passed':
-                print(json.dumps({key: result[key] for key in ('url', 'status', 'http_status')}), flush=True)
+            if result['severity']:
+                message = json.dumps({key: result[key] for key in ('url', 'status', 'http_status')})
+                escaped = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                print(f"::{result['severity']}::{escaped}", flush=True)
             if len(results) % 25 == 0:
                 print(f'Checked {len(results)}/{len(targets)} public URLs', flush=True)
     results.sort(key=lambda item: item['url'])
-    failures = [r for r in results if r['status'] != 'passed']
+    failures = [r for r in results if r['severity'] == 'error']
+    warnings = [r for r in results if r['severity'] == 'warning']
     unchecked = [{'url': r['url'], **fragment} for r in results for fragment in r.get('fragments', [])
                  if fragment['status'].endswith('not-checked')]
     report = {'checked_at': datetime.now(timezone.utc).isoformat(), 'requests_authenticated': False,
-              'urls_checked': len(results), 'passed': len(results) - len(failures),
-              'failed': len(failures), 'unverified_fragments': unchecked, 'results': results}
+              'urls_checked': len(results), 'passed': len(results) - len(failures) - len(warnings),
+              'failed': len(failures), 'warnings': len(warnings), 'third_party_policy': args.third_party,
+              'required_targets': sum(r['required'] for r in results),
+              'unverified_fragments': unchecked, 'results': results}
     (reports / 'EXTERNAL-LINK-CHECKS.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps({key: value for key, value in report.items() if key not in ('results', 'unverified_fragments')}, indent=2))
     return bool(failures)

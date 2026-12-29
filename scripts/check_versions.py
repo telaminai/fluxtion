@@ -1,6 +1,6 @@
 from pathlib import Path
 import json,re,hashlib
-root=Path(__file__).resolve().parents[1];p=root;d=p/'draft-docs'
+root=Path(__file__).resolve().parents[1];p=root;d=p/'docs-site'
 pins={'fluxtion-runtime':'1.2.0','fluxtion-builder':'1.1.0','fluxtion-builder-api':'1.2.0','fluxtion-bom':'1.1.0','fluxtion-maven-plugin':'1.3.5'}
 versions=(d/'reference/versions.md').read_text()
 for artifact,version in pins.items():assert f'`com.telamin.fluxtion:{artifact}` | **{version}**' in versions,artifact

@@ -1,8 +1,3 @@
-# Prepared for a later authorised release build; this file does not publish.
+# Compatibility alias. mkdocs.yml is the public build configuration.
 INHERIT: mkdocs.yml
-site_url: https://telaminai.github.io/fluxtion/
 site_dir: site-public-candidate
-extra:
-  generator: false
-  private_preview: false
-copyright: Fluxtion

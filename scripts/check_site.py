@@ -4,8 +4,8 @@ from urllib.parse import urlsplit, unquote
 import json, re, hashlib, runpy, sys
 
 root=Path(__file__).resolve().parents[1]
-public_candidate='--public' in sys.argv
-site=root/next((a.split('=',1)[1] for a in sys.argv if a.startswith('--site=')),'site-preview')
+public_candidate='--preview' not in sys.argv
+site=root/next((a.split('=',1)[1] for a in sys.argv if a.startswith('--site=')),'site' if public_candidate else 'site-preview')
 class Page(HTMLParser):
     def __init__(self):
         super().__init__(); self.ids=set(); self.refs=[]; self.assets=[]
@@ -49,7 +49,7 @@ paths=list(leaves(nav))
 assert len(paths)==len(set(paths))==98
 written=[];placeholders=[]
 for path in paths:
-    md=(root/'draft-docs'/path).read_text()
+    md=(root/'docs-site'/path).read_text()
     (placeholders if 'not written yet' in md.lower() else written).append(path)
     target=site/(path[:-3]+('/index.html' if not path.endswith('index.md') else '.html'))
     if path.endswith('index.md'):target=site/path.replace('.md','.html')
