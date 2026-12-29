@@ -60,6 +60,7 @@ jobs:
           python scripts/check_example_gate.py
           python scripts/check_link_policy.py
           python scripts/check_javadoc_validation.py
+          python scripts/check_assistant_guide.py
 
       - name: Build and check public site
         run: |

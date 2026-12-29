@@ -56,3 +56,5 @@ Changing the graph requires regeneration on the hosted compiler and a one-time b
 Keep the starter's included versions together. Its [versions, platform and recorded results](../test/evidence.md#java-scaffold) are on the evidence page; they differ from the newer first processor.
 
 [Understand what Fluxtion does →](../understand/what-fluxtion-does.md) · [Read the execution rules →](../rules/index.md)
+
+On GitHub: [examples](https://github.com/telaminai/fluxtion-examples), [Mongoose](https://github.com/telaminai/mongoose) and [report an issue](https://github.com/telaminai/fluxtion/issues).

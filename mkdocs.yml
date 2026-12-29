@@ -1,6 +1,8 @@
 site_name: Fluxtion
 site_description: Declare dependencies. Compile the calling order. Check the result.
 site_url: https://telaminai.github.io/fluxtion/
+repo_url: https://github.com/telaminai/fluxtion
+repo_name: telaminai/fluxtion
 docs_dir: docs-site
 site_dir: site
 use_directory_urls: true

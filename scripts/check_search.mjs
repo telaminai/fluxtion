@@ -20,11 +20,13 @@ await listener({data:{type:0,data:{...data,options:{suggest:true}}}});assert.equ
 const queries=[['lifecycle','run/lifecycle/'],['buffer','run/events/'],['FLX-1007','troubleshooting/errors/FLX-1007/'],['Mongoose','run/mongoose/'],['performance','reference/performance/'],['group','build/groups/'],['runInEventCycle','rules/extensions/'],['sign-in','build/sign-in/'],['first processor','start/first-processor/']];
 const results=[];
 for(const [query,target] of queries){await listener({data:{type:2,data:query}});assert.equal(response.type,3);const locations=response.data.items.slice(0,10).flat().map(x=>x.location);assert.ok(locations.some(x=>x.split('#')[0]===target),query+' misses '+target);results.push({query,target,rank:response.data.items.findIndex(group=>group.some(x=>x.location.split('#')[0]===target))+1});}
-const routes=JSON.parse(fs.readFileSync(path.join(root,'build-reports/LEGACY-ROUTE-CHECKS.json'),'utf8'));let redirectTests=0;
+const routes=JSON.parse(fs.readFileSync(path.join(root,'build-reports/LEGACY-ROUTE-CHECKS.json'),'utf8'));let redirectTests=0,plainLinkTests=0;
 for(const route of routes){
  assert.ok(fs.existsSync(path.join(site,route.source,'index.html')));
  if(route.action==='retained')continue;
  const html=fs.readFileSync(path.join(site,route.source,'index.html'),'utf8');const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+ const full='https://telaminai.github.io/fluxtion/'+route.target;
+ assert.ok(html.includes('<body><p>This page has moved to <a href="'+full+'">'+full+'</a>.</p>'),route.source+' has no first-body absolute destination link');plainLinkTests++;
  for(const [hash,target] of [['',route.target],['removed-legacy-heading',route.target],...Object.entries(route.anchors)]){
   const base='http://127.0.0.1:8123/fluxtion/';let actual;const href=base+route.source+'?ref=old#'+encodeURIComponent(hash);
   const location={href,search:'?ref=old',hash:'#'+encodeURIComponent(hash),replace:value=>actual=value};
@@ -32,5 +34,5 @@ for(const route of routes){
   assert.equal(result.pathname,expected.pathname,route.source+' '+hash);assert.equal(result.hash,expected.hash);assert.equal(result.search,'?ref=old');redirectTests++;
  }
 }
-const report={searchWorker:worker,authoredPages:roots.length,queries:results,legacyPaths:routes.length,redirects:routes.filter(x=>x.action==='redirect').length,retained:routes.filter(x=>x.action==='retained').length,redirectTests,networkAccess:false};
+const report={searchWorker:worker,authoredPages:roots.length,queries:results,legacyPaths:routes.length,redirects:routes.filter(x=>x.action==='redirect').length,retained:routes.filter(x=>x.action==='retained').length,redirectTests,plainLinkTests,networkAccess:false};
 fs.writeFileSync(path.join(root,'build-reports/SEARCH-REDIRECT-CHECKS.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
