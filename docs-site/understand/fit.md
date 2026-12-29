@@ -1,5 +1,7 @@
 # When to use Fluxtion
 
+Read this if you are deciding whether Fluxtion suits your application’s responsibilities and constraints.
+
 <p class="lead">Consider Fluxtion when keeping dependent calculations in the right order has become a recurring part of changing your application.</p>
 
 ## A useful fit

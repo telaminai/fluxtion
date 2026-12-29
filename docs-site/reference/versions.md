@@ -31,7 +31,7 @@ The Fluxtion public repository is `https://repo.repsy.io/mvn/fluxtion/fluxtion-p
 | [Execution rules](../rules/index.md) | Runtime 1.2.0; compiler 1.1.0 | Published worked-case execution evidence, with [known limits](limits.md) |
 | Binary reader compatibility | Runtime 1.2.0 / Analyser 1.43.0 or later | [1.43.0](https://github.com/telaminai/fluxtionauditlog-analyser/releases/tag/v1.43.0) fixes the exception and consecutive-call display problems in 1.42.3 |
 
-The original Analyser pictures use version 1.42.3; the server-console pictures use Mongoose 1.4.0. Check reader compatibility separately from processor and host compatibility.
+The original Analyser pictures use version 1.42.3; the server-console pictures use Mongoose 1.4.0. The [first price-warning conversation](../start/with-claude.md#4-investigate-the-first-warning) uses plugin 0.1.10 and Analyser 1.43.0. Check reader compatibility separately from processor and host compatibility.
 
 ## Java and upgrades
 

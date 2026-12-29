@@ -8,6 +8,7 @@ hide:
 <h1>Deterministic execution.<br>Automated and compiled.</h1>
 <p class="hero-lead">Published rules. Predictable behaviour. Audit records that show what ran.</p>
 <p class="hero-note">Describe your application in ordinary words. AI helps you build it. Compiled Java runs it, following published rules.</p>
+<p class="hero-note">For the business overview, see <a href="https://telamin.com/">Telamin</a>.</p>
 <div class="hero-actions"><a class="primary-link" href="from-words-to-system/">See how it works <span aria-hidden="true">→</span></a><a class="secondary-link" href="rules/">Explore the thirteen rules <span aria-hidden="true">↗</span></a></div>
 </div>
 
@@ -64,7 +65,7 @@ The unchanged price produces no further risk calculation. [Run your first proces
 
 <div class="section-intro"><span class="eyebrow">TWO WAYS TO BEGIN</span><h2>Start where you work.</h2></div>
 <div class="start-grid">
-<a class="start-card" href="start/with-claude/"><span class="card-kicker">01 / WITH AN ASSISTANT</span><h3>Claude on a Mac <span>↗</span></h3><p>Describe your business rules. Build a small application. In the Analyser, ask, and your assistant shows you the record.</p><span class="card-meta">Describe · build · investigate</span></a>
+<a class="start-card" href="start/with-claude/"><span class="card-kicker">01 / WITH AN ASSISTANT</span><h3>Claude on a Mac <span>↗</span></h3><p>Describe your business rules. Build a small application. In the Analyser, ask, and your assistant shows you the record.</p><p>For Linux, Windows or another assistant, see the Java and Maven route; its recorded build was checked on macOS.</p><span class="card-meta">Describe · build · investigate</span></a>
 <a class="start-card" href="start/by-hand/"><span class="card-kicker">02 / WITH YOUR OWN TOOLS</span><h3>Java and Maven <span>↗</span></h3><p>Download the starter, build its included processor and check six concrete outputs with your own tools.</p><span class="card-meta">Download · build · check</span></a>
 </div>
 

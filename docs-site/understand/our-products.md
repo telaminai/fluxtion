@@ -1,5 +1,7 @@
 # We build our own products with it
 
+Read this if you want to see how Mongoose and the Analyser use Fluxtion in real products.
+
 <p class="lead">A server’s control plane. A desktop application’s state. Two uses of the same approach.</p>
 
 Mongoose uses Fluxtion to coordinate decisions inside each processor group. The Analyser uses it to manage the state of its running desktop application. Both keep decision-making visible, and perform requested effects at an explicit host boundary.

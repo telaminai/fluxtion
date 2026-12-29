@@ -7,7 +7,8 @@ const data=JSON.parse(fs.readFileSync(path.join(site,'search/search_index.json')
 const roots=data.docs.filter(x=>!x.location.includes('#'));
 const nav=JSON.parse(fs.readFileSync(path.join(root,'mkdocs.yml'),'utf8').split('nav: ')[1]);
 const leaves=x=>typeof x==='string'?[x]:Object.values(x).flatMap(leaves);
-const authored=leaves(nav).map(x=>x==='index.md'?'':x.endsWith('/index.md')?x.slice(0,-8):x.slice(0,-3)+'/');
+const offMenu=['maintainers/docs.md'];
+const authored=[...leaves(nav),...offMenu].map(x=>x==='index.md'?'':x.endsWith('/index.md')?x.slice(0,-8):x.slice(0,-3)+'/');
 assert.deepEqual(roots.map(x=>x.location).sort(),authored.sort());
 assert.equal(new Set(roots.map(x=>x.location)).size,authored.length);
 assert.ok(roots.every(x=>!x.location.startsWith('api/')));

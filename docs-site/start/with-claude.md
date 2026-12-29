@@ -6,7 +6,7 @@ Claude can help turn your rules into components while Fluxtion compiles their co
 
 This is the first small step in [From words to a system](../from-words-to-system.md), the full build-and-check loop.
 
-Automatic setup is for macOS; on Windows and Linux, [start by hand](by-hand.md).
+For Linux, Windows or another assistant, see the [Java and Maven route](by-hand.md); its recorded build was checked on macOS.
 
 ## 1. Install, then ask
 
@@ -37,38 +37,37 @@ Then ask:
 
 Check that its answer matches your window. An empty project is fine. Installed is not the same as connected. The plugin supplies the connection; there is no need to register Claude Code again through the app's Set up AI menu.
 
-## 3. Get a project and run its example
+<span id="3-get-a-project-and-run-its-example"></span>
+<span id="4-describe-the-first-useful-slice"></span>
 
-> Create a new project from the Java authoring starter. Read its CLAUDE.md, run tools/context.sh and follow the project's instructions. Build and run the included example unchanged before making any changes.
+## 3. Describe a small project
 
-You can also invoke `/fluxtion-analyser:new-project`. Restart Claude Code inside the downloaded project folder so it discovers the project skills: `fluxtion-java-graph`, `load-audit-log`, `mongoose-config`, `point-at-the-fault` and `run-mongoose-server`.
+This was the actual request in a first conversation on **29 December 2026**:
 
-The starter documents these commands, from the project directory:
+> Create a small Fluxtion project in a new folder here. It reads prices and warns when a price is more than 5 per cent above the previous price of the same share. Before you write code, show me five example prices with the result you expect, and wait for my yes. Then build it, run it, and show me in the Analyser why the first warning was given.
 
-```sh
-./mvnw package
-bash tools/fixture.sh data/input.txt data/example-expected.txt
-```
+Start with a similarly small rule of your own. Agree the example inputs and expected decisions before implementation, and keep them with the project. You can also invoke `/fluxtion-analyser:new-project` to begin with the Java authoring starter. [Why describing outcomes helps](../understand/why-with-ai.md#describe-outcomes-not-classes).
 
-The small example counts words. Ask Claude to show the six expected and actual outputs. The [manual check](by-hand.md#3-check-the-six-outputs) shows what a successful first check looks like; it used installed Maven instead of bootstrapping the wrapper.
+<span id="5-check-the-result-together"></span>
 
-## 4. Describe the first useful slice
+## 4. Investigate the first warning
 
-> Only paid members may enter, and no more than two people may be inside. A refused check-in must explain why and must not increase visits. Ask about ambiguous rules, show the proposed design, and predict a few outcomes before implementing it.
+The assistant explained the recorded decision in three parts:
 
-Agree what paid means, what a repeated arrival does and how a departure changes occupancy. Begin with that small slice. Keep the agreed rules and expected results with the project. [Why describing outcomes helps](../understand/why-with-ai.md#describe-outcomes-not-classes).
+1. **The price:** ABC arrives at 111.30 (record 4).
+2. **The comparison:** `priceChange` finds that the previous ABC price was 105.00, a rise of 6%.
+3. **The decision:** `priceJumpWarning` works out that 5% above 105.00 is 110.25. As 111.30 is higher, it logs `warning: true`.
 
-## 5. Check the result together
+[![The assistant marks the price record, the comparison with 105.00, and the warning above 110.25.](../assets/start/first-real-conversation-2026-12-29.webp)](../assets/start/first-real-conversation-2026-12-29.webp)
 
-Predict first: two paid members enter, a third is refused, someone leaves, then the third can enter. Agree the exact inputs and expected outputs before running. Then ask:
+*The recorded conversation used plugin **0.1.10** and Analyser **1.43.0**. The three blue marks were placed by the assistant through the Analyser. Open the picture to inspect the values.*
 
-> Build the change and run the agreed examples. Compare every result with its prediction. Open the fresh audit with its matching graph and highlight the record for each decision. If a value was not recorded, say that we cannot tell.
+This is one conversation, not a promise of the same result in every session. Compare your own outputs with the agreed examples, and check the captured values behind an explanation. If a needed value was not recorded, the answer may be that we cannot tell. Keep the audit with its matching build and graph when you hand the run to someone else.
 
-The application needs to record payment status, occupancy, visits and refusal reasons. A passing build is one check; correct decisions are another. Ask for an evidence bundle when you want another person to inspect the same run. The prompts here are suggestions for your own project. In the recorded gym walkthrough, a repeated tap made Ben look like a third person: [see the Analyser picture of his refusal](../assets/gym/2-why-was-ben-refused.png), then [follow the question and correction](../from-words-to-system.md#understand).
+<span id="6-keep-going"></span>
 
-## 6. Keep going
+## 5. Keep going
 
 [Read the execution rules](../rules/index.md), [understand why AI fits](../understand/why-with-ai.md), then [test your own application](../test/own-application.md). For subsequent changes, use [Author with AI](../build/with-ai.md).
 
-!!! info "Versions and evidence"
-    The public plugin checked on 29 December 2026 is **0.1.9**, with setup for Analyser **1.42.3**. The public catalogue and downloaded Java starter agree on the five skills above. The [starter check](by-hand.md#versions-and-evidence) records its own versions; the full installation and compiler sign-in journey were not repeated in that check. Use the [plugin's setup and recovery guide](https://github.com/telaminai/claude-plugins/tree/main/fluxtion-analyser) for connection problems and current releases.
+Use the [plugin's setup and recovery guide](https://github.com/telaminai/claude-plugins/tree/main/fluxtion-analyser) for connection problems and current releases. The [manual starter check](by-hand.md#versions-and-evidence) records that route's versions and results separately.

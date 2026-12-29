@@ -1,5 +1,7 @@
 # What Fluxtion does
 
+Read this if you want to understand components, dependencies and the generated processor.
+
 <p class="lead">You write the components. Their dependencies tell the compiler what must come first.</p>
 
 As an application grows, calling order can become a second program to maintain. A new dependency means revisiting callbacks and call sites, even when each component’s own calculation is simple.

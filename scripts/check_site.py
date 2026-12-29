@@ -49,9 +49,12 @@ def leaves(value):
         for v in value.values():yield from leaves(v)
 paths=list(leaves(nav))
 assert paths and len(paths)==len(set(paths))
-assert set(paths)=={p.relative_to(root/'docs-site').as_posix() for p in (root/'docs-site').rglob('*.md')}
+off_menu={'maintainers/docs.md'}
+authored={p.relative_to(root/'docs-site').as_posix() for p in (root/'docs-site').rglob('*.md')}
+assert set(paths)==authored-off_menu
+assert off_menu <= authored
 written=[];placeholders=[]
-for path in paths:
+for path in paths+sorted(off_menu):
     md=(root/'docs-site'/path).read_text()
     (placeholders if 'not written yet' in md.lower() else written).append(path)
     target=site/(path[:-3]+('/index.html' if not path.endswith('index.md') else '.html'))
@@ -63,7 +66,7 @@ for path in paths:
     else:assert 'Draft, not published' in target.read_text(),target
 
 
-report=dict(menu_pages=len(paths),written_pages=written,placeholder_pages=len(placeholders),local_references=count,broken=broken,external_render_assets=external)
+report=dict(menu_pages=len(paths),off_menu_pages=sorted(off_menu),written_pages=written,placeholder_pages=len(placeholders),local_references=count,broken=broken,external_render_assets=external)
 (root/'build-reports').mkdir(exist_ok=True)
 (root/'build-reports'/('PUBLIC-CANDIDATE-CHECKS.json' if public_candidate else 'SITE-LATEST-CHECKS.json')).write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({k:v if k!='written_pages' else len(v) for k,v in report.items()},indent=2))

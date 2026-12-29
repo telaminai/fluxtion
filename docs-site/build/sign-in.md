@@ -25,11 +25,11 @@ $ mvn clean package
 [INFO] BUILD SUCCESS
 ```
 
-The retained safe log records the generation and reuse results, not the plugin's original wording for those messages. The main then printed the expected seven lines, with no alert. This exercised hosted generation using the saved sign-in; initial browser authorisation was not repeated. See the [versions, test result and scope](../test/evidence.md#first-processor).
+The output above is shortened. The main then printed the expected seven lines, with no alert. This exercised hosted generation using the saved sign-in; initial browser authorisation was not repeated. See the [versions, test result and scope](../test/evidence.md#first-processor).
 
 ## In CI
 
-Use an **API token (`FLUXTION_API_TOKEN`)** from the CI secret store; do not run interactive sign-in in CI. To obtain or revoke an automation token, [ask hello@telamin.com](mailto:hello@telamin.com): no self-service issuance or revocation page is published in the checked account guidance. Never put the token in a POM, command committed to a script, or another tracked file. The old marketplace API-key-file route was retired on 5 November 2026.
+Use an **API token (`FLUXTION_API_TOKEN`)** from the CI secret store; do not run interactive sign-in in CI. To obtain or revoke an automation token, [ask hello@telamin.com](mailto:hello@telamin.com): there is no self-service page for this yet. Never put the token in a POM, command committed to a script, or another tracked file. The old marketplace API-key-file route was retired on 5 November 2026.
 
 `FLUXTION_COMPILER_URL` selects an explicitly agreed compiler endpoint other than the public managed service; it does not make a private generator available. [Telamin's licensing page](https://telamin.com/licensing/) describes private generation as **“A generator you deploy yourself, under a production licence”** and marks it **“In development”**. Ask Telamin about availability and terms before designing a deployment around it.
 

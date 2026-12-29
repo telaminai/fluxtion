@@ -1,5 +1,7 @@
 # Why let a compiler do it?
 
+Read this if you are weighing generated coordination against maintaining calling order yourself.
+
 <p class="lead">The advantage grows with the number of changes you no longer have to coordinate by hand.</p>
 
 A person can write the right calling order for a graph once. Keeping it right as dependencies change is the continuing job. When you add a dependency to risk, rebuilding the graph lets Fluxtion work out the order again across the graph. You maintain the relationship and the business logic; you do not maintain a second sequence of coordinating calls. [Compare the authored and generated code](benefits.md#less-code-to-look-after).
