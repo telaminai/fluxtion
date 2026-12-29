@@ -76,7 +76,7 @@ public abstract class AbstractFlowFunction<T, R, S extends FlowFunction<T>> exte
     private transient boolean deferring;
     /** What kind of value check the input needs, from its type: see {@link #kindOf(Object)}. */
     @ToString.Exclude
-    private transient byte inputKind;
+    private transient int inputKind;
 
     @SuppressWarnings("unchecked")
     public AbstractFlowFunction(
@@ -243,24 +243,24 @@ public abstract class AbstractFlowFunction<T, R, S extends FlowFunction<T>> exte
 
 
     /** Not yet worked out, as in a node made without a constructor: the check tests the input's type each time. */
-    private static final byte UNKNOWN = 0;
-    private static final byte NO_INPUT = 1;
+    private static final int UNKNOWN = 0;
+    private static final int NO_INPUT = 1;
     /** A primitive supplier that is no flow function. */
-    private static final byte PRIMITIVE = 2;
-    private static final byte PRIMITIVE_FLOW = 3;
-    private static final byte PRIMITIVE_FLOW_NODE = 4;
-    private static final byte PRIMITIVE_BASE_NODE = 5;
-    private static final byte REFERENCE = 6;
-    private static final byte REFERENCE_FLOW_NODE = 7;
-    private static final byte REFERENCE_BASE_NODE = 8;
+    private static final int PRIMITIVE = 2;
+    private static final int PRIMITIVE_FLOW = 3;
+    private static final int PRIMITIVE_FLOW_NODE = 4;
+    private static final int PRIMITIVE_BASE_NODE = 5;
+    private static final int REFERENCE = 6;
+    private static final int REFERENCE_FLOW_NODE = 7;
+    private static final int REFERENCE_BASE_NODE = 8;
 
     /**
-     * The kind of an input for {@link #hasValue(byte, Object, boolean)}. An input's type never changes, so its kind is
+     * The kind of an input for {@link #hasValue(int, Object, boolean)}. An input's type never changes, so its kind is
      * worked out once, when the node is built and again at each init, and an event's check reads only the kind and
      * the flags. The kinds follow {@link #hasValue(Object, boolean)} test by test: a primitive supplier first, and of
      * the runtime's flow nodes a flow function before a base node.
      */
-    static byte kindOf(Object input) {
+    static int kindOf(Object input) {
         if (input == null) {
             return NO_INPUT;
         }
@@ -283,7 +283,7 @@ public abstract class AbstractFlowFunction<T, R, S extends FlowFunction<T>> exte
     }
 
     /** {@link #hasValue(Object, boolean)} for an input of the given {@link #kindOf(Object) kind}. */
-    static boolean hasValue(byte kind, Object input, boolean delivered) {
+    static boolean hasValue(int kind, Object input, boolean delivered) {
         switch (kind) {
             case NO_INPUT:
                 return true;
@@ -561,7 +561,7 @@ public abstract class AbstractFlowFunction<T, R, S extends FlowFunction<T>> exte
         private transient boolean input2Delivered;
         /** What kind of value check input 2 needs, as for input 1. */
         @ToString.Exclude
-        private transient byte input2Kind;
+        private transient int input2Kind;
 
         public AbstractBinaryEventStream(
                 S inputEventStream,

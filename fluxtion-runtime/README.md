@@ -48,8 +48,8 @@ dependency (default: `org.agrona:agrona:2.3.0`). Consumers see the standard
 
 ## Overriding agrona
 
-The default transitive (`agrona:2.3.0`) targets JDK 17+. If your consumer is Java 8 /
-CheerpJ, you need agrona 1.21.2 (the last class file 52 release of agrona):
+The default transitive (`agrona:2.3.0`) targets JDK 17+. For an ordinary Java 8 consumer,
+you need agrona 1.21.2 (the last class file 52 release of agrona):
 
 ```xml
 <dependency>
@@ -90,3 +90,5 @@ rather than `NoSuchMethodError` on a Java 8 consumer.
 ## License
 
 GNU Affero General Public License v3. See `LICENSE`.
+
+The browser playground uses runtime 1.2.1 for its DSL reflection fix; ordinary Java applications stay on 1.2.0. See the [1.2.1 release note](../docs/release-notes/runtime-1.2.1.md) for the ensure-build regeneration requirement when switching versions.

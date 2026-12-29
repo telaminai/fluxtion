@@ -217,6 +217,7 @@ nav:
 
   - Release notes:
       - Release notes: release-notes/index.md
+      - Runtime 1.2.1: release-notes/runtime-1.2.1.md
       - Upgrading to 1.2.0: release-notes/upgrade-1.2.0.md
       - Runtime 1.1.6: release-notes/runtime-1.1.6.md
       - Compiler 1.0.93: release-notes/compiler-1.0.93.md
