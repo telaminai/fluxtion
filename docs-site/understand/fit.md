@@ -27,6 +27,8 @@ Check [licence and cost](../start/licence-and-cost.md) for runtime licensing, ge
 
 Graph generation introduces a build step and the published compiler's [sign-in/data boundary](../build/sign-in.md). Dependency declarations and callback answers must match your intent. Your host still owns serial delivery, concurrency outside a processor, persistence and external effects. You need tests for those boundaries and for your business rules.
 
+If generation must run inside your own infrastructure, establish availability before choosing that deployment. [Telamin's licensing page](https://telamin.com/licensing/) lists customer-deployed private generation under a production licence as **in development**. The published builder uses hosted generation today; setting a compiler URL is not an offer of an available private generator. [Sign-in and endpoints](../build/sign-in.md#in-ci) explains the distinction.
+
 Use [performance evidence](../reference/performance.md) for the dated workloads it actually covers, then measure your application. Read [current limits](../reference/limits.md) before choosing a profile or composing processors. Start with a small representative test of speed, replay and correctness.
 
 [Start with Claude on a Mac →](../start/with-claude.md) · [Start with Java and Maven →](../start/by-hand.md)

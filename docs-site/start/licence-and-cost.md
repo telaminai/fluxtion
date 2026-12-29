@@ -25,4 +25,8 @@ The published `fluxtion-examples` source is **GPL-3.0-only**; see its [versioned
 
 [Generation and reuse](../build/compile.md) explains the build stages; [what compilation sends](../build/sign-in.md#what-compilation-sends) describes the model boundary. Skipping generation is only suitable for an unchanged processor you already have.
 
-For current plans or terms that are not public, [ask Telamin](https://telamin.com/contact/?topic=licensing) before relying on them.
+The [privacy notice](https://fluxtion-playground.dev/privacy) says submitted graphs and source are not retained; the usage ledger records a request hash. Generated results can be retrieved for **24 hours**. Deletion follows periodic cleanup, and recovery backups can retain results for up to **89 days**. See [the retention details](../build/sign-in.md#retention); the download window is not a deletion guarantee.
+
+## Pricing and evaluation
+
+[Telamin's Products page](https://telamin.com/products/) says team and production prices are agreed in conversation while the first contracts establish them. The [licensing summary](https://telamin.com/licensing/) identifies which terms are published and which need an individual agreement. For a commercial evaluation, team access, production pricing or terms not yet public, [contact Telamin](https://telamin.com/contact/?topic=licensing) or email [hello@telamin.com](mailto:hello@telamin.com) before relying on them. The free generation allowance above does not itself settle your runtime or generated-output rights.

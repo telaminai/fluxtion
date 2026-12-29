@@ -25,11 +25,13 @@ $ mvn clean package
 [INFO] BUILD SUCCESS
 ```
 
-The main then printed the expected seven lines, with no alert. This exercised hosted generation using the saved sign-in; initial browser authorisation was not repeated. See the [versions, test result and scope](../test/evidence.md#first-processor).
+The retained safe log records the generation and reuse results, not the plugin's original wording for those messages. The main then printed the expected seven lines, with no alert. This exercised hosted generation using the saved sign-in; initial browser authorisation was not repeated. See the [versions, test result and scope](../test/evidence.md#first-processor).
 
 ## In CI
 
-Use an account automation credential from the CI secret store as `FLUXTION_API_TOKEN`; do not run interactive login in CI. Never put it in a POM, command committed to a script, or another tracked file. `FLUXTION_COMPILER_URL` is needed only for an explicitly selected compiler other than the public managed service. The old marketplace API-key-file route was retired on 5 November 2026.
+Use an **API token (`FLUXTION_API_TOKEN`)** from the CI secret store; do not run interactive sign-in in CI. To obtain or revoke an automation token, [ask hello@telamin.com](mailto:hello@telamin.com): no self-service issuance or revocation page is published in the checked account guidance. Never put the token in a POM, command committed to a script, or another tracked file. The old marketplace API-key-file route was retired on 5 November 2026.
+
+`FLUXTION_COMPILER_URL` selects an explicitly agreed compiler endpoint other than the public managed service; it does not make a private generator available. [Telamin's licensing page](https://telamin.com/licensing/) describes private generation as **“A generator you deploy yourself, under a production licence”** and marks it **“In development”**. Ask Telamin about availability and terms before designing a deployment around it.
 
 ## What compilation sends
 
@@ -38,3 +40,9 @@ The hosted compiler receives node names and class names, callback and service si
 Source files, method bodies, compiled classes, runtime events and audit records are not part of this compilation request. Put runtime credentials and service clients into [registered services](services.md) or runtime injection after construction, rather than configured node fields. A separate assistant or hosting product has its own data handling boundary.
 
 The published builder has no local generator. Already generated processors execute locally with the runtime; that does not make a new graph's generation offline. See the [public generation contract](https://github.com/telaminai/fluxtion/blob/3441c8aff42c706152cd8c9543d0ac0811c1cc65/README.md#cloud-generation-and-your-compiler-sign-in) and [version matrix](../reference/versions.md).
+
+## How long the service keeps it {#retention}
+
+The [published privacy notice](https://fluxtion-playground.dev/privacy), checked **29 December 2026**, says: **“We do not keep the graph or source you send for generation.”** The usage ledger stores a request hash rather than the submitted content. A generated result remains downloadable for **24 hours**, so a retry after a lost response can collect it.
+
+After that window, download access ends; a regular cleanup deletes the stored result, running ten minutes after the preceding cleanup finishes. **The 24-hour retrieval window is not a hard deletion deadline.** Database backups, **“kept for up to 89 days for recovery”**, can contain results present when the backup was taken. Read the notice for account and usage-record retention as well as generated results.
