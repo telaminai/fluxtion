@@ -6,7 +6,7 @@
 
 ## Start with the new complete projects
 
-The published **v1.2.0-docs.1** additions have complete source, generated processors, request stamps and tests. Choose a page for the exact module commands:
+The published **v1.2.0-docs.1** additions have complete source, generated processors, saved fingerprints and tests. Choose a page for the exact module commands:
 
 | Project | What its test checks |
 |---|---|
@@ -18,9 +18,7 @@ The published **v1.2.0-docs.1** additions have complete source, generated proces
 | [Five-second grouped sum](../build/groups.md#sum-each-key-over-a-time-window) | One scheduled tick and the exact per-key sum; explicitly opt-in |
 | [Gym server, v1/v2](../run/mongoose.md) | Seven decisions, live audit export and clean stop; mongoose-examples v1.4.0-docs.1 |
 
-Fresh public-source default builds passed **17** tests for Fluxtion examples and **31** for Mongoose examples, with no failures, errors or skips. These used Java 21 and a warm dependency cache, without hosted generation or sign-in. The standalone first processor is independently copyable; the other modules need their repository root.
-
-The five-second DSL test is outside those default counts. Its acceptance check used local checking infrastructure; the documented public command requires compiler sign-in and one model construction. The older catalogue and its recorded test counts below remain tied to **v1.2.0**, so they do not claim a new run of every interpreted example on the additions tag.
+The standalone first processor is independently copyable; the other modules need their repository root. [Recorded checks](evidence.md) collects test counts, versions and the scope of each run, including the separate opt-in window test.
 
 ## Run the original catalogue
 
@@ -32,7 +30,7 @@ mvn clean package
 
 ## What you see
 
-The default build passes 12 service-free checks and reuses four committed generated processors. It needs no compiler sign-in. A fresh dependency cache downloads libraries. The release also has a separate 107-test opt-in run, with no failures, errors or skips.
+The default build runs its output tests and reuses four committed generated processors. It needs no compiler sign-in. A fresh dependency cache downloads libraries. [Recorded results](evidence.md#original-catalogue) distinguish this original tag from the newer projects.
 
 ## Run a generated processor
 

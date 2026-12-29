@@ -30,7 +30,13 @@ price
 
 The four inputs are price 10, trade 5, trade 10, then price 10 again. The position reaches 15, so risk reaches 150.0. The final unchanged price still runs its handler, but produces no further risk calculation.
 
-The generated processor and matching request stamp are included. This unchanged build reuses them without compiler sign-in or a hosted generation; a fresh machine may download dependencies. Do not edit the generated files by hand.
+The generated processor and matching [saved fingerprint](../build/compile.md#saved-fingerprint) are included. This unchanged build reuses them without compiler sign-in or a hosted generation; a fresh machine may download dependencies. Do not edit the generated files by hand.
+
+## It did not run: why?
+
+After price 10 and the first trade of 5, the position is 5 and risk is **50**. `Risk.calc()` returns `false` because 50 does not exceed its limit of 100, so `Alert.fire()` is not called. This is [R6: answers control propagation](../rules/index.md#r6), with Alert activated by its parent under [R8](../rules/index.md#r8).
+
+In the public generated [`RiskProcessor.handleEvent(Trade)`](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/generated/RiskProcessor.java#L420-L432), line 426 saves `risk.calc()` into `isDirty_risk`; line 429 calls Alert only if `guardCheck_alert()` is true. That [guard returns `isDirty_risk` at line 855](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/generated/RiskProcessor.java#L854-L856). Here it is false. The console output and generated source explain this case; an invocation-audit investigation is a separate example.
 
 ## Read the complete files
 
@@ -72,7 +78,7 @@ These are the authored files from the [published standalone project](https://git
 
 ### Build: pom.xml
 
-<!-- public-code:first-pom -->
+Use the [complete versioned POM](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/pom.xml). [Maven integration](../build/existing-maven.md#complete-generation-plugin-block) owns the copyable plugin block and explains its phase order.
 
 The generated calls are in [`generated/RiskProcessor.java`](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/generated/RiskProcessor.java). Start at `handleEvent(Tick)` and `handleEvent(Trade)`. The plugin also recreates an optional Java resource copy and graph picture; those build outputs are ignored by Git.
 
@@ -95,10 +101,10 @@ mvn exec:java -Dexec.mainClass=com.acme.first.Main
 
 Approve the browser sign-in with your account. Use installed `mvn` here even if a diagnostic suggests `./mvnw`. The first package generates the changed processor **after compilation**; the second compiles it and runs the updated test. Do not run the first build's stale jar. No force-regeneration switch is needed.
 
-This changed-limit exercise requests one hosted generation, followed by reuse. The published check exercised the signed-out refusal and the two-build sequence with local checking infrastructure; it did not exercise hosted sign-in or generation. For the staged pipeline used by the larger examples, see [generate and reuse](../build/compile.md).
+This changed-limit exercise requests one hosted generation, followed by reuse. For the pipeline used by the larger examples, see [staged generation](../build/compile.md#staged-build).
 
 ## Versions and evidence
 
-The project pins runtime **1.2.0**, builder/compiler **1.1.0** and plugin **1.3.5**. The published release check passed its standalone test and the 17-test default examples build; a separate fresh-reader check confirmed method-body reuse and the signed-out changed-limit refusal. Those checks used Java 21 and a warm dependency cache, and made no hosted requests.
+The project pins runtime **1.2.0**, builder/compiler **1.1.0** and plugin **1.3.5**. [Recorded checks and their scope](../test/evidence.md#first-processor) are collected on the evidence page.
 
 The example source is [GPL-3.0-only](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/LICENSE). [Licence and cost](licence-and-cost.md) explains the separate product terms. Test your own changes against explicit expected results; this example establishes these four inputs.

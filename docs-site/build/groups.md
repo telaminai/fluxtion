@@ -50,7 +50,7 @@ From the [v1.2.0-docs.1 checkout](https://github.com/telaminai/fluxtion-examples
 mvn -Pcheck-interpreted -pl reference -Dtest=WindowCasesTest#aScheduledTickPublishesTheFiveSecondGroupedWindow test
 ```
 
-This DSL test requests **one model construction** and is excluded from the service-free default build. The published acceptance check ran the ten-test window suite using local checking infrastructure, including this five-second delay; it did not run the hosted sign-in path. [Complete source](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/TumblingGroupBySample.java) · [Output test](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/reference/src/test/java/com/telamin/fluxtion/example/reference/WindowCasesTest.java).
+This test requests **one model construction** and is excluded from the default build. [Complete source](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/TumblingGroupBySample.java) · [Output test](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/reference/src/test/java/com/telamin/fluxtion/example/reference/WindowCasesTest.java) · [Recorded check](../test/evidence.md#five-second-window).
 
 [Windows and clocks](windows.md#grouped-windows) explains clock advancement, quiet feeds and the older 250 ms case.
 

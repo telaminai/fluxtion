@@ -298,5 +298,18 @@
     "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/TumblingGroupBySample.java",
     "version": "v1.2.0-docs.1",
     "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "first-plugin": {
+    "file": "updates/v1.2.0-docs.1/getting-started/first-processor/pom.xml",
+    "language": "xml",
+    "lines": [
+      70,
+      89
+    ],
+    "source_sha256": "74cd1e32493019599fa656ae3b85f00cca166bba7e335ff85add40a60bb20649",
+    "code_sha256": "cb285060d6e3b9a09f6ab1e22a07d52bec78139d56b1687624bb12079a7349a4",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/pom.xml",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
   }
 }

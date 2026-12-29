@@ -12,9 +12,12 @@ Use these current versions together. The version numbers belong to different art
 | `com.telamin.fluxtion:fluxtion-builder` | **1.1.0** | Compiler client |
 | `com.telamin.fluxtion:fluxtion-builder-api` | **1.2.0** | Open authoring API |
 | Fluxtion compiler | **1.1.0** | Matching generated behaviour |
-| `com.telamin.fluxtion:fluxtion-bom` | **1.1.0** | Matching dependency management |
+| `com.telamin.fluxtion:fluxtion-bom` | **1.1.1** | Matching dependency management |
 | `com.telamin.fluxtion:fluxtion-maven-plugin` | **1.3.5** | Maven generation and sign-in integration |
 | Mongoose | **1.4.0** | Host released and tested with runtime 1.2.0; [release notes](https://telaminai.github.io/mongoose/release/release-notes-1.4.0/) |
+| Mongoose plugins managed by the BOM | **1.4.0** | Services, connectors and supporting libraries listed in the BOM |
+
+[BOM **1.1.1**](https://repo.repsy.io/mvn/fluxtion/fluxtion-public/com/telamin/fluxtion/fluxtion-bom/1.1.1/fluxtion-bom-1.1.1.pom) selects runtime/API **1.2.0**, compiler **1.1.0**, Mongoose **1.4.0** and its managed plugins **1.4.0** together. Remove separate Mongoose or managed-plugin version overrides that only compensated for the older BOM. [Release notes](../releases/index.md#bom-111).
 
 The Fluxtion public repository is `https://repo.repsy.io/mvn/fluxtion/fluxtion-public`; the Maven plugin is published on Maven Central. Use the [Maven integration](../build/existing-maven.md) rather than combining old snippet versions. A builder/runtime mismatch lacking the current event-cycle API is refused by [FLX-1061](../troubleshooting/errors/FLX-1061.md).
 
@@ -69,7 +72,7 @@ Use public, named packages for classes referenced by generated Java. Select a di
 
 ### Reuse only a matching processor
 
-The Java starter commits the processor generated from its example graph. Its ensure build constructs the current compile request and compares it with the recorded request stamp. If unchanged it reuses the committed processor without sending a request. If changed it regenerates using compiler sign-in, or stops with a diagnostic.
+The Java starter commits the processor generated from its example graph. Its [ensure build](../build/compile.md#saved-fingerprint) compares the current generation inputs with their saved fingerprint. If unchanged it reuses the committed processor without sending a request. If changed it regenerates using compiler sign-in, or stops with a diagnostic.
 
 This comparison is a generation-input check. It does not prove application correctness, replace tests, or excuse an obsolete generated processor. `-DskipFluxtion` skips the check/generation; it is not a way to produce a processor for a changed graph.
 
@@ -80,7 +83,7 @@ This comparison is a generation-input check. It does not prove application corre
 | Generated Java/class | The dispatch the application runs |
 | Node classes and dependencies | The business behaviour dispatch calls |
 | GraphML and any generated diagram | Inspect the matching build's structure |
-| Request stamp and build configuration | Decide reuse and reproduce the selected generation inputs |
+| Saved fingerprint (request stamp) and build configuration | Decide reuse and reproduce the selected generation inputs |
 | Tests, inputs and recorded results | Check the behaviour you intend |
 
 [Integrate the build into Maven](../build/existing-maven.md), [embed it in your application](../run/embedding.md), and use the [matching versions](../reference/versions.md). [R13](../rules/index.md#r13) scopes comparisons between supported processor forms; it does not establish equivalence between arbitrary separately authored graphs.

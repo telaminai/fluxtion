@@ -1,17 +1,39 @@
 # Add Fluxtion to an existing Maven project
 
-<p class="lead">Keep your application's build and add the stages that generate, compile and test its processor.</p>
+<p class="lead">Start with the first processor's working Maven configuration, then adapt its graph and host to your application.</p>
 
-For a first working project, run [Your first processor](../start/first-processor.md). Its standalone POM uses a simple two-build regeneration sequence; keep that distinction when adopting the staged build below. For a staged build with checked reuse and regeneration, use the public `fluxtion-examples` **v1.2.0** [root POM](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0/pom.xml) and [AOT module POM](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0/compiler/aot-compiler/pom.xml) together. [Generate and reuse](compile.md) gives its commands and recorded checks.
+Use Java 21 and Maven. The [first processor's complete POM](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/pom.xml) is the starting point: copy its public repository declarations and dependencies into your project, then add the complete plugin block below inside `<build><plugins>`. It uses runtime **1.2.0**, builder **1.1.0** with `provided` scope, and Maven plugin **1.3.5**. The [current BOM](../reference/versions.md#current-documentation-baseline) can supply the dependency versions; the Maven plugin keeps its own version.
 
-## What changes in an existing project
+## Complete generation plugin block
 
-1. Add the public repository and the [matching dependency set](../reference/versions.md#current-documentation-baseline). Keep builder/compiler dependencies in the build; the generated application needs the runtime and your component dependencies.
-2. Put node classes and a `FluxtionGraphBuilder` in named packages. Select your own generated package and processor class name.
-3. Transfer the AOT example's complete stage order: clear staging, compile model classes, check reuse or generate into staging, compile generated code and hosts, then promote the generated artifacts. Change package, builder and host names consistently. A lone `scan` goal is not this pipeline.
-4. Keep the generated source, graph resources and matching request stamp together. The unchanged ensure build reuses them; a changed graph or forced generation needs [compiler sign-in](sign-in.md).
-5. Test an unchanged build, one graph change and a failed test before relying on your adaptation. Promotion precedes tests, so inspect or restore generated changes after a failure. Clean after class or package renames.
+<span id="what-changes-in-an-existing-project"></span>
 
-The staged examples use `-Pregen`; the downloadable Java scaffold uses `-Pgenerate-fluxtion`. The standalone first processor instead detects a changed graph automatically and needs two package builds. Keep the commands and configuration from the project you chose. `-DskipFluxtion` bypasses generation checking and cannot make an old processor implement a changed graph.
+Run [the first processor](../start/first-processor.md) unchanged before adapting it. This simple configuration starts with its generated Java already present for the first compile; use the [staged configuration](compile.md#staged-build) when the host depends on classes that still need to be generated.
 
-The [Maven stage reference](../maintainers/docs.md#maven-stage-order) explains why the order matters. [Embedding](../run/embedding.md) shows how the application creates and drives a generated processor.
+<!-- public-code:first-plugin -->
+
+This is copied from the tagged POM. The `scan` goal discovers your compiled `FluxtionGraphBuilder`; keep graph definitions and node types in named packages, and choose a generated package and processor name in that builder. Keep generated Java, graph resources and the saved fingerprint together in version control. [Generate and reuse](compile.md#saved-fingerprint) explains how that fingerprint decides reuse.
+
+## Why this project needs two builds after generation {#maven-stage-order}
+
+| Maven phase | What happens with this plugin block |
+|---|---|
+| `compile` | Compile the current Java, including any previously generated processor |
+| `process-classes` | Scan the compiled graph; reuse matching generated files or generate changed ones |
+| `test` and `package` | Test and package the classes compiled earlier in this build |
+
+An unchanged processor builds normally with `mvn clean package`. When the graph changes, generation happens **after compilation**, so compile the new source in a second build before running or shipping it:
+
+```sh
+mvn fluxtion:login
+mvn -DskipTests package
+mvn clean package
+```
+
+Approve the browser sign-in, and review the generated changes and test results. Do not run the first build's stale jar. Follow the [first processor's changed-limit exercise](../start/first-processor.md#change-the-configured-limit) for a concrete change and expected result. This POM has no `regen` or `generate-fluxtion` profile.
+
+For a pipeline that compiles generated code within one build, the larger examples have a separate [staged configuration](compile.md#staged-build). Transfer that whole configuration if choosing it; adding its profile name to the plugin block above does not create its stages.
+
+## Check the adaptation
+
+Check an unchanged build, a graph change and a failed application test. Clean after renaming a class or package, and inspect the generated source and packaged contents. `-DskipFluxtion` skips the check; it cannot make an old processor implement a changed graph. [Embedding](../run/embedding.md) shows how the application creates and drives a generated processor.

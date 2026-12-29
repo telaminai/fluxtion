@@ -38,7 +38,7 @@ Now the output is `Welcome DEMO`, and the supplier jar is `greeting-component-2.
 
 <!-- public-code:supplier-upgrade -->
 
-Both versions keep the same public node and handler shape. Only the method body changes, so the generated processor and request stamp are reused. `ComponentTest` specifies both expected outputs independently, selected by artifact version. Always use `clean` when switching versions so obsolete classes cannot masquerade as an upgrade. Restore v1 with the first build command.
+Both versions keep the same public node and handler shape. Only the method body changes, so the generated processor and saved fingerprint are reused. `ComponentTest` specifies both expected outputs independently, selected by artifact version. Always use `clean` when switching versions so obsolete classes cannot masquerade as an upgrade. Restore v1 with the first build command.
 
 ## Integrate a component of your own
 
@@ -50,4 +50,4 @@ If you supply components, document their inputs, units, state, root node, constr
 
 ## Versions and evidence
 
-The [complete supplier/application project](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1/compiler/vendor-components) uses runtime **1.2.0** and compiler **1.1.0**. Both artifact versions passed the output test and their runnable jars were checked; the public tag's default build selects v1. The example code is [GPL-3.0-only](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/LICENSE); apply your own supplier's licence and compatibility terms.
+The [complete supplier/application project](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1/compiler/vendor-components) uses runtime **1.2.0** and compiler **1.1.0**. The default build selects v1; the [evidence page](../test/evidence.md#complete-projects) records checks of both versions. The example code is [GPL-3.0-only](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/LICENSE); apply your own supplier's licence and compatibility terms.

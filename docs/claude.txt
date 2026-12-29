@@ -1,6 +1,5 @@
 Fluxtion documentation — generated from canonical rendered pages
-Runtime 1.2.0; compiler/builder/BOM 1.1.0; Maven plugin 1.3.5.
-Read rules and limits first. Historical pages retain their dates and versions.
+Read rules, limits and the current version table first. Historical pages retain their dates and versions.
 
 https://telaminai.github.io/fluxtion/rules/
 https://telaminai.github.io/fluxtion/rules/extensions/
@@ -132,7 +131,7 @@ public class Door extends EventLogNode {
 
 ## 3. Compile
 https://telaminai.github.io/fluxtion/from-words-to-system/#compile
-Fluxtion works out the calls from the declared graph and generates the processor. The calls follow the published rules, within the stated determinism scope. The Java build compiles the result. Generate and reuse a processor.   Here is the recorded gym graph in the Analyser. Join and Pay feed Members; Leave feeds Occupancy; Door depends on their state and handles entry. The framework's own nodes are hidden in this view.   Original screenshot · open full size for detail; swipe sideways on phones What Fluxtion worked out: the gym graph.Inspect the original: open it at full size.  The pictures show the recorded application run. Start with Claude for the public setup route; compiler sign-in is needed to generate a changed graph.  
+Fluxtion works out the calls from the declared graph and generates the processor. The calls follow the published rules, within the stated determinism scope. The Java build compiles the result. Generate and reuse a processor.   Here is the recorded gym graph in the Analyser. Join and Pay feed Members; Leave feeds Occupancy; Door depends on their state and handles entry. The framework's own nodes are hidden in this view.   Original screenshot · open full size for detail; swipe sideways on phones What Fluxtion worked out: the gym graph.Inspect the original: open it at full size.  The pictures show the recorded application run. Start with Claude for the public setup route; compiler sign-in is needed to generate a changed graph.
 
 ## 4. Run it on a server
 https://telaminai.github.io/fluxtion/from-words-to-system/#run-on-a-server
@@ -231,7 +230,7 @@ Spring XML names components and their constructor dependencies. Mongoose's contr
 
 ## Which construct should I use?
 https://telaminai.github.io/fluxtion/build/choose-a-construct/
-Start with the boundary you need: a stream transformation, a node callback or a host command.   DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.   For a simple stream filter:   DataFlow processor = DataFlowBuilder.subscribe(Integer.class)
+Start with the boundary you need: a stream transformation, a node callback or a host command.   For a simple stream filter:   DataFlow processor = DataFlowBuilder.subscribe(Integer.class)
         .filter(i -> i > 10)
         .console("int {} > 10 ")
         .build();
@@ -239,7 +238,7 @@ Start with the boundary you need: a stream transformation, a node callback or a 
 processor.onEvent(1);
 processor.onEvent(17);
 processor.onEvent(4);
-   Source: FilterSample.java · Fluxtion 1.2.0 · v1.2.0.  Complete FilterSample.java  /*
+   This graph-construction call uses the hosted compiler; sign in before running it.   Source: FilterSample.java · Fluxtion 1.2.0 · v1.2.0.  Complete FilterSample.java  /*
  * SPDX-File Copyright: © 2025.  Gregory Higgins
  * SPDX-License-Identifier: GPL-3.0-only
  */
@@ -263,7 +262,6 @@ public class FilterSample {
     }
 }
 // docs:end example-filter-sample
-
 
 ## What you see
 https://telaminai.github.io/fluxtion/build/choose-a-construct/#what-you-see
@@ -348,11 +346,11 @@ Task Construct and owner Contract to check Receive a typed event  @OnEventHandle
 
 ## Good to know
 https://telaminai.github.io/fluxtion/build/choose-a-construct/#good-to-know
-  An ordinary Java call remains ordinary Java; use the event APIs when you mean to raise another event.   Trigger return values do not define external-effect retries or durability; test those policies explicitly.  
+  An ordinary Java call remains ordinary Java; use the event APIs when you mean to raise another event.   Trigger return values do not define external-effect retries or durability; test those policies explicitly.
 
 ## Combine nodes and DataFlow
 https://telaminai.github.io/fluxtion/build/combine/
-Use Java classes for the behaviour that needs them and DSL steps for the transformations around them.   DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.
+Use Java classes for the behaviour that needs them and DSL steps for the transformations around them.
 
 ## From a node into a flow
 https://telaminai.github.io/fluxtion/build/combine/#from-a-node-into-a-flow
@@ -380,7 +378,7 @@ public record MyFlowHolder(FlowSupplier<String> flowSupplier) {
         return true;
     }
 }
-   The published result for  "test"  is  triggered by data flow -> TEST . Ordering is R4, and normal trigger activation is R8. Do not call the trigger yourself as well.
+   This graph-construction call uses the hosted compiler; sign in before running it.   The published result for  "test"  is  triggered by data flow -> TEST . Ordering is R4, and normal trigger activation is R8. Do not call the trigger yourself as well.
 
 ## Push into existing code
 https://telaminai.github.io/fluxtion/build/combine/#push-into-existing-code
@@ -388,12 +386,19 @@ push  can call an ordinary method on a component;  mapFromSupplier  can then rea
 
 ## Generate and reuse a processor
 https://telaminai.github.io/fluxtion/build/compile/
-Build a committed generated processor, then regenerate it when your graph changes.   In the public  fluxtion-examples  v1.2.0 checkout, with JDK 21 and Maven 3.9+:   mvn -pl compiler/aot-compiler -am clean package
+Build a committed generated processor, then regenerate it when your graph changes.   For a first project or an existing application's build, start with Maven integration. The commands below belong to the larger staged AOT example.
 
+## What the saved fingerprint means
+https://telaminai.github.io/fluxtion/build/compile/#saved-fingerprint
+The plugin keeps a saved fingerprint of the inputs used to generate a processor, called its request stamp. An ensure build compares the current generation inputs with that record: matching inputs reuse the saved processor; changed inputs need generation or stop with a diagnostic. Keep the generated Java, resources and fingerprint together. This checks whether generation inputs match; application tests check the resulting behaviour.
+
+## Build the staged example
+https://telaminai.github.io/fluxtion/build/compile/#build-the-staged-example
+In the public  fluxtion-examples  v1.2.0 checkout, with JDK 21 and Maven 3.9+:   mvn -pl compiler/aot-compiler -am clean package
 
 ## What you see
 https://telaminai.github.io/fluxtion/build/compile/#what-you-see
-The build reuses the committed  PriceLadderProcessor , compiles the application and runs four output/effect/harness checks. An unchanged ensure build compares the current generation request with its stamp and needs no compiler sign-in.
+The build reuses the committed  PriceLadderProcessor , compiles the application and runs four output/effect/harness checks. An unchanged build reuses the matching processor without compiler sign-in.
 
 ## Regenerate a changed graph
 https://telaminai.github.io/fluxtion/build/compile/#regenerate-a-changed-graph
@@ -403,15 +408,19 @@ After compiler sign-in:   mvn -pl compiler/aot-compiler -am -Pregen clean packag
 ## Run the compiled application
 https://telaminai.github.io/fluxtion/build/compile/#run-the-compiled-application
 mvn -pl compiler/aot-compiler exec:java -Dexec.mainClass=com.telamin.fluxtion.example.compile.aot.DemoPriceCalculatorMain
-   The application prints the two price ladders described in embedding. Generated dispatch runs with the runtime and application dependencies; it makes no compiler-service call.
+   The application prints  Input PriceLadder  and  Output PriceLadder ; the published output test contains both complete expected lines. Generated dispatch runs with the runtime and application dependencies; it makes no compiler-service call.
+
+## How the staged build differs
+https://telaminai.github.io/fluxtion/build/compile/#staged-build
+The versioned AOT module POM and root POM work together. Unlike the smaller first-processor POM, this pipeline compiles generated source before completing the same build:  Stage Required result  initialize  Clear previous staging artifacts  process-resources  Compile model classes, then reuse or generate processor source into staging  compile  Compile staged source and hosts, then promote the generated package  test  and  package  Test behaviour and package the application  Keep these executions, exclusions and profiles together when adapting this advanced pipeline. Promotion happens before tests, so review or restore generated changes after a failed test. Clean after class or package renames. The  regen  profile belongs to this versioned example; the smaller first-processor plugin block uses two builds instead.
 
 ## Good to know
 https://telaminai.github.io/fluxtion/build/compile/#good-to-know
-  Interpreted and DSL builds also use the model-service boundary; see what compilation sends.   -DskipFluxtion  skips the generation check; it does not generate a processor for a changed graph. See reuse and artifact ownership.   Keep public node types, named packages, generated sources/resources and request stamps together; Maven integration owns the build stages.   Reuse checks inputs to generation; your tests check behaviour. R13 scopes the supported execution comparisons.  
+  Interpreted and DSL builds also use the model-service boundary; see what compilation sends.   -DskipFluxtion  skips the generation check; it does not generate a processor for a changed graph. See reuse and artifact ownership.   Keep public node types, named packages, generated sources/resources and saved fingerprints together; Maven integration owns the build stages.   Reuse checks inputs to generation; your tests check behaviour. R13 scopes the supported execution comparisons.
 
 ## Build a DataFlow
 https://telaminai.github.io/fluxtion/build/dataflow/
-Subscribe to input values, transform them, and give the result a named destination.   DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.   The DSL builds components in the same graph as annotated Java nodes.  subscribe  selects an input type,  filter  decides which values pass,  map  transforms a value, and  sink  names an output the host can attach to. Their calls follow the execution rules; the DSL is an authoring API, not a separate scheduler.
+Subscribe to input values, transform them, and give the result a named destination.   The DSL builds components in the same graph as annotated Java nodes.  subscribe  selects an input type,  filter  decides which values pass,  map  transforms a value, and  sink  names an output the host can attach to. Their calls follow the execution rules; the DSL is an authoring API, not a separate scheduler.
 
 ## A pipeline with state
 https://telaminai.github.io/fluxtion/build/dataflow/#a-pipeline-with-state
@@ -429,7 +438,7 @@ This declaration comes from the published trade tutorial.  Trade  is a record wi
                 .map(GroupBy::toMap)                         // emit Map<symbol, Integer>
                 .sink("netPosition")                         // named sink
                 .build();
-   The  trades  sink sees values before mapping;  netPosition  sees the grouped map. The host attaches consumers with  addSink  and submits inputs with  onEvent . A sink name alone does not write to a file or a network.   The tutorial creates its own scheduled executor to send sample events. That thread belongs to the application. Its console totals depend on the included sequence. For the shorter checked entry points, start with  HelloFluxtion  in the catalogue.
+   This graph-construction call uses the hosted compiler; sign in before running it.   The  trades  sink sees values before mapping;  netPosition  sees the grouped map. The host attaches consumers with  addSink  and submits inputs with  onEvent . A sink name alone does not write to a file or a network.   The tutorial creates its own scheduled executor to send sample events. That thread belongs to the application. Its console totals depend on the included sequence. For the shorter checked entry points, start with  HelloFluxtion  in the catalogue.
 
 ## Choose the next operation
 https://telaminai.github.io/fluxtion/build/dataflow/#choose-the-next-operation
@@ -437,15 +446,46 @@ Need Guide Maintain a result per key or join keyed values Group and aggregate Re
 
 ## Add Fluxtion to an existing Maven project
 https://telaminai.github.io/fluxtion/build/existing-maven/
-Keep your application's build and add the stages that generate, compile and test its processor.   For a first working project, run Your first processor. Its standalone POM uses a simple two-build regeneration sequence; keep that distinction when adopting the staged build below. For a staged build with checked reuse and regeneration, use the public  fluxtion-examples  v1.2.0 root POM and AOT module POM together. Generate and reuse gives its commands and recorded checks.
+Start with the first processor's working Maven configuration, then adapt its graph and host to your application.   Use Java 21 and Maven. The first processor's complete POM is the starting point: copy its public repository declarations and dependencies into your project, then add the complete plugin block below inside  <build><plugins> . It uses runtime 1.2.0, builder 1.1.0 with  provided  scope, and Maven plugin 1.3.5. The current BOM can supply the dependency versions; the Maven plugin keeps its own version.
 
-## What changes in an existing project
-https://telaminai.github.io/fluxtion/build/existing-maven/#what-changes-in-an-existing-project
-  Add the public repository and the matching dependency set. Keep builder/compiler dependencies in the build; the generated application needs the runtime and your component dependencies.   Put node classes and a  FluxtionGraphBuilder  in named packages. Select your own generated package and processor class name.   Transfer the AOT example's complete stage order: clear staging, compile model classes, check reuse or generate into staging, compile generated code and hosts, then promote the generated artifacts. Change package, builder and host names consistently. A lone  scan  goal is not this pipeline.   Keep the generated source, graph resources and matching request stamp together. The unchanged ensure build reuses them; a changed graph or forced generation needs compiler sign-in.   Test an unchanged build, one graph change and a failed test before relying on your adaptation. Promotion precedes tests, so inspect or restore generated changes after a failure. Clean after class or package renames.     The staged examples use  -Pregen ; the downloadable Java scaffold uses  -Pgenerate-fluxtion . The standalone first processor instead detects a changed graph automatically and needs two package builds. Keep the commands and configuration from the project you chose.  -DskipFluxtion  bypasses generation checking and cannot make an old processor implement a changed graph.   The Maven stage reference explains why the order matters. Embedding shows how the application creates and drives a generated processor.
+## Complete generation plugin block
+https://telaminai.github.io/fluxtion/build/existing-maven/#complete-generation-plugin-block
+Run the first processor unchanged before adapting it. This simple configuration starts with its generated Java already present for the first compile; use the staged configuration when the host depends on classes that still need to be generated.   <plugin>
+  <groupId>com.telamin.fluxtion</groupId>
+  <artifactId>fluxtion-maven-plugin</artifactId>
+  <version>1.3.5</version>
+  <executions>
+    <execution>
+      <phase>process-classes</phase>
+      <goals>
+        <goal>scan</goal>
+      </goals>
+    </execution>
+  </executions>
+  <configuration>
+    <outputDirectory>${project.basedir}/src/main/java</outputDirectory>
+    <resourcesDirectory>${project.basedir}/src/main/resources</resourcesDirectory>
+    <ensureProcessor>true</ensureProcessor>
+    <ensureSourceDirectory>${project.basedir}/src/main/java</ensureSourceDirectory>
+    <ensureResourcesDirectory>${project.basedir}/src/main/resources</ensureResourcesDirectory>
+  </configuration>
+</plugin>
+   This is copied from the tagged POM. The  scan  goal discovers your compiled  FluxtionGraphBuilder ; keep graph definitions and node types in named packages, and choose a generated package and processor name in that builder. Keep generated Java, graph resources and the saved fingerprint together in version control. Generate and reuse explains how that fingerprint decides reuse.
+
+## Why this project needs two builds after generation
+https://telaminai.github.io/fluxtion/build/existing-maven/#maven-stage-order
+Maven phase What happens with this plugin block  compile  Compile the current Java, including any previously generated processor  process-classes  Scan the compiled graph; reuse matching generated files or generate changed ones  test  and  package  Test and package the classes compiled earlier in this build  An unchanged processor builds normally with  mvn clean package . When the graph changes, generation happens after compilation, so compile the new source in a second build before running or shipping it:   mvn fluxtion:login
+mvn -DskipTests package
+mvn clean package
+   Approve the browser sign-in, and review the generated changes and test results. Do not run the first build's stale jar. Follow the first processor's changed-limit exercise for a concrete change and expected result. This POM has no  regen  or  generate-fluxtion  profile.   For a pipeline that compiles generated code within one build, the larger examples have a separate staged configuration. Transfer that whole configuration if choosing it; adding its profile name to the plugin block above does not create its stages.
+
+## Check the adaptation
+https://telaminai.github.io/fluxtion/build/existing-maven/#check-the-adaptation
+Check an unchanged build, a graph change and a failed application test. Clean after renaming a class or package, and inspect the generated source and packaged contents.  -DskipFluxtion  skips the check; it cannot make an old processor implement a changed graph. Embedding shows how the application creates and drives a generated processor.
 
 ## Group and aggregate
 https://telaminai.github.io/fluxtion/build/groups/
-Count integers separately by odd and even keys, then reset the counts.   DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.   var resetSignal = DataFlowBuilder.subscribe(ResetList.class).console("\n--- RESET ---");
+Count integers separately by odd and even keys, then reset the counts.   var resetSignal = DataFlowBuilder.subscribe(ResetList.class).console("\n--- RESET ---");
 
 DataFlow processor = DataFlowBuilder.subscribe(Integer.class)
         .groupBy(i -> i % 2 == 0 ? "evens" : "odds", Aggregates.countFactory())
@@ -458,7 +498,7 @@ processor.onEvent(1);
 processor.onEvent(2);
 
 processor.onEvent(new ResetList());
-   Source: GroupBySample.java · Fluxtion 1.2.0 · v1.2.0.  Open the complete GroupBySample.java and its test command  /*
+   This graph-construction call uses the hosted compiler; sign in before running it.   Source: GroupBySample.java · Fluxtion 1.2.0 · v1.2.0.  Open the complete GroupBySample.java and its test command  /*
  * SPDX-File Copyright: © 2025.  Gregory Higgins
  * SPDX-License-Identifier: GPL-3.0-only
  */
@@ -497,7 +537,6 @@ public class GroupBySample {
 }
 // docs:end example-group-by-sample
    Output assertion command (opt-in interpreted check):   mvn -Pcheck-interpreted -pl reference -Dtest=GroupingExamplesTest#countResetsEachKey test
-
 
 ## What you see
 https://telaminai.github.io/fluxtion/build/groups/#what-you-see
@@ -549,7 +588,6 @@ processor.onEvent(2);
 https://telaminai.github.io/fluxtion/build/groups/#run-it-yourself
 From the matching checkout, follow the catalogue prerequisites, then run:   mvn -pl reference exec:java -Dexec.mainClass=com.telamin.fluxtion.example.reference.groupby.GroupBySample
 
-
 ## Sum each key over a time window
 https://telaminai.github.io/fluxtion/build/groups/#sum-each-key-over-a-time-window
 groupByTumbling(key, value, aggregateFactory, bucketSizeMillis)  keeps one aggregate per key. The published five-second case uses  symbol  as the key and sums  amountTraded :   private static void fiveSecondWindow() {
@@ -578,15 +616,15 @@ groupByTumbling(key, value, aggregateFactory, bucketSizeMillis)  keeps one aggre
 }
    The three trades contribute 10 + 20 to DEMO_A and 7 to DEMO_B. A scheduled input observes the clock at 5,000 ms and prints:   volume:{DEMO_A=30, DEMO_B=7}
    This controls the processor clock, not timestamps carried by trades. The source comment's “event time” means that supplied clock value here;  groupByTumblingEventTime  is the separate timestamp-based API. Inputs finish before the scheduler takes over, so calls are serial. The scheduler closes before teardown. This one-shot demonstration is not a continuous delivery queue or a timer-accuracy guarantee.   From the v1.2.0-docs.1 checkout, after its default build and compiler sign-in, opt into this test:   mvn -Pcheck-interpreted -pl reference -Dtest=WindowCasesTest#aScheduledTickPublishesTheFiveSecondGroupedWindow test
-   This DSL test requests one model construction and is excluded from the service-free default build. The published acceptance check ran the ten-test window suite using local checking infrastructure, including this five-second delay; it did not run the hosted sign-in path. Complete source · Output test.   Windows and clocks explains clock advancement, quiet feeds and the older 250 ms case.
+   This test requests one model construction and is excluded from the default build. Complete source · Output test · Recorded check.   Windows and clocks explains clock advancement, quiet feeds and the older 250 ms case.
 
 ## Good to know
 https://telaminai.github.io/fluxtion/build/groups/#good-to-know
-  Reset publishes the empty map in this example; other operators have their own trigger/reset behaviour.   Inner, left, right and full joins differ in which unmatched keys they keep; select the matching checked join example.   Join pairs contain left/right values; map them into your result and decide how to represent absent values.   Custom mutable values cannot be copied generically; see mutable value limits and time windows. Printed key order says nothing about sibling callback order under R6–R8.  
+  Reset publishes the empty map in this example; other operators have their own trigger/reset behaviour.   Inner, left, right and full joins differ in which unmatched keys they keep; select the matching checked join example.   Join pairs contain left/right values; map them into your result and decide how to represent absent values.   Custom mutable values cannot be copied generically; see mutable value limits and time windows. Printed key order says nothing about sibling callback order under R6–R8.
 
 ## Declare nodes and dependencies
 https://telaminai.github.io/fluxtion/build/nodes/
-Put behaviour in Java classes. Give each component references to the values it needs.   DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.   A node is an object included in the graph, directly through the builder or through a node's references. A callback annotation gives a method a role. The compiler arranges calls from those declarations; it does not infer dependencies hidden inside arbitrary method bodies.
+Put behaviour in Java classes. Give each component references to the values it needs.   A node is an object included in the graph, directly through the builder or through a node's references. A callback annotation gives a method a role. The compiler arranges calls from those declarations; it does not infer dependencies hidden inside arbitrary method bodies.
 
 ## Start with a handler
 https://telaminai.github.io/fluxtion/build/nodes/#start-with-a-handler
@@ -607,7 +645,7 @@ This published example binds a node and sends it a string. Imports are omitted; 
         processor.onEvent("TEST");
     }
 }
-   Its application output is  received:TEST . The return value participates in R6; it does not report whether the Java object actually mutated.
+   This graph-construction call uses the hosted compiler; sign in before running it.   Its application output is  received:TEST . The return value participates in R6; it does not report whether the Java object actually mutated.
 
 ## Declare what a node reads
 https://telaminai.github.io/fluxtion/build/nodes/#declare-what-a-node-reads
@@ -624,7 +662,6 @@ Place a generated processor inside an outer graph when a separate component boun
     c.addNode(pricing, "pricing");
     c.addNode(new QuoteBook(pricing), "quoteBook");      // an outer node that depends on the part
 });
-
 
 ## Ownership of calls
 https://telaminai.github.io/fluxtion/build/processors-as-nodes/#ownership-of-calls
@@ -728,7 +765,6 @@ pom.xml :   <?xml version="1.0" ?>
   </build>
 </project>
 
-
 ## Events and shared trace
 https://telaminai.github.io/fluxtion/build/risk-example/#events-and-shared-trace
 
@@ -739,7 +775,6 @@ src/main/java/demo/Tick.java :   package demo;
 public record Tick(double price) {
 }
 
-
 ## Trade.java
 https://telaminai.github.io/fluxtion/build/risk-example/#tradejava
 src/main/java/demo/Trade.java :   package demo;
@@ -748,7 +783,6 @@ public record Trade(int qty) {
         return qty;
     }
 }
-
 
 ## Log.java
 https://telaminai.github.io/fluxtion/build/risk-example/#logjava
@@ -759,7 +793,6 @@ public class Log {
         L.add(s);
     }
 }
-
 
 ## Price.java
 https://telaminai.github.io/fluxtion/build/risk-example/#pricejava
@@ -775,7 +808,6 @@ public class Price {
     }
 }
 
-
 ## Position.java
 https://telaminai.github.io/fluxtion/build/risk-example/#positionjava
 src/main/java/demo/Position.java :   package demo;
@@ -788,7 +820,6 @@ public class Position {
         return t.qty()!=0;
     }
 }
-
 
 ## Risk.java
 https://telaminai.github.io/fluxtion/build/risk-example/#riskjava
@@ -815,7 +846,6 @@ public class Risk {
     }
 }
 
-
 ## Alert.java
 https://telaminai.github.io/fluxtion/build/risk-example/#alertjava
 src/main/java/demo/Alert.java :   package demo;
@@ -830,7 +860,6 @@ public class Alert {
         return true;
     }
 }
-
 
 ## Graph.java
 https://telaminai.github.io/fluxtion/build/risk-example/#graphjava
@@ -858,7 +887,6 @@ public class Graph implements FluxtionGraphBuilder {
         c.setClassName("RiskProcessor");
     }
 }
-
 
 ## The complete test
 https://telaminai.github.io/fluxtion/build/risk-example/#the-complete-test
@@ -900,14 +928,13 @@ public class RiskTest {
     }
 }
 
-
 ## After the first passing run
 https://telaminai.github.io/fluxtion/build/risk-example/#after-the-first-passing-run
 Change your acceptance test before changing the graph. Regenerate through the Maven stages, compile the new processor, then rerun the test. The rules explain dispatch and cleanup; four ways to write a graph compares authoring routes.
 
 ## Export and register services
 https://telaminai.github.io/fluxtion/build/services/
-Let your host call a graph through a Java interface, or register a host service for the graph to use.   DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.   var processor = DataFlowBuilder
+Let your host call a graph through a Java interface, or register a host service for the graph to use.   var processor = DataFlowBuilder
         .subscribeToNode(new ServiceExportExample.MyNode())
         .build();
 
@@ -915,7 +942,7 @@ OrderListener orderListener = processor.getExportedService();
 
 orderListener.newOrder("test-order-1");
 orderListener.orderComplete("test-order-2");
-   Source: ServiceExportExample.java · Fluxtion 1.2.0 · v1.2.0.  Complete ServiceExportExample.java  /*
+   This graph-construction call uses the hosted compiler; sign in before running it.   Source: ServiceExportExample.java · Fluxtion 1.2.0 · v1.2.0.  Complete ServiceExportExample.java  /*
  * SPDX-File Copyright: © 2025.  Gregory Higgins
  * SPDX-License-Identifier: GPL-3.0-only
  */
@@ -961,13 +988,11 @@ public class ServiceExportExample {
 }
 // docs:end example-service-export-example
 
-
 ## What you see
 https://telaminai.github.io/fluxtion/build/services/#what-you-see
 MyNode::newOrder received:'test-order-1'
 MyNode::orderComplete received:'test-order-2'
    Source: AnnotatedNodeExamplesTest.java · Fluxtion 1.2.0 · v1.2.0.   Run  ServiceExportExample  from the matching examples checkout:   mvn -pl reference exec:java -Dexec.mainClass=com.telamin.fluxtion.example.reference.bindnode.service.ServiceExportExample
-
 
 ## Declare the exported node
 https://telaminai.github.io/fluxtion/build/services/#declare-the-exported-node
@@ -1043,7 +1068,7 @@ public void cacheRegistered(Cache cache, String cacheName){
 
 ## Good to know
 https://telaminai.github.io/fluxtion/build/services/#good-to-know
-  Exported methods return only  void  or  boolean ; the Boolean returned to the caller is always true. Use a sink or node value for the business result. See service reference.   Suppress propagation on the interface or implementing method, not the interface method; see current limitations.   Register after initialisation; replacing an implementation does not deregister the old one. Named callback precedence and removal are in the registration contract.   Do not call a processor's export from inside its own cycle; failure follows R12. Keep credentials in runtime services, not graph configuration.  
+  Exported methods return only  void  or  boolean ; the Boolean returned to the caller is always true. Use a sink or node value for the business result. See service reference.   Suppress propagation on the interface or implementing method, not the interface method; see current limitations.   Register after initialisation; replacing an implementation does not deregister the old one. Named callback precedence and removal are in the registration contract.   Do not call a processor's export from inside its own cycle; failure follows R12. Keep credentials in runtime services, not graph configuration.
 
 ## Sign in for compilation
 https://telaminai.github.io/fluxtion/build/sign-in/
@@ -1111,7 +1136,7 @@ public final class SpringGraphMain {
     }
 }
 // docs:end spring-xml-generated-host
-   The complete project includes Java components, POM, generated source, request stamp and test. Changing the selected graph requires the project's  -Pregen  profile, compiler sign-in and potentially one generation. Do not edit generated source by hand.
+   The complete project includes Java components, POM, generated source, saved fingerprint and test. Changing the selected graph requires the project's  -Pregen  profile, compiler sign-in and potentially one generation. Do not edit generated source by hand.
 
 ## Validate a larger declaration
 https://telaminai.github.io/fluxtion/build/spring/#validate-a-larger-declaration
@@ -1119,11 +1144,11 @@ This small example uses ordinary Spring bean references and explicit Java select
 
 ## Versions and evidence
 https://telaminai.github.io/fluxtion/build/spring/#versions-and-evidence
-Runtime 1.2.0, compiler 1.1.0, examples tag v1.2.0-docs.1. The complete module's clean and unchanged second builds and main were checked; its output/wiring test is included in the published tag's 17-test default build.
+Runtime 1.2.0, compiler 1.1.0, examples tag v1.2.0-docs.1. See the recorded checks for this module and tag.
 
 ## Control update, publish and reset
 https://telaminai.github.io/fluxtion/build/trigger-controls/
-Collect input values and publish the current result only when a signal arrives.   DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.   DataFlow processor = DataFlowBuilder.subscribeToNode(new SubscribeToNodeSample.MyComplexNode())
+Collect input values and publish the current result only when a signal arrives.   DataFlow processor = DataFlowBuilder.subscribeToNode(new SubscribeToNodeSample.MyComplexNode())
         .console("node triggered -> {}")
         .map(SubscribeToNodeSample.MyComplexNode::getIn)
         .aggregate(Collectors.listFactory(4))
@@ -1137,7 +1162,7 @@ processor.onEvent("C");
 processor.onEvent("D");
 
 processor.publishSignal("publishMe");
-   Source: TriggerPublishOverrideSample.java · Fluxtion 1.2.0 · v1.2.0.  Complete TriggerPublishOverrideSample.java  /*
+   This graph-construction call uses the hosted compiler; sign in before running it.   Source: TriggerPublishOverrideSample.java · Fluxtion 1.2.0 · v1.2.0.  Complete TriggerPublishOverrideSample.java  /*
  * SPDX-File Copyright: © 2025.  Gregory Higgins
  * SPDX-License-Identifier: GPL-3.0-only
  */
@@ -1177,11 +1202,9 @@ public class TriggerPublishOverrideSample {
 }
 // docs:end example-trigger-publish-override-sample
 
-
 ## What you see
 https://telaminai.github.io/fluxtion/build/trigger-controls/#what-you-see
 The complete  TriggerPublishOverrideSample  prints  [A, B, C, D]  at the first  publishMe  signal and  [E, F, G, H]  at the second. Its test checks those two list publications and all eight node inputs.   Run it from the examples checkout:   mvn -pl reference exec:java -Dexec.mainClass=com.telamin.fluxtion.example.reference.trigger.TriggerPublishOverrideSample
-
 
 ## Reset the accumulated values
 https://telaminai.github.io/fluxtion/build/trigger-controls/#reset-the-accumulated-values
@@ -1226,7 +1249,7 @@ processor.publishSignal("updateMe");
 
 ## Good to know
 https://telaminai.github.io/fluxtion/build/trigger-controls/#good-to-know
-  publishTrigger  adds publication;  publishTriggerOverride  replaces ordinary publication. See the control table.   Coincident reset/publish/update computes and publishes before resetting; reset alone and filter reset differ. Read the reset and filter contracts.   All four trigger setters are refused on unsupported merge, join, flat-map and subscription steps.  peek  and  auditLog  support only publish triggers. This is an  IllegalArgumentException , without an FLX code; see the message and supported placement.  
+  publishTrigger  adds publication;  publishTriggerOverride  replaces ordinary publication. See the control table.   Coincident reset/publish/update computes and publishes before resetting; reset alone and filter reset differ. Read the reset and filter contracts.   All four trigger setters are refused on unsupported merge, join, flat-map and subscription steps.  peek  and  auditLog  support only publish triggers. This is an  IllegalArgumentException , without an FLX code; see the message and supported placement.
 
 ## Build with components from other people's jars
 https://telaminai.github.io/fluxtion/build/vendor-components/
@@ -1262,7 +1285,6 @@ public final class ComponentMain {
 }
 // docs:end supplier-component-application
 
-
 ## Select the second supplier artifact
 https://telaminai.github.io/fluxtion/build/vendor-components/#select-the-second-supplier-artifact
 mvn -f compiler/vendor-components/pom.xml -Pcomponent-v2 clean package
@@ -1270,7 +1292,7 @@ java --add-opens java.base/jdk.internal.misc=ALL-UNNAMED -jar compiler/vendor-co
    Now the output is  Welcome DEMO , and the supplier jar is  greeting-component-2.0-SNAPSHOT.jar . The profile selects another source directory and artifact version; it does not edit a source file.   public class GreetingComponent {
     @OnEventHandler public boolean onName(String name) { System.out.println("Welcome " + name); return true; }
 }
-   Both versions keep the same public node and handler shape. Only the method body changes, so the generated processor and request stamp are reused.  ComponentTest  specifies both expected outputs independently, selected by artifact version. Always use  clean  when switching versions so obsolete classes cannot masquerade as an upgrade. Restore v1 with the first build command.
+   Both versions keep the same public node and handler shape. Only the method body changes, so the generated processor and saved fingerprint are reused.  ComponentTest  specifies both expected outputs independently, selected by artifact version. Always use  clean  when switching versions so obsolete classes cannot masquerade as an upgrade. Restore v1 with the first build command.
 
 ## Integrate a component of your own
 https://telaminai.github.io/fluxtion/build/vendor-components/#integrate-a-component-of-your-own
@@ -1278,11 +1300,11 @@ Pin supplier and Fluxtion versions together. Put the supplier jar on both the gr
 
 ## Versions and evidence
 https://telaminai.github.io/fluxtion/build/vendor-components/#versions-and-evidence
-The complete supplier/application project uses runtime 1.2.0 and compiler 1.1.0. Both artifact versions passed the output test and their runnable jars were checked; the public tag's default build selects v1. The example code is GPL-3.0-only; apply your own supplier's licence and compatibility terms.
+The complete supplier/application project uses runtime 1.2.0 and compiler 1.1.0. The default build selects v1; the evidence page records checks of both versions. The example code is GPL-3.0-only; apply your own supplier's licence and compatibility terms.
 
 ## Use windows and clocks
 https://telaminai.github.io/fluxtion/build/windows/
-Choose what fills a window and what makes it publish. Control the clock when you test it.   DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.  Window Contents Publication Tumbling time One fixed time bucket The last closed bucket when delivered work observes expiry Sliding time A fixed number of time buckets Once all buckets have closed, then on each bucket close Sliding count The latest N values On each input once N values are present Trigger-controlled aggregate Values since reset According to explicit update, publish and reset signals
+Choose what fills a window and what makes it publish. Control the clock when you test it.  Window Contents Publication Tumbling time One fixed time bucket The last closed bucket when delivered work observes expiry Sliding time A fixed number of time buckets Once all buckets have closed, then on each bucket close Sliding count The latest N values On each input once N values are present Trigger-controlled aggregate Values since reset According to explicit update, publish and reset signals
 
 ## Time advances when work is delivered
 https://telaminai.github.io/fluxtion/build/windows/#time-advances-when-work-is-delivered
@@ -1341,7 +1363,7 @@ public class TimeWindows {
         run(FluxtionInterpreter.interpret(TimeWindows::graph));
     }
 }
-
+   This graph-construction call uses the hosted compiler; sign in before running it.
 
 ## Empty, reset and late observations
 https://telaminai.github.io/fluxtion/build/windows/#empty-reset-and-late-observations
@@ -1364,7 +1386,7 @@ processor.onEvent(new Object());
 
 ## Author with AI
 https://telaminai.github.io/fluxtion/build/with-ai/
-Give the assistant one business change, agree the expected result, and inspect what actually happened.   A real request from the gym example:   Someone taps in twice at the door. What does the system do? Show me in the record.  
+Give the assistant one business change, agree the expected result, and inspect what actually happened.   A real request from the gym example:   Someone taps in twice at the door. What does the system do? Show me in the record.
 
 ## What you see
 https://telaminai.github.io/fluxtion/build/with-ai/#what-you-see
@@ -1383,7 +1405,7 @@ bash tools/fixture.sh data/input.txt data/example-expected.txt
 
 ## Good to know
 https://telaminai.github.io/fluxtion/build/with-ai/#good-to-know
-  Resolve ambiguous rules before coding; include refusals, unchanged input and restart where they matter. You own acceptance criteria.   A graph change can require regeneration and sign-in; a method-body change may not. Follow the generation contract, not a guess based on an added field.   Fixture tools can reset saved state: work on a project copy when needed, and keep credentials out of prompts and graph configuration.   Keep build versions, inputs, expectations and audit records together; test your application beyond the worked day.  
+  Resolve ambiguous rules before coding; include refusals, unchanged input and restart where they matter. You own acceptance criteria.   A graph change can require regeneration and sign-in; a method-body change may not. Follow the generation contract, not a guess based on an added field.   Fixture tools can reset saved state: work on a project copy when needed, and keep credentials out of prompts and graph configuration.   Keep build versions, inputs, expectations and audit records together; test your application beyond the worked day.
 
 ## Learn by asking
 https://telaminai.github.io/fluxtion/learn/asking/
@@ -1417,17 +1439,9 @@ Keep runnable examples and their assertions in the versioned examples project. I
 https://telaminai.github.io/fluxtion/maintainers/docs/#check-a-documentation-change
 Build with strict MkDocs validation, check every local page/asset/anchor and the search index, then inspect the affected pages at desktop and phone widths. Preserve source/output literals when reformatting Java. Confirm version pins and historical exceptions separately. Run the external-link check before release: owned addresses and artifacts must pass; third-party failures warn. Review final destinations as well as status codes. javadoc.io can answer a missing version with an old-version list and HTTP 200. The hosted Javadoc is pinned and checked separately against exact class, method and tagged-source destinations.   Keep old-address redirects and meaningful anchors when moving pages. Recheck incoming links after merges, especially diagnostics and format sections. Keep private review notes outside the public document tree. Publishing is a separate action after the repository's review and release checks.
 
-## Add Fluxtion to an existing Maven project — reference detail
+## Maven stage reference
 https://telaminai.github.io/fluxtion/maintainers/docs/#maven-stage-order
-Start from the Java starter's POM, not a standalone  scan  execution. Generation needs compiled model classes; the staged generated processor then needs its own compile before promotion. The manual starting route records the checked, unchanged starter build and its exact versions. Keep that version set together until you deliberately upgrade and recheck it.   This section describes the staged scaffold. Your first processor deliberately uses a smaller POM: after a graph change, generation follows compilation, so its instructions require a second build to compile the new source. Do not combine the two pipelines' commands.
-
-## Integrate in this order
-https://telaminai.github.io/fluxtion/maintainers/docs/#integrate-in-this-order
-  Put graph definitions and node classes in named packages. Choose a separate generated package and an explicit class name.   Bring over the starter's repositories, dependency management and builder/runtime separation. The current release pair is in versions; it differs from the starter check.   Transfer the resource, compiler, Fluxtion and staging-cleanup executions together, preserving their order and properties. Replace every occurrence of the starter package with your chosen package, including exclusions, relocation, generation and promotion destinations.   Retain the force-regeneration and skip profiles as a unit. Keep the generated source, matching resources and request stamp under version control if using ensure-mode reuse.   Check an unchanged build, a graph change, a node rename/removal, and a failed test. Inspect the generated diff and packaged contents, not just Maven's exit status.  
-
-## Why phase order matters
-https://telaminai.github.io/fluxtion/maintainers/docs/#why-phase-order-matters
-Stage in the Java starter Required result  initialize  Clear previous staging artifacts  generate-sources : prepare Recover interrupted promotion and decide whether stale generated source must be excluded  process-resources  Copy resources, compile the current model, then scan and stage reused/regenerated source  compile  Compile staged source, then promote only the generated package  test  and  package  Verify behaviour and package the resulting application  Promotion happens before tests. A processor that compiles but fails a test can already be present under  src/ ; restore or review that change before committing. After a class/package rename, run a clean build to avoid packaging stale classes or GraphML from  target .   The recorded starter command is  mvn package ; the Java force profile is  mvn -Pgenerate-fluxtion package . Forced or changed generation needs sign-in. The starter check established unchanged reuse and six fixture outputs; it did not exercise regeneration or this project's adaptations. Validate those in your own build before relying on them.   For failures, use generated processor troubleshooting. The shared generation contract explains when reuse is valid.
+Maven integration owns the complete plugin block and its phase table. Generate and reuse describes the larger examples' staged alternative. Keep build instructions on those pages rather than maintaining a second starting point here.
 
 ## Inspect a run with the Analyser
 https://telaminai.github.io/fluxtion/observe/analyser/
@@ -1445,7 +1459,6 @@ With that log and view open, this is the real  analyser_spotlight  call used for
   {"target": "detail:node:door",   "caption": "inside: 2, but only Ana is inside: she was counted twice"}
 ]}
 
-
 ## Find the project's instructions
 https://telaminai.github.io/fluxtion/observe/analyser/#find-the-projects-instructions
 Call  analyser_context  with the project open:   {"sections": ["project"]}
@@ -1461,7 +1474,7 @@ MCP (Model Context Protocol) is the interface through which a compatible assista
 
 ## Good to know
 https://telaminai.github.io/fluxtion/observe/analyser/#good-to-know
-  Match the build/graph and check capture coverage before drawing a conclusion; an absent value can mean “cannot tell”.   Spotlights are temporary assistant annotations; the values are the record's. Save findings as flags or reports.   Observe the binary reader limitation for runtime 1.2.0 logs.   Project edits, builds and server actions require the assistant's separate project tools and permissions.  
+  Match the build/graph and check capture coverage before drawing a conclusion; an absent value can mean “cannot tell”.   Spotlights are temporary assistant annotations; the values are the record's. Save findings as flags or reports.   Observe the binary reader limitation for runtime 1.2.0 logs.   Project edits, builds and server actions require the assistant's separate project tools and permissions.
 
 ## Write an audit log that people and AI can read
 https://telaminai.github.io/fluxtion/observe/audit/
@@ -1605,7 +1618,7 @@ https://telaminai.github.io/fluxtion/reference/audit-latency-harness/#bundle-req
 
 ## Console sink formatting
 https://telaminai.github.io/fluxtion/reference/console/
-DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.   The  console(String format)  sink prints values and optional timing information to standard out. It’s handy when learning the API and for quick visibility in tests.   Supported placeholders:  Token Description {} Replaced with the actual output value using  toString()  %e Current event time %t Current wall clock time %p Current process time %de Delta between current event time and the start time %dt Delta between current wall clock time and the start time %dp Delta between current process time and the start time  Notes on time/clock     The times are read from the processor's clock, in milliseconds. Without a clock of your own it is the system   clock, so  %t  and  %dt  work with no set-up.   The start time is the wall clock time when the processor is initialised, and again when it is started.   To control the time, for example in a test, set a clock with  setClockStrategy . Set it after  init() : a clock   set before  init()  is not used. Call  start()  after setting it if the deltas should count from the new clock.   For an event with no time of its own,  %e  and  %p  are the wall clock time when the event arrived.   In tests, use an  AtomicLong  with  setClockStrategy(time::get) , then set the value and deliver an event, as below. There is no internal timer thread.     Recommended usage     Prefer  {}  in documentation and tutorials for consistency.   Use  %dt  for elapsed wall-clock examples. It is not a per-event latency measurement.     Example   import com.telamin.fluxtion.FluxtionInterpreter;
+The  console(String format)  sink prints values and optional timing information to standard out. It’s handy when learning the API and for quick visibility in tests.   Supported placeholders:  Token Description {} Replaced with the actual output value using  toString()  %e Current event time %t Current wall clock time %p Current process time %de Delta between current event time and the start time %dt Delta between current wall clock time and the start time %dp Delta between current process time and the start time  Notes on time/clock     The times are read from the processor's clock, in milliseconds. Without a clock of your own it is the system   clock, so  %t  and  %dt  work with no set-up.   The start time is the wall clock time when the processor is initialised, and again when it is started.   To control the time, for example in a test, set a clock with  setClockStrategy . Set it after  init() : a clock   set before  init()  is not used. Call  start()  after setting it if the deltas should count from the new clock.   For an event with no time of its own,  %e  and  %p  are the wall clock time when the event arrived.   In tests, use an  AtomicLong  with  setClockStrategy(time::get) , then set the value and deliver an event, as below. There is no internal timer thread.     Recommended usage     Prefer  {}  in documentation and tutorials for consistency.   Use  %dt  for elapsed wall-clock examples. It is not a per-event latency measurement.     Example   import com.telamin.fluxtion.FluxtionInterpreter;
 import com.telamin.fluxtion.builder.DataFlowBuilder;
 import com.telamin.fluxtion.builder.generation.config.EventProcessorConfig;
 import com.telamin.fluxtion.runtime.DataFlow;
@@ -1640,7 +1653,7 @@ public class ConsoleFormat {
         run(FluxtionInterpreter.interpret(ConsoleFormat::graph));
     }
 }
-   msg:A | t:1250 dt:250 | e:1250 de:250 | p:1250 dp:250
+   This graph-construction call uses the hosted compiler; sign in before running it.   msg:A | t:1250 dt:250 | e:1250 de:250 | p:1250 dp:250
 msg:B | t:1600 dt:600 | e:1600 de:600 | p:1600 dp:600
    The deltas count from  start() , at clock time  1000 .
 
@@ -1699,7 +1712,7 @@ Status: normative for format version 1. The format began in runtime 1.0.15; this
 
 ## 1. Conventions
 https://telaminai.github.io/fluxtion/reference/flxa-format/#1-conventions
-  All multi-byte integers are big-endian.  u8 ,  u16 ,  i64  are unsigned 8- and 16-bit and   signed 64-bit integers. A  double  is its IEEE-754 bit pattern carried as an  i64 .   Text is UTF-8, never null-terminated, always length-prefixed.   Offsets are from the start of the file. There is no padding or alignment anywhere.  
+  All multi-byte integers are big-endian.  u8 ,  u16 ,  i64  are unsigned 8- and 16-bit and   signed 64-bit integers. A  double  is its IEEE-754 bit pattern carried as an  i64 .   Text is UTF-8, never null-terminated, always length-prefixed.   Offsets are from the start of the file. There is no padding or alignment anywhere.
 
 ## 2. File structure
 https://telaminai.github.io/fluxtion/reference/flxa-format/#2-file-structure
@@ -1731,15 +1744,15 @@ tag name  slot1  carries text rendering 1 DOUBLE IEEE-754 bits  Double.toString 
 
 ## 4. The dictionary
 https://telaminai.github.io/fluxtion/reference/flxa-format/#4-the-dictionary
-  Ids are file-scoped and run from  1  to  65535 . Id  0  is reserved: it means none — the   key of a TRACE entry, and a  null  CHARSEQ or OBJECT value. A reader MUST NOT count id  0  as an   unresolved id (f03, f04). The Java writer gives ordinary names ids  1  to  65534  and keeps  65535    for the not recorded marker (§8.7); a reader needs no special case for it — it is defined by a   DICT frame like any other id.   One id space names everything: event types, node names, keys, String and Object values, and   the class name a FAILURE entry carries.   A reader MUST NOT assume an id's role from the dictionary; a role is known only where the id is   used.   A writer MUST define an id with a DICT frame before the first frame that uses it (f01, f05).   A reader MAY be given an id it was never told about — a rolled or damaged file — and MUST then   render it as  #<id> , count it, and continue (f11, f17). It MUST NOT throw. Every role counts:   event type, node, key, CHARSEQ value, OBJECT value and FAILURE value. The count is of occurrences (an   undefined id used three times counts three), over the entries of records the visitor accepted —   a record  onRecord  declined is not examined, so a filtered read's count is scoped to what it   read — with one stated exception: a record's event type is resolved before  onRecord  is   asked, so an undefined event type counts whether or not the record is then accepted. Id  0  is   never an occurrence.   Record identities are not file names. A record may intern equal strings as separate ids (the   Java record did, interning by identity, until runtime 1.1.6; it now interns by equality,   but a writer MUST NOT rely on that); the file deduplicates by equality, and anything a writer counts   against its capacity MUST be the set of new names, not the record's ids. Two thousand equal String   values pending in one record cost one file id.   A name is at most  65535  UTF-8 bytes. A writer MUST refuse a longer name (§8) rather than   truncate the length field.   Redefinition. A writer MUST NOT define an id twice. A reader MUST accept a second DICT frame   for an id, use the most recent definition for the frames that follow it, deliver both definitions   in order, and count the redefinition ( Result.redefinedIds ) so a consumer can report it   (f18). This is stated so that a repaired or concatenated file has one defined reading, not so   that writers may rely on it.   Empty names are legal. A zero-length name is a valid dictionary entry — a logged empty String   value is the common case, and an empty key is representable. A reader resolves it like any other;   a text constructor quotes it (§11.5; f22).   Malformed UTF-8 in a name MUST NOT fail the file: the reader replaces undecodable bytes with   U+FFFD and continues (f19). A writer never produces it; a reader must survive it.   The record a processor logs into allocates its own record-scoped ids; the file's ids are the   writer's. They coincide only while one record instance is reused, which the API does not promise.   A writer MUST therefore map record ids to file ids by name, so a replacement record — or two   records that interned the same names in a different order — is attributed correctly (f06). A   consumer that emits a record's bytes directly ( BinaryLogRecord.encodeTo ) emits record-scoped ids   and owns the dictionary itself; such output without DICT frames is exactly f11.  
+  Ids are file-scoped and run from  1  to  65535 . Id  0  is reserved: it means none — the   key of a TRACE entry, and a  null  CHARSEQ or OBJECT value. A reader MUST NOT count id  0  as an   unresolved id (f03, f04). The Java writer gives ordinary names ids  1  to  65534  and keeps  65535    for the not recorded marker (§8.7); a reader needs no special case for it — it is defined by a   DICT frame like any other id.   One id space names everything: event types, node names, keys, String and Object values, and   the class name a FAILURE entry carries.   A reader MUST NOT assume an id's role from the dictionary; a role is known only where the id is   used.   A writer MUST define an id with a DICT frame before the first frame that uses it (f01, f05).   A reader MAY be given an id it was never told about — a rolled or damaged file — and MUST then   render it as  #<id> , count it, and continue (f11, f17). It MUST NOT throw. Every role counts:   event type, node, key, CHARSEQ value, OBJECT value and FAILURE value. The count is of occurrences (an   undefined id used three times counts three), over the entries of records the visitor accepted —   a record  onRecord  declined is not examined, so a filtered read's count is scoped to what it   read — with one stated exception: a record's event type is resolved before  onRecord  is   asked, so an undefined event type counts whether or not the record is then accepted. Id  0  is   never an occurrence.   Record identities are not file names. A record may intern equal strings as separate ids (the   Java record did, interning by identity, until runtime 1.1.6; it now interns by equality,   but a writer MUST NOT rely on that); the file deduplicates by equality, and anything a writer counts   against its capacity MUST be the set of new names, not the record's ids. Two thousand equal String   values pending in one record cost one file id.   A name is at most  65535  UTF-8 bytes. A writer MUST refuse a longer name (§8) rather than   truncate the length field.   Redefinition. A writer MUST NOT define an id twice. A reader MUST accept a second DICT frame   for an id, use the most recent definition for the frames that follow it, deliver both definitions   in order, and count the redefinition ( Result.redefinedIds ) so a consumer can report it   (f18). This is stated so that a repaired or concatenated file has one defined reading, not so   that writers may rely on it.   Empty names are legal. A zero-length name is a valid dictionary entry — a logged empty String   value is the common case, and an empty key is representable. A reader resolves it like any other;   a text constructor quotes it (§11.5; f22).   Malformed UTF-8 in a name MUST NOT fail the file: the reader replaces undecodable bytes with   U+FFFD and continues (f19). A writer never produces it; a reader must survive it.   The record a processor logs into allocates its own record-scoped ids; the file's ids are the   writer's. They coincide only while one record instance is reused, which the API does not promise.   A writer MUST therefore map record ids to file ids by name, so a replacement record — or two   records that interned the same names in a different order — is attributed correctly (f06). A   consumer that emits a record's bytes directly ( BinaryLogRecord.encodeTo ) emits record-scoped ids   and owns the dictionary itself; such output without DICT frames is exactly f11.
 
 ## 5. Records
 https://telaminai.github.io/fluxtion/reference/flxa-format/#5-records
-  A record is delivered in file order.  logTime  SHOULD be non-decreasing across a file; a reader   MUST NOT re-sort.   Entry order is the wire's. The wire reader and any text a consumer constructs MUST preserve the   full entry sequence. A consumer's query model MUST preserve node-block order and the order of   business entries within a block, and MAY reduce TRACE entries to invocation-presence metadata on the   node (§11.7): such metadata does not promise invocation counts or TRACE positions relative to the   business entries — a consumer that needs those reads the wire sequence, not the model. The same node   MAY appear again later in the record, and the same key MAY appear more than once under it; where a   consumer needs one value per record, the last occurrence wins, and that rule depends on order   having been kept (f23). Consecutive entries with the same  nodeId  are one node entry, and a   text constructor groups them (§11.7), except that a TRACE entry always starts a new one, as a traced   call starts a new entry in the text record.   A new node entry starts where the direction turns. A record lists what was written in the order   it ran: the forward pass, then the  @AfterTrigger  methods, then the  @AfterEvent  methods. Before   the first after-method of each of those runs the writer starts a new node entry: when the first   entry after the turn is of the node written last and is not a TRACE, the writer puts a TRACE entry of   that node in front of it. When a call fails, its  @AfterFailedEvent  methods are a turn too. A   node's forward values and the values its after-methods write are therefore never one node entry,   with tracing on or off, as in the text record. There is no direction field: the order and the node   entries are the whole of it. Processors generated before this release do not mark the turn; their   records group as before.   A node entry does not mean the node reacted to the event.  @AfterEvent  methods run on handled-type cycles, including filter misses, and the documented lifecycle/service/batch calls, whether or not that node ran, so their entries, and with tracing on their TRACE   entries, appear on every record.   entryCount  bounds a record at  65535  entries. A writer MUST refuse a record with more (§8).  
+  A record is delivered in file order.  logTime  SHOULD be non-decreasing across a file; a reader   MUST NOT re-sort.   Entry order is the wire's. The wire reader and any text a consumer constructs MUST preserve the   full entry sequence. A consumer's query model MUST preserve node-block order and the order of   business entries within a block, and MAY reduce TRACE entries to invocation-presence metadata on the   node (§11.7): such metadata does not promise invocation counts or TRACE positions relative to the   business entries — a consumer that needs those reads the wire sequence, not the model. The same node   MAY appear again later in the record, and the same key MAY appear more than once under it; where a   consumer needs one value per record, the last occurrence wins, and that rule depends on order   having been kept (f23). Consecutive entries with the same  nodeId  are one node entry, and a   text constructor groups them (§11.7), except that a TRACE entry always starts a new one, as a traced   call starts a new entry in the text record.   A new node entry starts where the direction turns. A record lists what was written in the order   it ran: the forward pass, then the  @AfterTrigger  methods, then the  @AfterEvent  methods. Before   the first after-method of each of those runs the writer starts a new node entry: when the first   entry after the turn is of the node written last and is not a TRACE, the writer puts a TRACE entry of   that node in front of it. When a call fails, its  @AfterFailedEvent  methods are a turn too. A   node's forward values and the values its after-methods write are therefore never one node entry,   with tracing on or off, as in the text record. There is no direction field: the order and the node   entries are the whole of it. Processors generated before this release do not mark the turn; their   records group as before.   A node entry does not mean the node reacted to the event.  @AfterEvent  methods run on handled-type cycles, including filter misses, and the documented lifecycle/service/batch calls, whether or not that node ran, so their entries, and with tracing on their TRACE   entries, appear on every record.   entryCount  bounds a record at  65535  entries. A writer MUST refuse a record with more (§8).
 
 ## 6. Values
 https://telaminai.github.io/fluxtion/reference/flxa-format/#6-values
-Encodings are in §3.3. Two rules a consumer must not get wrong:     A String is a String. CHARSEQ, OBJECT and CHAR are text whatever they spell:  "42.0"  logged   as a String is not a figure,  "null"  is not null,  "true"  is not a flag, and  '7'  is a character.   Any consumer that types values (a chart, a scorer, a diff) MUST take the type from the tag, and any   text it constructs MUST preserve that (§11, f13, f14).   null  is id  0 , not a dictionary entry spelling  null .   What the Java writer writes for a boxed value. A value logged through the  Object  overload is   written as the value it is when it is a boxed primitive:  Integer ,  Short  and  Byte  as INT,  Long    as LONG,  Double  as DOUBLE (its raw bits),  Boolean  as BOOL,  Character  as CHAR. Each renders   exactly as the wrapper's  toString() .  Float  is written as OBJECT text: there is no float tag, and   widened to a DOUBLE  1.1f  reads  1.100000023841858 . Every other type —  AtomicLong ,  BigDecimal ,   an enum, a user type — is OBJECT text. Runtimes 1.0.15 to 1.1.6 wrote every boxed value as OBJECT   text, so in their files a logged  Integer  42 is, by the rule above, the String  "42" ; that file   still reads that way. No tag was added and none changed meaning.   A numeric equality verdict MUST NOT lose distinctions present in the source. A LONG carries   64 bits; a consumer that compares two records MUST compare the values it was given, not a   narrower conversion of them — converting to a plotting  double  made  9007199254740992  and    9007199254740993  equal. Plotting conversion is not an equality definition. Whether two   spellings of one number ( 1  and  1.0  in text) are equal is the consumer's stated policy, and   a tolerance-based score is a score, not an equality; the analyser's diff compares exactly and   treats equal decimals as one figure, and its scorer's tolerance is documented as such.  
+Encodings are in §3.3. Two rules a consumer must not get wrong:     A String is a String. CHARSEQ, OBJECT and CHAR are text whatever they spell:  "42.0"  logged   as a String is not a figure,  "null"  is not null,  "true"  is not a flag, and  '7'  is a character.   Any consumer that types values (a chart, a scorer, a diff) MUST take the type from the tag, and any   text it constructs MUST preserve that (§11, f13, f14).   null  is id  0 , not a dictionary entry spelling  null .   What the Java writer writes for a boxed value. A value logged through the  Object  overload is   written as the value it is when it is a boxed primitive:  Integer ,  Short  and  Byte  as INT,  Long    as LONG,  Double  as DOUBLE (its raw bits),  Boolean  as BOOL,  Character  as CHAR. Each renders   exactly as the wrapper's  toString() .  Float  is written as OBJECT text: there is no float tag, and   widened to a DOUBLE  1.1f  reads  1.100000023841858 . Every other type —  AtomicLong ,  BigDecimal ,   an enum, a user type — is OBJECT text. Runtimes 1.0.15 to 1.1.6 wrote every boxed value as OBJECT   text, so in their files a logged  Integer  42 is, by the rule above, the String  "42" ; that file   still reads that way. No tag was added and none changed meaning.   A numeric equality verdict MUST NOT lose distinctions present in the source. A LONG carries   64 bits; a consumer that compares two records MUST compare the values it was given, not a   narrower conversion of them — converting to a plotting  double  made  9007199254740992  and    9007199254740993  equal. Plotting conversion is not an equality definition. Whether two   spellings of one number ( 1  and  1.0  in text) are equal is the consumer's stated policy, and   a tolerance-based score is a score, not an equality; the analyser's diff compares exactly and   treats equal decimals as one figure, and its scorer's tolerance is documented as such.
 
 ## 7. Timestamps and the time unit
 https://telaminai.github.io/fluxtion/reference/flxa-format/#7-timestamps-and-the-time-unit
@@ -1759,7 +1772,7 @@ The unit is stated once, in the header, for the life of the writer. Changing the
 
 ## 7.4 What a reader may do with it
 https://telaminai.github.io/fluxtion/reference/flxa-format/#74-what-a-reader-may-do-with-it
-  A reader MUST deliver the header — and so the unit — before any frame ( Visitor.onHeader ),   so a consumer that presents a fixed unit decides then. Deciding after delivery means every record   was already delivered in the wrong unit.   A reader MUST NOT infer a unit from magnitude.   A consumer MUST NOT assume what code  0  means. The unit of such a file is established by the   user, into the file:  AuditLogTool <file> --declare-unit millis|nanos --out <copy>  fills in a   header that states none, refuses to rewrite one that does, and changes nothing past the header. The   declaration then travels with the evidence.   A consumer that interprets a bound in a fixed unit ( --from / --to , milliseconds) MUST scale it to   the file's unit after reading the header, and MUST refuse the query — not answer it with nothing —   when the unit is unstated or undefined. Bounds are inclusive epoch-millisecond instants, and   the conversion MUST preserve the requested inequality when a bound lies outside the representable   domain of the file's unit: a lower bound after every representable instant admits nothing, an   upper bound before every one admits nothing. Clamping a bound to  Long.MAX_VALUE  had admitted a   record stamped exactly there. "No bound" is the absence of the option, not a sentinel value: an   explicitly supplied extreme is a bound.  
+  A reader MUST deliver the header — and so the unit — before any frame ( Visitor.onHeader ),   so a consumer that presents a fixed unit decides then. Deciding after delivery means every record   was already delivered in the wrong unit.   A reader MUST NOT infer a unit from magnitude.   A consumer MUST NOT assume what code  0  means. The unit of such a file is established by the   user, into the file:  AuditLogTool <file> --declare-unit millis|nanos --out <copy>  fills in a   header that states none, refuses to rewrite one that does, and changes nothing past the header. The   declaration then travels with the evidence.   A consumer that interprets a bound in a fixed unit ( --from / --to , milliseconds) MUST scale it to   the file's unit after reading the header, and MUST refuse the query — not answer it with nothing —   when the unit is unstated or undefined. Bounds are inclusive epoch-millisecond instants, and   the conversion MUST preserve the requested inequality when a bound lies outside the representable   domain of the file's unit: a lower bound after every representable instant admits nothing, an   upper bound before every one admits nothing. Clamping a bound to  Long.MAX_VALUE  had admitted a   record stamped exactly there. "No bound" is the absence of the option, not a sentinel value: an   explicitly supplied extreme is a bound.
 
 ## 8. Writer requirements
 https://telaminai.github.io/fluxtion/reference/flxa-format/#8-writer-requirements
@@ -1767,7 +1780,7 @@ https://telaminai.github.io/fluxtion/reference/flxa-format/#8-writer-requirement
 
 ## 9. Reader requirements
 https://telaminai.github.io/fluxtion/reference/flxa-format/#9-reader-requirements
-  Refuse a file without the magic or with a version this reader does not implement.   Deliver the header before any frame (§7.4).   Deliver every whole frame in order. A frame that is incomplete at end of file — a truncated    tail, the normal end state of a crash — MUST NOT fail the file: everything before it is delivered    and the unusable byte count is reported (f07).   Stop at a frame tag this reader does not know, after delivering every frame before it, and report    it (f16). Frames carry no length, so it cannot be skipped.   Deliver an entry whose value tag is unknown, with its bits (f12).   Render an unresolved id as  #<id> , count it, continue (f11). Id  0  is never unresolved.   Never guess a unit (§7.4).   A reader SHOULD count occurrences of the not recorded marker (§8.7) — the Java reader's     Result.notRecorded : one per entry carrying it as node, key or CHARSEQ/OBJECT value, and one per    record whose event type it is, with the same scope as  unresolvedIds  (§4). A reader that does not    count it still delivers every frame, showing the marker as the name it is.  
+  Refuse a file without the magic or with a version this reader does not implement.   Deliver the header before any frame (§7.4).   Deliver every whole frame in order. A frame that is incomplete at end of file — a truncated    tail, the normal end state of a crash — MUST NOT fail the file: everything before it is delivered    and the unusable byte count is reported (f07).   Stop at a frame tag this reader does not know, after delivering every frame before it, and report    it (f16). Frames carry no length, so it cannot be skipped.   Deliver an entry whose value tag is unknown, with its bits (f12).   Render an unresolved id as  #<id> , count it, continue (f11). Id  0  is never unresolved.   Never guess a unit (§7.4).   A reader SHOULD count occurrences of the not recorded marker (§8.7) — the Java reader's     Result.notRecorded : one per entry carrying it as node, key or CHARSEQ/OBJECT value, and one per    record whose event type it is, with the same scope as  unresolvedIds  (§4). A reader that does not    count it still delivers every frame, showing the marker as the name it is.
 
 ## 10. Where a file comes from is not in the file
 https://telaminai.github.io/fluxtion/reference/flxa-format/#10-where-a-file-comes-from-is-not-in-the-file
@@ -1775,7 +1788,7 @@ The format carries no producer identity, thread, grouping id, host, or processor
 
 ## 11. Constructing text from a file
 https://telaminai.github.io/fluxtion/reference/flxa-format/#11-constructing-text-from-a-file
-A consumer that renders a file as the text record format (the analyser's  BinaryAuditReader ) is writing typed values into a grammar that types by inspection. These rules keep the wire's types:     Encoding is declared per record, in one position only; logged content MUST NOT be able to    produce the declaration. A record containing at least one quoted scalar (rule 3) carries     textEncoding: QUOTED_SCALARS  as the first line of its  eventLogRecord  mapping, at the    4-space header indent (Analyser Format 1 rev 1.2, §3a). A reader honours it only in that position;    anywhere else it is an ordinary field. A record without it is legacy, in which a quote mark is the    producer's character, and is byte-for-byte what earlier writers produced. The declaration cannot    be forged: every value that could carry a line break is quoted, and a quoted line break is the    escape  \n , so no logged text can begin a line. (An earlier draft that accepted the declaration    anywhere in the record let a multiline legacy value promote itself into a control field.) The    text  LogRecord  and  AuditLogTool 's text output both write it; a reader that also declares the    grammar at its adapter boundary (the analyser:  AuditLogReader.textEncoding() ) may apply that    declaration to every record it delivers.   DOUBLE, LONG, INT and BOOL are written bare: their renderings cannot be syntax and the text    grammar types them as the wire did.   Everything else is text — CHARSEQ, OBJECT, CHAR, and an unknown tag's diagnostic. A    CHARSEQ is a String on the wire, and a constructor writes it so it reads back as one: quoted    whenever the bare form would break the record's structure (split, nest, end the line, strip),    and whenever it looks typed — a number, boolean, null or timestamp spelling, or the empty    String (f22).  AuditLogTool 's text output and the analyser's  BinaryAuditReader  both do this.    OBJECT (a  toString() , which may be a boxed number's) and CHAR are written by  AuditLogTool  as    the text runtime writes them (below): quoted only when structurally unsafe.     The text runtime is not a constructor and keeps 1.1.3's typing.  LogRecord  has no wire    types; for a value logged with  info(key, value)  it prevents structural breakage only.    Typed-looking strings are written bare and read with YAML/Analyser typing, as before: a String     5000 ,  true ,  null ,  0x1F ,  12:30:00  or  2026-11-04T10:00:00Z  is written exactly as runtime    1.1.3 wrote it, so it reads as the number, boolean, null or timestamp it always read as (only bare    numbers are graphable, Analyser spec §3); the empty String is bare too and reads as null. A  :     is structural only before a space, at the end, or first, so times, timestamps and URLs stay bare.    The test is deliberately conservative in a few places a YAML reader would accept bare:  # ,  '  and     ?  anywhere (not only after a space), and a leading  = ,  < ,  % ,  @  or  ` . A value such as     Order#123  or  <none> , bare in 1.1.3, is therefore quoted and its record carries the declaration;    every reader decodes it to the same text, so only the record's bytes differ from 1.1.3.    A producer that needs a String typed as one whatever it looks like (an op id  472.1 , which as a    number equals  472.10 ) logs it with  EventLogger.infoText  /  logText  and the level variants,    and the text runtime then quotes it as a constructor would quote a CHARSEQ. A library detects the    API with  EventLogger.class.getMethod("infoText", String.class, CharSequence.class) . On the wire    such a value is an ordinary CHARSEQ; the binary format is unchanged.   "  is the quote; the escapes are exactly  \\   \x22   \n   \r   \t   \0  and  \uXXXX  (BMP).    The quote itself is written  \x22 , never  \" , so a legacy scanner that ends a quoted span at     \"  still finds every entry boundary. A valid surrogate pair is written as-is; an unpaired    surrogate is written  \ufffd . A value in a  { … }  entry uses the flow rule; a header field,    which runs to the end of its line, uses the narrower block rule, so commas, brackets, braces and    parentheses inside a typical  toString()  stay plain there. 4. A  null  value (id  0 ) is the bare literal  null ; the string  null  (a CHARSEQ) is quoted by    a constructor (rule 3), so the two stay distinct. Only the text runtime's  info  path writes the    string  null  bare, as 1.1.3 did, where it reads as null. 5. Keys and node names outside  [A-Za-z0-9_$.-]  are quoted. 6.  event:  carries the simple class name and  eventType:  the full one; neither may contain a line    break, so one in the dictionary is made visible rather than allowed to start a scalar. 7. Consecutive entries of one node are one  - node: { … }  item, and a TRACE entry starts a new item    (§5), so a constructed record has the items of the text record for the same events. A TRACE entry is written with a    key reserved to the constructor — the analyser's is the bare  @invoked , which a business key    can never produce bare because a producer's key containing  @  is quoted (rule 5) — so that its    provenance survives into the consumer's model as a wire TRACE entry said this node ran. The    full contract, beyond the lexical rule:      - only a wire TAG_TRACE entry with key  0  may create trace provenance; a keyless value on any        other tag is written under a second reserved key (the analyser's  @unkeyed ) and kept as a        keyless entry;      - provenance and business keys are separate identities in every reduction, lookup, diff and        field projection — the consumer's model holds provenance as node metadata beside the        entries, never as an entry, so no business key can share a slot with it;      - a quoted business key that decodes to the reserved spelling stays an ordinary entry and        remains accessible even when a genuine trace is present;      - applicability of any completeness inference comes from trusted context — the reader's        declared grammar, carried on the record — never from a property spelling.    A TRACE entry describes ITS node's invocation and nothing else; before an  @AfterEvent  value it    says that method ran, which it does on every event, not that the node was triggered. Absence establishes non-execution only    under a trusted, applicable declaration that every invocation was traced, and this format    carries no such declaration (§16): observing markers on every logged node is not one, and an    ordinary business property spelled like a marker is not one — a review showed  invoked: true     logged as data on the one logging node turning a silent node into did not run. Without that    declaration a consumer MUST keep absence unknown. The text runtime's  method -on-every-node    heuristic is that format's own, and is not generalised here.   Fixtures f13 and f14 are the test: every value MUST parse back to exactly the string logged, with no entry manufactured and none lost.     Damage travels with the evidence, to every consumer. What the runtime reader could not read    (§9.3, §9.6) MUST reach the consumer beside the records it did read — the analyser carries it    through the SPI's diagnostic consumer into the store and shows it as a source damage finding —    and MUST NOT be delivered as a synthetic node or a fabricated event. A consumer that produces a    verdict (the analyser's score command) MUST NOT report an unqualified whole-input result over a    partially readable input: the comparison of the readable prefix MAY be shown, labelled as exactly    that, and the verdict is untrustworthy (the score command's exit 2), for a cut tail and for    undefined names alike, on either side. Salvage for inspection is a different promise from a PASS.   What survives export. Constructed record text is self-describing only where it carries the    rule 1 declaration on each record that needs it; text constructed under an adapter-level    declaration alone does not, and a dump of it re-opened by the text reader reads every quoted    String as its quoted characters. A consumer MUST NOT offer such a dump    as a re-loadable export; it MUST refuse, or write an artefact that carries its own context. For a    binary log the lossless artefact is the  .flxa  file itself. Index-column exports (CSV) carry    values already interpreted and are unaffected. This covers every path that hands record text out    as re-loadable — a saved file and a clipboard copy alike — through one eligibility decision; raw    inspection text in a detail view or an agent's read is not an export promise and is not covered.  
+A consumer that renders a file as the text record format (the analyser's  BinaryAuditReader ) is writing typed values into a grammar that types by inspection. These rules keep the wire's types:     Encoding is declared per record, in one position only; logged content MUST NOT be able to    produce the declaration. A record containing at least one quoted scalar (rule 3) carries     textEncoding: QUOTED_SCALARS  as the first line of its  eventLogRecord  mapping, at the    4-space header indent (Analyser Format 1 rev 1.2, §3a). A reader honours it only in that position;    anywhere else it is an ordinary field. A record without it is legacy, in which a quote mark is the    producer's character, and is byte-for-byte what earlier writers produced. The declaration cannot    be forged: every value that could carry a line break is quoted, and a quoted line break is the    escape  \n , so no logged text can begin a line. (An earlier draft that accepted the declaration    anywhere in the record let a multiline legacy value promote itself into a control field.) The    text  LogRecord  and  AuditLogTool 's text output both write it; a reader that also declares the    grammar at its adapter boundary (the analyser:  AuditLogReader.textEncoding() ) may apply that    declaration to every record it delivers.   DOUBLE, LONG, INT and BOOL are written bare: their renderings cannot be syntax and the text    grammar types them as the wire did.   Everything else is text — CHARSEQ, OBJECT, CHAR, and an unknown tag's diagnostic. A    CHARSEQ is a String on the wire, and a constructor writes it so it reads back as one: quoted    whenever the bare form would break the record's structure (split, nest, end the line, strip),    and whenever it looks typed — a number, boolean, null or timestamp spelling, or the empty    String (f22).  AuditLogTool 's text output and the analyser's  BinaryAuditReader  both do this.    OBJECT (a  toString() , which may be a boxed number's) and CHAR are written by  AuditLogTool  as    the text runtime writes them (below): quoted only when structurally unsafe.     The text runtime is not a constructor and keeps 1.1.3's typing.  LogRecord  has no wire    types; for a value logged with  info(key, value)  it prevents structural breakage only.    Typed-looking strings are written bare and read with YAML/Analyser typing, as before: a String     5000 ,  true ,  null ,  0x1F ,  12:30:00  or  2026-11-04T10:00:00Z  is written exactly as runtime    1.1.3 wrote it, so it reads as the number, boolean, null or timestamp it always read as (only bare    numbers are graphable, Analyser spec §3); the empty String is bare too and reads as null. A  :     is structural only before a space, at the end, or first, so times, timestamps and URLs stay bare.    The test is deliberately conservative in a few places a YAML reader would accept bare:  # ,  '  and     ?  anywhere (not only after a space), and a leading  = ,  < ,  % ,  @  or  ` . A value such as     Order#123  or  <none> , bare in 1.1.3, is therefore quoted and its record carries the declaration;    every reader decodes it to the same text, so only the record's bytes differ from 1.1.3.    A producer that needs a String typed as one whatever it looks like (an op id  472.1 , which as a    number equals  472.10 ) logs it with  EventLogger.infoText  /  logText  and the level variants,    and the text runtime then quotes it as a constructor would quote a CHARSEQ. A library detects the    API with  EventLogger.class.getMethod("infoText", String.class, CharSequence.class) . On the wire    such a value is an ordinary CHARSEQ; the binary format is unchanged.   "  is the quote; the escapes are exactly  \\   \x22   \n   \r   \t   \0  and  \uXXXX  (BMP).    The quote itself is written  \x22 , never  \" , so a legacy scanner that ends a quoted span at     \"  still finds every entry boundary. A valid surrogate pair is written as-is; an unpaired    surrogate is written  \ufffd . A value in a  { … }  entry uses the flow rule; a header field,    which runs to the end of its line, uses the narrower block rule, so commas, brackets, braces and    parentheses inside a typical  toString()  stay plain there. 4. A  null  value (id  0 ) is the bare literal  null ; the string  null  (a CHARSEQ) is quoted by    a constructor (rule 3), so the two stay distinct. Only the text runtime's  info  path writes the    string  null  bare, as 1.1.3 did, where it reads as null. 5. Keys and node names outside  [A-Za-z0-9_$.-]  are quoted. 6.  event:  carries the simple class name and  eventType:  the full one; neither may contain a line    break, so one in the dictionary is made visible rather than allowed to start a scalar. 7. Consecutive entries of one node are one  - node: { … }  item, and a TRACE entry starts a new item    (§5), so a constructed record has the items of the text record for the same events. A TRACE entry is written with a    key reserved to the constructor — the analyser's is the bare  @invoked , which a business key    can never produce bare because a producer's key containing  @  is quoted (rule 5) — so that its    provenance survives into the consumer's model as a wire TRACE entry said this node ran. The    full contract, beyond the lexical rule:      - only a wire TAG_TRACE entry with key  0  may create trace provenance; a keyless value on any        other tag is written under a second reserved key (the analyser's  @unkeyed ) and kept as a        keyless entry;      - provenance and business keys are separate identities in every reduction, lookup, diff and        field projection — the consumer's model holds provenance as node metadata beside the        entries, never as an entry, so no business key can share a slot with it;      - a quoted business key that decodes to the reserved spelling stays an ordinary entry and        remains accessible even when a genuine trace is present;      - applicability of any completeness inference comes from trusted context — the reader's        declared grammar, carried on the record — never from a property spelling.    A TRACE entry describes ITS node's invocation and nothing else; before an  @AfterEvent  value it    says that method ran, which it does on every event, not that the node was triggered. Absence establishes non-execution only    under a trusted, applicable declaration that every invocation was traced, and this format    carries no such declaration (§16): observing markers on every logged node is not one, and an    ordinary business property spelled like a marker is not one — a review showed  invoked: true     logged as data on the one logging node turning a silent node into did not run. Without that    declaration a consumer MUST keep absence unknown. The text runtime's  method -on-every-node    heuristic is that format's own, and is not generalised here.   Fixtures f13 and f14 are the test: every value MUST parse back to exactly the string logged, with no entry manufactured and none lost.     Damage travels with the evidence, to every consumer. What the runtime reader could not read    (§9.3, §9.6) MUST reach the consumer beside the records it did read — the analyser carries it    through the SPI's diagnostic consumer into the store and shows it as a source damage finding —    and MUST NOT be delivered as a synthetic node or a fabricated event. A consumer that produces a    verdict (the analyser's score command) MUST NOT report an unqualified whole-input result over a    partially readable input: the comparison of the readable prefix MAY be shown, labelled as exactly    that, and the verdict is untrustworthy (the score command's exit 2), for a cut tail and for    undefined names alike, on either side. Salvage for inspection is a different promise from a PASS.   What survives export. Constructed record text is self-describing only where it carries the    rule 1 declaration on each record that needs it; text constructed under an adapter-level    declaration alone does not, and a dump of it re-opened by the text reader reads every quoted    String as its quoted characters. A consumer MUST NOT offer such a dump    as a re-loadable export; it MUST refuse, or write an artefact that carries its own context. For a    binary log the lossless artefact is the  .flxa  file itself. Index-column exports (CSV) carry    values already interpreted and are unaffected. This covers every path that hands record text out    as re-loadable — a saved file and a clipboard copy alike — through one eligibility decision; raw    inspection text in a detail view or an agent's read is not an export promise and is not covered.
 
 ## 12. The command-line tool
 https://telaminai.github.io/fluxtion/reference/flxa-format/#12-the-command-line-tool
@@ -1787,11 +1800,11 @@ The corpus is generated by  FlxaConformanceCorpus  from the shipped writer and a
 
 ## 14. Versioning
 https://telaminai.github.io/fluxtion/reference/flxa-format/#14-versioning
-  formatVersion  is  1 . A reader MUST refuse any other value; there is no forward tolerance at   the frame level, because frames have no length prefix.   A new value tag MAY be added without a version change, because §9.5 requires readers to   deliver unknown tags. The not recorded marker (§8.7) is a dictionary name, not a tag or a frame,   and needed no version change: every reader of version 1 reads it as written. A new frame type, a change to any fixed layout, or a change to the   meaning of an existing field requires  formatVersion 2 .   The  timeUnit  field replaced a reserved field that was always  0 ; that is why  0  means   unspecified and not milliseconds (§7.1).   A TRACE entry starting a node entry (§5, §11.7) is a rule for grouping, not a wire change: no   field, tag or layout changed, and no version is needed. Under it, a file written earlier with tracing   on is grouped as its text record was. A reader that still groups every run of one node into one item   shows a node's forward and unwind values together.  
+  formatVersion  is  1 . A reader MUST refuse any other value; there is no forward tolerance at   the frame level, because frames have no length prefix.   A new value tag MAY be added without a version change, because §9.5 requires readers to   deliver unknown tags. The not recorded marker (§8.7) is a dictionary name, not a tag or a frame,   and needed no version change: every reader of version 1 reads it as written. A new frame type, a change to any fixed layout, or a change to the   meaning of an existing field requires  formatVersion 2 .   The  timeUnit  field replaced a reserved field that was always  0 ; that is why  0  means   unspecified and not milliseconds (§7.1).   A TRACE entry starting a node entry (§5, §11.7) is a rule for grouping, not a wire change: no   field, tag or layout changed, and no version is needed. Under it, a file written earlier with tracing   on is grouped as its text record was. A reader that still groups every run of one node into one item   shows a node's forward and unwind values together.
 
 ## 15. Known limits, stated rather than discovered
 https://telaminai.github.io/fluxtion/reference/flxa-format/#15-known-limits-stated-rather-than-discovered
-  No checksum. A flipped byte inside a frame is not detected; a flipped tag byte becomes an unknown   frame (§9.4) and stops the read there.   No producer identity, thread or grouping id (§10).   No per-record unit and no record of whether an event implemented  Event  (§7.2).   Text values share the dictionary with names. Past  65534  distinct names and texts in a file   ( 32766  in one Java record) new text is written as the not recorded marker (§8.7): the event   is kept and the loss counted, but the text is gone. Log an identifier, not free text, on a hot   path, and start a new writer (a new file) before a long-running process gets there. The Java   record also holds every text it interned for its life — at most  32766  Strings, however long   each is.   Concatenation is not rolling. Two files joined with  cat  are not one file: the second header   is a frame tag the reader does not know ( 0x46 , the  F  of  FLXA ), and the read stops there after   delivering the first file's records (f26). Rolling is the writer's job — a new writer, a new file,   a new dictionary — and a rolled file's dictionary is not carried into the next one; ids used in a   later file whose names were defined in an earlier one are unresolved there (§4, f11).  
+  No checksum. A flipped byte inside a frame is not detected; a flipped tag byte becomes an unknown   frame (§9.4) and stops the read there.   No producer identity, thread or grouping id (§10).   No per-record unit and no record of whether an event implemented  Event  (§7.2).   Text values share the dictionary with names. Past  65534  distinct names and texts in a file   ( 32766  in one Java record) new text is written as the not recorded marker (§8.7): the event   is kept and the loss counted, but the text is gone. Log an identifier, not free text, on a hot   path, and start a new writer (a new file) before a long-running process gets there. The Java   record also holds every text it interned for its life — at most  32766  Strings, however long   each is.   Concatenation is not rolling. Two files joined with  cat  are not one file: the second header   is a frame tag the reader does not know ( 0x46 , the  F  of  FLXA ), and the read stops there after   delivering the first file's records (f26). Rolling is the writer's job — a new writer, a new file,   a new dictionary — and a rolled file's dictionary is not carried into the next one; ids used in a   later file whose names were defined in an earlier one are unresolved there (§4, f11).
 
 ## 16. Use cases the format supports, and what the product does with them today
 https://telaminai.github.io/fluxtion/reference/flxa-format/#16-use-cases-the-format-supports-and-what-the-product-does-with-them-today
@@ -1899,11 +1912,11 @@ They compare these configurations on one small workload and machine. A checksum 
 
 ## Versions and compatibility
 https://telaminai.github.io/fluxtion/reference/versions/
-Pin a compatible set of artifacts and keep the generated processor with the versions it was checked against.   DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.
+Pin a compatible set of artifacts and keep the generated processor with the versions it was checked against.
 
 ## Current documentation baseline
 https://telaminai.github.io/fluxtion/reference/versions/#current-documentation-baseline
-Use these current versions together. The version numbers belong to different artifacts; comparing them numerically across artifacts is not a compatibility check.  Artifact Version Purpose  com.telamin.fluxtion:fluxtion-runtime  1.2.0 Execution APIs and runtime  com.telamin.fluxtion:fluxtion-builder  1.1.0 Compiler client  com.telamin.fluxtion:fluxtion-builder-api  1.2.0 Open authoring API Fluxtion compiler 1.1.0 Matching generated behaviour  com.telamin.fluxtion:fluxtion-bom  1.1.0 Matching dependency management  com.telamin.fluxtion:fluxtion-maven-plugin  1.3.5 Maven generation and sign-in integration Mongoose 1.4.0 Host released and tested with runtime 1.2.0; release notes  The Fluxtion public repository is  https://repo.repsy.io/mvn/fluxtion/fluxtion-public ; the Maven plugin is published on Maven Central. Use the Maven integration rather than combining old snippet versions. A builder/runtime mismatch lacking the current event-cycle API is refused by FLX-1061.
+Use these current versions together. The version numbers belong to different artifacts; comparing them numerically across artifacts is not a compatibility check.  Artifact Version Purpose  com.telamin.fluxtion:fluxtion-runtime  1.2.0 Execution APIs and runtime  com.telamin.fluxtion:fluxtion-builder  1.1.0 Compiler client  com.telamin.fluxtion:fluxtion-builder-api  1.2.0 Open authoring API Fluxtion compiler 1.1.0 Matching generated behaviour  com.telamin.fluxtion:fluxtion-bom  1.1.1 Matching dependency management  com.telamin.fluxtion:fluxtion-maven-plugin  1.3.5 Maven generation and sign-in integration Mongoose 1.4.0 Host released and tested with runtime 1.2.0; release notes Mongoose plugins managed by the BOM 1.4.0 Services, connectors and supporting libraries listed in the BOM  BOM 1.1.1 selects runtime/API 1.2.0, compiler 1.1.0, Mongoose 1.4.0 and its managed plugins 1.4.0 together. Remove separate Mongoose or managed-plugin version overrides that only compensated for the older BOM. Release notes.   The Fluxtion public repository is  https://repo.repsy.io/mvn/fluxtion/fluxtion-public ; the Maven plugin is published on Maven Central. Use the Maven integration rather than combining old snippet versions. A builder/runtime mismatch lacking the current event-cycle API is refused by FLX-1061.
 
 ## Recorded combinations are not a universal matrix
 https://telaminai.github.io/fluxtion/reference/versions/#recorded-combinations-are-not-a-universal-matrix
@@ -1927,15 +1940,19 @@ The published builder sends the graph model to the hosted compiler. This include
 
 ## Reuse only a matching processor
 https://telaminai.github.io/fluxtion/reference/versions/#reuse-only-a-matching-processor
-The Java starter commits the processor generated from its example graph. Its ensure build constructs the current compile request and compares it with the recorded request stamp. If unchanged it reuses the committed processor without sending a request. If changed it regenerates using compiler sign-in, or stops with a diagnostic.   This comparison is a generation-input check. It does not prove application correctness, replace tests, or excuse an obsolete generated processor.  -DskipFluxtion  skips the check/generation; it is not a way to produce a processor for a changed graph.
+The Java starter commits the processor generated from its example graph. Its ensure build compares the current generation inputs with their saved fingerprint. If unchanged it reuses the committed processor without sending a request. If changed it regenerates using compiler sign-in, or stops with a diagnostic.   This comparison is a generation-input check. It does not prove application correctness, replace tests, or excuse an obsolete generated processor.  -DskipFluxtion  skips the check/generation; it is not a way to produce a processor for a changed graph.
 
 ## Build artifacts to keep together
 https://telaminai.github.io/fluxtion/reference/versions/#build-artifacts-to-keep-together
-Artifact Use Generated Java/class The dispatch the application runs Node classes and dependencies The business behaviour dispatch calls GraphML and any generated diagram Inspect the matching build's structure Request stamp and build configuration Decide reuse and reproduce the selected generation inputs Tests, inputs and recorded results Check the behaviour you intend  Integrate the build into Maven, embed it in your application, and use the matching versions. R13 scopes comparisons between supported processor forms; it does not establish equivalence between arbitrary separately authored graphs.
+Artifact Use Generated Java/class The dispatch the application runs Node classes and dependencies The business behaviour dispatch calls GraphML and any generated diagram Inspect the matching build's structure Saved fingerprint (request stamp) and build configuration Decide reuse and reproduce the selected generation inputs Tests, inputs and recorded results Check the behaviour you intend  Integrate the build into Maven, embed it in your application, and use the matching versions. R13 scopes comparisons between supported processor forms; it does not establish equivalence between arbitrary separately authored graphs.
 
 ## Release notes
 https://telaminai.github.io/fluxtion/releases/
-Release history   This page describes the named release. Use the version and compatibility page for the current documentation baseline.   What changed in each Fluxtion release, what you need to do, and what is still known not to work.  release what it is do you need to regenerate? Runtime 1.2.0, compiler 1.1.0 and BOM 1.1.0: upgrading results can change: a node's handler runs before its trigger,  @OnParentUpdate  and  @AfterTrigger  follow one rule in both modes, merge and flatMap order, DSL fixes, the binary audit log no longer stops a processor; an exported service of the same processor called inside its own cycle is refused; new: processors as nodes and failure hooks Yes: regenerate with compiler 1.1.0 for runtime 1.2.0; a processor generated earlier runs on runtime 1.2.0 mostly as it did (the exceptions) Runtime 1.1.6  fluxtion-runtime  and  fluxtion-builder-api : feeds and subscriptions that change while a processor runs; a named-feed event that lost its sequence number No: replace the jar Compiler 1.0.93 the generator: a service call that ran a shared dependant more than once; an event with a null filter string that crashed the processor Yes, for affected processors, once the hosted compiler runs 1.0.93 BOM 1.0.94  fluxtion-bom  only: manages runtime 1.1.6 and Mongoose 1.3.1; the compiler artifacts stay at 1.0.93 No  Runtime 1.2.0 and compiler 1.1.0 belong together: BOM 1.1.0 selects both. BOM 1.0.94 selects runtime 1.1.6, compiler 1.0.93 and Mongoose 1.3.1.   Mongoose users: the compatible host is now released: use the current version table. Older release notes below retain their historical combinations.   Earlier releases are described on the project's GitHub releases page.   Historical release content; versions below belong to that release. index.md.
+Release history   This page describes the named release. Use the version and compatibility page for the current documentation baseline.   What changed in each Fluxtion release, what you need to do, and what is still known not to work.  release what it is do you need to regenerate? BOM 1.1.1 Selects runtime/API 1.2.0, compiler 1.1.0, Mongoose and managed plugins 1.4.0 No; runtime/compiler unchanged, but test the host upgrade Runtime 1.2.0, compiler 1.1.0 and BOM 1.1.0: upgrading results can change: a node's handler runs before its trigger,  @OnParentUpdate  and  @AfterTrigger  follow one rule in both modes, merge and flatMap order, DSL fixes, the binary audit log no longer stops a processor; an exported service of the same processor called inside its own cycle is refused; new: processors as nodes and failure hooks Yes: regenerate with compiler 1.1.0 for runtime 1.2.0; a processor generated earlier runs on runtime 1.2.0 mostly as it did (the exceptions) Runtime 1.1.6  fluxtion-runtime  and  fluxtion-builder-api : feeds and subscriptions that change while a processor runs; a named-feed event that lost its sequence number No: replace the jar Compiler 1.0.93 the generator: a service call that ran a shared dependant more than once; an event with a null filter string that crashed the processor Yes, for affected processors, once the hosted compiler runs 1.0.93 BOM 1.0.94  fluxtion-bom  only: manages runtime 1.1.6 and Mongoose 1.3.1; the compiler artifacts stay at 1.0.93 No  Runtime 1.2.0 and compiler 1.1.0 belong together: BOM 1.1.1 selects both with Mongoose and managed plugins 1.4.0. Earlier release entries retain their original dependency sets.   Mongoose users: the compatible host is now released: use the current version table. Older release notes below retain their historical combinations.
+
+## BOM 1.1.1
+https://telaminai.github.io/fluxtion/releases/#bom-111
+BOM 1.1.1 keeps runtime/API 1.2.0 and compiler 1.1.0, and selects Mongoose and its managed plugins at 1.4.0. Import the BOM and remove explicit Mongoose or managed-plugin version overrides that only compensated for the older BOM. This BOM change requires no processor regeneration; read the Mongoose 1.4.0 notes and test the complete application after upgrading.   Earlier releases are described on the project's GitHub releases page.   Historical release content; versions below belong to that release. index.md.
 
 ## Release note: the binary audit log no longer stops a processor when its dictionary fills
 https://telaminai.github.io/fluxtion/releases/binary-audit-dictionary/
@@ -1963,11 +1980,11 @@ audit.setLogSink(record -> {
         log.info("audit dictionary size {}", ((BinaryLogRecord) record).dictionarySize());
     }
 });
-     A size that keeps growing with the event count will reach 32,766 and fail an event; the events left are    roughly  (32,766 - size) / growth per event .   Or reproduce it in a test: drive about 35,000 representative events through the processor with the    binary record on your current runtime. An affected graph throws.   After upgrading, alert on  BinaryLogWriter.notRecorded() > 0 , or run     AuditLogTool <file> --stats  and look for a  not recorded  line. A non-zero count means a node is logging    unbounded different text; log an identifier from a bounded set instead, or start a new writer (a new    file) periodically.  
+     A size that keeps growing with the event count will reach 32,766 and fail an event; the events left are    roughly  (32,766 - size) / growth per event .   Or reproduce it in a test: drive about 35,000 representative events through the processor with the    binary record on your current runtime. An affected graph throws.   After upgrading, alert on  BinaryLogWriter.notRecorded() > 0 , or run     AuditLogTool <file> --stats  and look for a  not recorded  line. A non-zero count means a node is logging    unbounded different text; log an identifier from a bounded set instead, or start a new writer (a new    file) periodically.
 
 ## Compatibility
 https://telaminai.github.io/fluxtion/releases/binary-audit-dictionary/#compatibility
-  Files: format version 1; this fix adds no tag or frame. A file that never fills its dictionary is byte for   byte what 1.1.6 would write for the same calls, except that boxed primitives logged through  Object  now carry   their typed tags, and that runtime 1.2.0 ends the record of a failed call with a FAILURE entry   (format, tag 10). The marker is an ordinary dictionary name, so readers of 1.0.15 to 1.1.6   show it as written; the conformance corpus is unchanged.   Reading old files: the reader and  AuditLogTool  produce the same output, byte for byte, for files   written by 1.1.6.   API: additions only. The  IllegalStateException s above are no longer thrown; a test that expected them   must expect the marker and the count instead.   Cost: the release changes dictionary accounting. Measure allocation and latency with the exact writer, sink and workload; this note is not a zero-allocation guarantee.  
+  Files: format version 1; this fix adds no tag or frame. A file that never fills its dictionary is byte for   byte what 1.1.6 would write for the same calls, except that boxed primitives logged through  Object  now carry   their typed tags, and that runtime 1.2.0 ends the record of a failed call with a FAILURE entry   (format, tag 10). The marker is an ordinary dictionary name, so readers of 1.0.15 to 1.1.6   show it as written; the conformance corpus is unchanged.   Reading old files: the reader and  AuditLogTool  produce the same output, byte for byte, for files   written by 1.1.6.   API: additions only. The  IllegalStateException s above are no longer thrown; a test that expected them   must expect the marker and the count instead.   Cost: the release changes dictionary accounting. Measure allocation and latency with the exact writer, sink and workload; this note is not a zero-allocation guarantee.
 
 ## Still able to fail an event
 https://telaminai.github.io/fluxtion/releases/binary-audit-dictionary/#still-able-to-fail-an-event
@@ -1995,11 +2012,11 @@ Mongoose moves through four releases. Both 1.1.2 and 1.3.1 need Java 21. The ful
 
 ## Changes that can need a code change
 https://telaminai.github.io/fluxtion/releases/bom-1.0.94/#changes-that-can-need-a-code-change
-  Pooled events (1.2.0). If a mapper wraps a pooled input in an envelope, the reference now moves with it:   remove any extra  acquireReference()  or release you added to compensate, or a bounded pool can leak and stall.   A named envelope holding a pooled payload now throws  IllegalArgumentException  when it would be retained.    removeFromPool()  after return, and a pool factory that returns  null , now throw. A pool you wrote yourself must   override  ObjectPool.tryAcquire() , whose default throws. See the 1.2.0 notes.   Subscription changes during a publication commit (1.2.0). On a feed with a source committer, adding or   removing a subscriber from a callback during a commit throws  IllegalStateException . Make the change after the   publication returns.   Exhaustive switches over Mongoose control types (1.3.0). Control enums and the sealed control-effect hierarchy   have new co-hosting variants: recompile, and update  switch  statements that list every case. If you keep a   generated Mongoose control processor or its XML model, use the matching pair.   Start-up failures (1.3.0). A configuration failure now stops the partly started server. If that cleanup   cannot finish,  BootFailedException  gives you the server and the stop result.   Your own feed classes (1.3.1). If you extend  AbstractEventSourceService  and override  subscribe() , call    super.subscribe() , or also override  unSubscribe  and  removeAllSubscriptions . Code that worked around an   unsubscribe cutting off every feed can be removed.   Code that reads feed queues or recordings directly (1.1.3). Items of a  COMMITED  feed travel in their queues   as  PositionedItem ; processors still receive the plain item. Recordings of such feeds now carry  DELIVERY    lines, which readers from Mongoose 1.1.2 refuse.  
+  Pooled events (1.2.0). If a mapper wraps a pooled input in an envelope, the reference now moves with it:   remove any extra  acquireReference()  or release you added to compensate, or a bounded pool can leak and stall.   A named envelope holding a pooled payload now throws  IllegalArgumentException  when it would be retained.    removeFromPool()  after return, and a pool factory that returns  null , now throw. A pool you wrote yourself must   override  ObjectPool.tryAcquire() , whose default throws. See the 1.2.0 notes.   Subscription changes during a publication commit (1.2.0). On a feed with a source committer, adding or   removing a subscriber from a callback during a commit throws  IllegalStateException . Make the change after the   publication returns.   Exhaustive switches over Mongoose control types (1.3.0). Control enums and the sealed control-effect hierarchy   have new co-hosting variants: recompile, and update  switch  statements that list every case. If you keep a   generated Mongoose control processor or its XML model, use the matching pair.   Start-up failures (1.3.0). A configuration failure now stops the partly started server. If that cleanup   cannot finish,  BootFailedException  gives you the server and the stop result.   Your own feed classes (1.3.1). If you extend  AbstractEventSourceService  and override  subscribe() , call    super.subscribe() , or also override  unSubscribe  and  removeAllSubscriptions . Code that worked around an   unsubscribe cutting off every feed can be removed.   Code that reads feed queues or recordings directly (1.1.3). Items of a  COMMITED  feed travel in their queues   as  PositionedItem ; processors still receive the plain item. Recordings of such feeds now carry  DELIVERY    lines, which readers from Mongoose 1.1.2 refuse.
 
 ## Changes in behaviour and configuration
 https://telaminai.github.io/fluxtion/releases/bom-1.0.94/#changes-in-behaviour-and-configuration
-  File feeds pause instead of dropping (1.1.3). A file feed with no  overload  setting now pauses when its queue   is full. Set  overload.policy: DROP_AFTER_SPIN  to keep the old behaviour. The start-up warning for a feed with no   overload policy has new wording.   COMMITED  file feeds (1.1.3) commit only after processing: after a crash expect some lines again, never a   gap. The pointer file format changes; after going back to 1.1.2 and up again, delete the pointer file.   Chronicle usage analytics is off by default (1.1.4).   Where Mongoose is published (1.1.4). From 1.1.4 Mongoose is published to the Fluxtion repository on Repsy,   not to Maven Central. A build that imports this BOM already declares that repository.   Co-hosted service groups (1.3.0) are optional; existing groups keep their own threads.  
+  File feeds pause instead of dropping (1.1.3). A file feed with no  overload  setting now pauses when its queue   is full. Set  overload.policy: DROP_AFTER_SPIN  to keep the old behaviour. The start-up warning for a feed with no   overload policy has new wording.   COMMITED  file feeds (1.1.3) commit only after processing: after a crash expect some lines again, never a   gap. The pointer file format changes; after going back to 1.1.2 and up again, delete the pointer file.   Chronicle usage analytics is off by default (1.1.4).   Where Mongoose is published (1.1.4). From 1.1.4 Mongoose is published to the Fluxtion repository on Repsy,   not to Maven Central. A build that imports this BOM already declares that repository.   Co-hosted service groups (1.3.0) are optional; existing groups keep their own threads.
 
 ## Mongoose plugins
 https://telaminai.github.io/fluxtion/releases/bom-1.0.94/#mongoose-plugins
@@ -2029,11 +2046,11 @@ Only if all of these hold:     the processor was generated (not interpreted) by 
 
 ## What changes
 https://telaminai.github.io/fluxtion/releases/compiler-1.0.93/#what-changes
-In one service call, each repeated call is removed and its first occurrence is kept, in the same place. Nothing else in the generated source changes, including the order of everything that remains. Processors with no shared implementer generate exactly the same source as with 1.0.92 (apart from the version in the header).   Effects you may notice:     A shared dependant's  @OnTrigger  and  @AfterTrigger  run once per call. Downstream actions such as order sends   happen once.   A shared trigger's first answer now decides. Before, the answer of its last repeat set the dirty flag that the   nodes below it read. A trigger that keeps state (a counter, a previous value) is called once instead of several   times, so values seen downstream can change.   Generated audit logs no longer contain the repeated trigger records.   A parallel trigger ( @OnTrigger(parallelExecution = true) ) below two implementers was forked once per implementer.   The result was unpredictable: the trigger could run twice, the nodes below it could run before it finished, and   their  @AfterTrigger  callbacks did not run at all. Now it is forked once. It completes before the node below it   runs, and the  @AfterTrigger  callbacks of both run. These are callbacks that 1.0.92 never made.  
+In one service call, each repeated call is removed and its first occurrence is kept, in the same place. Nothing else in the generated source changes, including the order of everything that remains. Processors with no shared implementer generate exactly the same source as with 1.0.92 (apart from the version in the header).   Effects you may notice:     A shared dependant's  @OnTrigger  and  @AfterTrigger  run once per call. Downstream actions such as order sends   happen once.   A shared trigger's first answer now decides. Before, the answer of its last repeat set the dirty flag that the   nodes below it read. A trigger that keeps state (a counter, a previous value) is called once instead of several   times, so values seen downstream can change.   Generated audit logs no longer contain the repeated trigger records.   A parallel trigger ( @OnTrigger(parallelExecution = true) ) below two implementers was forked once per implementer.   The result was unpredictable: the trigger could run twice, the nodes below it could run before it finished, and   their  @AfterTrigger  callbacks did not run at all. Now it is forked once. It completes before the node below it   runs, and the  @AfterTrigger  callbacks of both run. These are callbacks that 1.0.92 never made.
 
 ## What does not change
 https://telaminai.github.io/fluxtion/releases/compiler-1.0.93/#what-does-not-change
-  @OnParentUpdate  listeners are unchanged. If a node is both an implementer and below another implementer, its   listeners are still told after its trigger and again after its exported method, each time with the value that call   returned. Code that relied on being told once per call must still handle being told twice in that case.   A method that is both an exported service method and an  @OnTrigger  still runs once per role: once as the   exported call, which is unconditional, and once as the trigger when its parent changed. This matches interpreted   processors.   When one implementer is below another, generated code still runs the lower node's trigger before its exported   method. Interpreted processors run them the other way round, so a value seen by a listener or a child can differ   between the two (see "Still not fixed").  
+  @OnParentUpdate  listeners are unchanged. If a node is both an implementer and below another implementer, its   listeners are still told after its trigger and again after its exported method, each time with the value that call   returned. Code that relied on being told once per call must still handle being told twice in that case.   A method that is both an exported service method and an  @OnTrigger  still runs once per role: once as the   exported call, which is unconditional, and once as the trigger when its parent changed. This matches interpreted   processors.   When one implementer is below another, generated code still runs the lower node's trigger before its exported   method. Interpreted processors run them the other way round, so a value seen by a listener or a child can differ   between the two (see "Still not fixed").
 
 ## Fix 2: an event with a null filter string no longer crashes
 https://telaminai.github.io/fluxtion/releases/compiler-1.0.93/#fix-2-an-event-with-a-null-filter-string-no-longer-crashes
@@ -2063,7 +2080,7 @@ An event whose  filterString()  is null now takes the same path as a filter that
 
 ## Still not fixed
 https://telaminai.github.io/fluxtion/releases/compiler-1.0.93/#still-not-fixed
-These are known and are not changed by 1.0.93:     An event can miss handlers declared on a more general type. When no node in the graph handles the event's own   class, only one of the more general handler types receives it, for example the handler for one of its two   interfaces, or only the  Object  handler. The others are skipped without a message. This happens in generated and   in interpreted processors, not always for the same types. Until it is fixed, have one node handle the event's own   class: every handler then receives it.   A node with a  boolean  event handler and a  void   @OnTrigger  always counts as changed in generated   processors, so the nodes below it run even when the handler answered false. Until it is fixed, make the trigger   return  boolean .   Generated and interpreted processors disagree when one service implementer is below another. Generated code   runs the lower node's trigger before its exported method, interpreted code the other way round, so listeners and   children can see different values. In generated code, when only that node's trigger answers true, its ordinary   children do not run.   Interpreted processors do not tell some  @OnParentUpdate  listeners during a service call. Below a parallel   trigger they run the trigger but neither the node below it nor any  @AfterTrigger .   @AfterTrigger  is decided by the parent's change, not the node's own answer. In generated processors a node   whose  @OnTrigger  answered false still gets its  @AfterTrigger  when its parent changed. Interpreted processors   can skip  @AfterTrigger  for service implementers.   @ExportService(propagate = false)  below another implementer: generated and interpreted processors can run   different nodes below it.   Node names  arg0 ,  typedEvent  and  event  fail to compile in generated processors. So does a node class whose   simple name is  String .   Class-name dispatch ( DispatchStrategy.CLASS_NAME ) delivers no event of a nested (member) class, and does not   deliver a subclass event to handlers declared on its supertype.   A buffered event whose string filter matches runs the  @AfterEvent  callback twice and skips the child's    @OnTrigger  in generated processors.   String filter values are not escaped in the generated  case  labels, so a filter containing  "  or  \  does not   compile.   C++ target: filtered handlers are not filtered. Every  filterString  /  filterId  handler of an event type is   called for every event of that type.  
+These are known and are not changed by 1.0.93:     An event can miss handlers declared on a more general type. When no node in the graph handles the event's own   class, only one of the more general handler types receives it, for example the handler for one of its two   interfaces, or only the  Object  handler. The others are skipped without a message. This happens in generated and   in interpreted processors, not always for the same types. Until it is fixed, have one node handle the event's own   class: every handler then receives it.   A node with a  boolean  event handler and a  void   @OnTrigger  always counts as changed in generated   processors, so the nodes below it run even when the handler answered false. Until it is fixed, make the trigger   return  boolean .   Generated and interpreted processors disagree when one service implementer is below another. Generated code   runs the lower node's trigger before its exported method, interpreted code the other way round, so listeners and   children can see different values. In generated code, when only that node's trigger answers true, its ordinary   children do not run.   Interpreted processors do not tell some  @OnParentUpdate  listeners during a service call. Below a parallel   trigger they run the trigger but neither the node below it nor any  @AfterTrigger .   @AfterTrigger  is decided by the parent's change, not the node's own answer. In generated processors a node   whose  @OnTrigger  answered false still gets its  @AfterTrigger  when its parent changed. Interpreted processors   can skip  @AfterTrigger  for service implementers.   @ExportService(propagate = false)  below another implementer: generated and interpreted processors can run   different nodes below it.   Node names  arg0 ,  typedEvent  and  event  fail to compile in generated processors. So does a node class whose   simple name is  String .   Class-name dispatch ( DispatchStrategy.CLASS_NAME ) delivers no event of a nested (member) class, and does not   deliver a subclass event to handlers declared on its supertype.   A buffered event whose string filter matches runs the  @AfterEvent  callback twice and skips the child's    @OnTrigger  in generated processors.   String filter values are not escaped in the generated  case  labels, so a filter containing  "  or  \  does not   compile.   C++ target: filtered handlers are not filtered. Every  filterString  /  filterId  handler of an event type is   called for every event of that type.
 
 ## Runtime 1.1.6
 https://telaminai.github.io/fluxtion/releases/compiler-1.0.93/#runtime-116
@@ -2095,15 +2112,15 @@ No. Generated processors use these classes from the runtime jar; they do not con
 
 ## What was wrong, and what happens now
 https://telaminai.github.io/fluxtion/releases/runtime-1.1.6/#what-was-wrong-and-what-happens-now
-    Unsubscribing from a named feed did not really unsubscribe. After the last  unSubscribeToNamedFeed , the    processor still kept a record of the subscription. So a named feed registered later was still subscribed to it,    and a later  subscribeToNamedFeed  for the same name reached no feed at all: the processor silently received    nothing. Now the last unsubscribe forgets the subscription.       Deregistering or removing a feed left the processor subscribed to it.  deRegisterService  for a named feed    and  removeEventFeed  for a plain feed only made the processor forget the feed, which kept sending. Now the feed    is told to drop this processor's subscriptions ( removeAllSubscriptions ), once:     doing it again does nothing, and tearing the processor down later does not tell the feed a second time;   if the feed throws, the exception reaches the caller, but the feed is already gone from the processor;   if the processor holds the same feed twice (under two names, or as a plain feed and under a name), the feed is   told when the last of them is removed.         A feed that threw part-way through a subscribe. The feeds before it were subscribed but the subscription was    not recorded, so a retry subscribed them twice, and the feeds after it were never told. Now every feed is told even    if one throws. The first exception is then rethrown, with any later ones attached as suppressed. The subscription    counts as made: a retry tells no feed again, and you unsubscribe it as usual.       new NamedFeedEventImpl<>(feedName, sequenceNumber, data)  ignored the sequence number. Every event built this    way carried 1, so a  NamedFeedTableNode  fed with them applied the first and ignored the rest. Now the event keeps    the number you pass, as the four-argument constructor already did.    
+    Unsubscribing from a named feed did not really unsubscribe. After the last  unSubscribeToNamedFeed , the    processor still kept a record of the subscription. So a named feed registered later was still subscribed to it,    and a later  subscribeToNamedFeed  for the same name reached no feed at all: the processor silently received    nothing. Now the last unsubscribe forgets the subscription.       Deregistering or removing a feed left the processor subscribed to it.  deRegisterService  for a named feed    and  removeEventFeed  for a plain feed only made the processor forget the feed, which kept sending. Now the feed    is told to drop this processor's subscriptions ( removeAllSubscriptions ), once:     doing it again does nothing, and tearing the processor down later does not tell the feed a second time;   if the feed throws, the exception reaches the caller, but the feed is already gone from the processor;   if the processor holds the same feed twice (under two names, or as a plain feed and under a name), the feed is   told when the last of them is removed.         A feed that threw part-way through a subscribe. The feeds before it were subscribed but the subscription was    not recorded, so a retry subscribed them twice, and the feeds after it were never told. Now every feed is told even    if one throws. The first exception is then rethrown, with any later ones attached as suppressed. The subscription    counts as made: a retry tells no feed again, and you unsubscribe it as usual.       new NamedFeedEventImpl<>(feedName, sequenceNumber, data)  ignored the sequence number. Every event built this    way carried 1, so a  NamedFeedTableNode  fed with them applied the first and ignored the rest. Now the event keeps    the number you pass, as the four-argument constructor already did.
 
 ## Behaviour you may notice
 https://telaminai.github.io/fluxtion/releases/runtime-1.1.6/#behaviour-you-may-notice
-  Feeds now receive  removeAllSubscriptions  when they are deregistered or removed, not only at teardown. If a feed's    removeAllSubscriptions  throws,  deRegisterService  /  removeEventFeed  now throws too (after the feed is removed).   Only the first feed registered under a name is used. This is not new, and it is now documented. To replace a feed,   deregister the old one first.   deRegisterEventFeedService(feed, name)  with a  feed  that is not the one registered under  name  is now ignored:   the registered feed stays registered and subscribed and is not told anything. Before, the processor forgot   whichever feed held the name, although that feed kept delivering. Feeds are compared with  equals .   If you build events with  new NamedFeedEventImpl<>(feedName, sequenceNumber, data) , they now carry the numbers   you pass. Make sure they increase: a table ignores an event whose number is not higher than the last one it   applied. A table starts below 0, so an event numbered -1 or lower is never applied, even as the first one. Before,   such an event carried 1 and was applied. Pass 0 or higher. The runtime's own publisher, the code generator and   Mongoose do not use this constructor.  
+  Feeds now receive  removeAllSubscriptions  when they are deregistered or removed, not only at teardown. If a feed's    removeAllSubscriptions  throws,  deRegisterService  /  removeEventFeed  now throws too (after the feed is removed).   Only the first feed registered under a name is used. This is not new, and it is now documented. To replace a feed,   deregister the old one first.   deRegisterEventFeedService(feed, name)  with a  feed  that is not the one registered under  name  is now ignored:   the registered feed stays registered and subscribed and is not told anything. Before, the processor forgot   whichever feed held the name, although that feed kept delivering. Feeds are compared with  equals .   If you build events with  new NamedFeedEventImpl<>(feedName, sequenceNumber, data) , they now carry the numbers   you pass. Make sure they increase: a table ignores an event whose number is not higher than the last one it   applied. A table starts below 0, so an event numbered -1 or lower is never applied, even as the first one. Before,   such an event carried 1 and was applied. Pass 0 or higher. The runtime's own publisher, the code generator and   Mongoose do not use this constructor.
 
 ## Compatibility
 https://telaminai.github.io/fluxtion/releases/runtime-1.1.6/#compatibility
-  Public and protected API of both jars is the same as 1.1.5, class for class.   Class files are Java 8 (major version 52), as in 1.1.5.   Processors generated for runtime 1.1.4 or 1.1.5 run on 1.1.6 unchanged, including processors generated by   compiler 1.0.92 and 1.0.93.   The  fluxtion-bom  releases up to and including 1.0.93 manage  fluxtion-runtime  at 1.1.4. If you import the BOM,   declare  fluxtion-runtime  1.1.6 yourself (a version in your own  dependencyManagement , or on the dependency   itself), or import BOM 1.0.94, which manages 1.1.6. The same BOM releases from 1.0.85 manage   Mongoose at 1.1.2; see the first section.  
+  Public and protected API of both jars is the same as 1.1.5, class for class.   Class files are Java 8 (major version 52), as in 1.1.5.   Processors generated for runtime 1.1.4 or 1.1.5 run on 1.1.6 unchanged, including processors generated by   compiler 1.0.92 and 1.0.93.   The  fluxtion-bom  releases up to and including 1.0.93 manage  fluxtion-runtime  at 1.1.4. If you import the BOM,   declare  fluxtion-runtime  1.1.6 yourself (a version in your own  dependencyManagement , or on the dependency   itself), or import BOM 1.0.94, which manages 1.1.6. The same BOM releases from 1.0.85 manage   Mongoose at 1.1.2; see the first section.
 
 ## Known limits, unchanged in this release
 https://telaminai.github.io/fluxtion/releases/runtime-1.1.6/#known-limits-unchanged-in-this-release
@@ -2111,7 +2128,7 @@ https://telaminai.github.io/fluxtion/releases/runtime-1.1.6/#known-limits-unchan
 
 ## Upgrading to runtime 1.2.0 and compiler 1.1.0
 https://telaminai.github.io/fluxtion/releases/upgrade-1.2.0/
-Release history   This page describes the named release. Use the version and compatibility page for the current documentation baseline.   Runtime 1.2.0 and compiler 1.1.0 settle how one event runs, so that every generated form and the interpreter give the same result for the same graph. Some graphs give a different result, some that built are refused with a message that says what to write instead, and there are new features. The rules themselves, with a run example for each, are on How events run.   Previous baseline. BOM 1.0.94 selected runtime 1.1.6, compiler 1.0.93 and Mongoose 1.3.1 (BOM 1.0.94). BOM 1.1.0 selects runtime 1.2.0 and compiler 1.1.0, with the same Mongoose 1.3.1.   Mongoose users: Mongoose 1.4.0 is released and tested with runtime 1.2.0. This replaces the earlier advice to wait on BOM 1.0.94. Select the host version explicitly if your BOM still selects 1.3.1; follow the current version table and test your application after upgrading.   What to do. Take the runtime and the compiler together (or the BOM), regenerate every generated processor, build your graphs, and check the graphs listed under "Results that can change". A processor generated by an earlier release mostly keeps its old behaviour on runtime 1.2.0, but not entirely: the DSL steps, the audit log and some errors are in the runtime, so they change without regenerating (see If you change only the runtime). A builder beside an older runtime refuses to build (FLX-1061, below).   "How common" below is a judgement of how many graphs have the shape, not a measurement.
+Release history   This page describes the named release. Use the version and compatibility page for the current documentation baseline.   Runtime 1.2.0 and compiler 1.1.0 settle how one event runs, so that every generated form and the interpreter give the same result for the same graph. Some graphs give a different result, some that built are refused with a message that says what to write instead, and there are new features. The rules themselves, with a run example for each, are on How events run.   Previous baseline. BOM 1.0.94 selected runtime 1.1.6, compiler 1.0.93 and Mongoose 1.3.1 (BOM 1.0.94). BOM 1.1.0 selects runtime 1.2.0 and compiler 1.1.0, with the same Mongoose 1.3.1.   Mongoose users: BOM 1.1.1 now selects Mongoose and its managed plugins at 1.4.0 with runtime 1.2.0 and compiler 1.1.0. Use that BOM without the separate host or managed-plugin version overrides needed with the older BOM; follow the current version table and test your application after upgrading. The original BOM 1.1.0 combination above is retained as release history.   What to do. Take the runtime and the compiler together (or the BOM), regenerate every generated processor, build your graphs, and check the graphs listed under "Results that can change". A processor generated by an earlier release mostly keeps its old behaviour on runtime 1.2.0, but not entirely: the DSL steps, the audit log and some errors are in the runtime, so they change without regenerating (see If you change only the runtime). A builder beside an older runtime refuses to build (FLX-1061, below).   "How common" below is a judgement of how many graphs have the shape, not a measurement.
 
 ## Four changes most people will meet
 https://telaminai.github.io/fluxtion/releases/upgrade-1.2.0/#four-changes-most-people-will-meet
@@ -2131,7 +2148,7 @@ A processor generated by compiler 1.0.93 or earlier, run on runtime 1.2.0 withou
 
 ## New
 https://telaminai.github.io/fluxtion/releases/upgrade-1.2.0/#new
-  AfterTriggerMode :  ALWAYS  (default),  TRIGGERED ,  NO_CHANGE , per method (callbacks).   @AfterFailedEvent : runs when a call into the processor fails, dependants first; the failed audit record is   marked  failed: true  with the exception's class. See failed event cycles   and finding the failing call.   A stop asked for in a failed event still runs, after the failed event is closed and before the caller gets the   exception, just as it would without the failure: once per request, and the events it raises are delivered, in the   same order (an event the first of two stops raises at the back runs after the second).   Processors as nodes: a generated processor can be a node of another, with a change report   ( changedOnLastRun() ) (processors as nodes).   A node named  event  or  typedEvent  builds: its field in the generated source is renamed ( event_ ), its name   stays  event  for  getNodeById , audit and the graph file.   A peek or auditLog tap takes a publish trigger again.   Diagnostics: FLX-1048 (a parallel hint runs in sequence), FLX-1059 (a generated method or class over the JVM   limits, before javac fails), FLX-1060, FLX-1062; see the error index.  
+  AfterTriggerMode :  ALWAYS  (default),  TRIGGERED ,  NO_CHANGE , per method (callbacks).   @AfterFailedEvent : runs when a call into the processor fails, dependants first; the failed audit record is   marked  failed: true  with the exception's class. See failed event cycles   and finding the failing call.   A stop asked for in a failed event still runs, after the failed event is closed and before the caller gets the   exception, just as it would without the failure: once per request, and the events it raises are delivered, in the   same order (an event the first of two stops raises at the back runs after the second).   Processors as nodes: a generated processor can be a node of another, with a change report   ( changedOnLastRun() ) (processors as nodes).   A node named  event  or  typedEvent  builds: its field in the generated source is renamed ( event_ ), its name   stays  event  for  getNodeById , audit and the graph file.   A peek or auditLog tap takes a publish trigger again.   Diagnostics: FLX-1048 (a parallel hint runs in sequence), FLX-1059 (a generated method or class over the JVM   limits, before javac fails), FLX-1060, FLX-1062; see the error index.
 
 ## Known limits
 https://telaminai.github.io/fluxtion/releases/upgrade-1.2.0/#known-limits
@@ -2215,7 +2232,6 @@ public static class Limit {
         return true;
     }
 }
-
 
 ## Example 1. Parents before children
 https://telaminai.github.io/fluxtion/rules/#example-1
@@ -2328,7 +2344,6 @@ flow.onEvent("x");
    a got x
 first
 second
-
 
 ## Example 8. <code>@OnParentUpdate</code>
 https://telaminai.github.io/fluxtion/rules/#example-8
@@ -2516,7 +2531,7 @@ Mongoose and the Analyser use these ideas in their own components. The extension
 
 ## Extensions to the core rules
 https://telaminai.github.io/fluxtion/rules/extensions/
-Use these declarations to refine matching, propagation and callback roles. The thirteen core rules remain the starting point.   DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.
+Use these declarations to refine matching, propagation and callback roles. The thirteen core rules remain the starting point.
 
 ## Filters select matching handlers
 https://telaminai.github.io/fluxtion/rules/extensions/#filters-select-matching-handlers
@@ -2596,7 +2611,7 @@ DirtyStateMonitor  can mark a value dirty before a calculation. Read a dirty fla
 
 ## Use runtime context
 https://telaminai.github.io/fluxtion/run/context/
-Set parameters on a processor and read them from a node when it starts.   DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.   var processor = DataFlowBuilder
+Set parameters on a processor and read them from a node when it starts.   var processor = DataFlowBuilder
         .subscribeToNode(new ContextParamReader())
         .build();
 
@@ -2609,7 +2624,7 @@ processor.addContextParameter("myContextParam2", "[param2: update 1]");
 processor.start();
 processor.stop();
 processor.tearDown();
-   Source: ContextParamInput.java · Fluxtion 1.2.0 · v1.2.0.  Complete ContextParamInput.java  /*
+   This graph-construction call uses the hosted compiler; sign in before running it.   Source: ContextParamInput.java · Fluxtion 1.2.0 · v1.2.0.  Complete ContextParamInput.java  /*
  * SPDX-File Copyright: © 2025.  Gregory Higgins
  * SPDX-License-Identifier: GPL-3.0-only
  */
@@ -2660,7 +2675,6 @@ public class ContextParamInput {
 }
 // docs:end example-context-param-input
 
-
 ## What you see
 https://telaminai.github.io/fluxtion/run/context/#what-you-see
 myContextParam1 -> [param1: update 1]
@@ -2668,7 +2682,6 @@ myContextParam2 -> null
 myContextParam1 -> [param1: update 2]
 myContextParam2 -> [param2: update 1]
    Source: FlowExamplesTest.java · Fluxtion 1.2.0 · v1.2.0.   The first start sees one configured value and  null  for the other. After updating both parameters, the next start reads the new values. Run it from the examples checkout:   mvn -pl reference exec:java -Dexec.mainClass=com.telamin.fluxtion.example.reference.runtime.context.ContextParamInput
-
 
 ## Read a context parameter in a node
 https://telaminai.github.io/fluxtion/run/context/#read-a-context-parameter-in-a-node
@@ -2769,7 +2782,7 @@ public class CallBackExample {
 
 ## Good to know
 https://telaminai.github.io/fluxtion/run/context/#good-to-know
-  Updating a parameter is not itself a new business event; the generated processor delivers context in its constructor, before initialisation.   Graph names survive generated field renaming; duplicates are refused. See names and lookup.   Read dirtiness in-cycle or before calculation, not as a portable post-calculation result. See dirty-state limits.   Context does not make shared mutable state thread-safe; use registered services for host clients and test doubles.  
+  Updating a parameter is not itself a new business event; the generated processor delivers context in its constructor, before initialisation.   Graph names survive generated field renaming; duplicates are refused. See names and lookup.   Read dirtiness in-cycle or before calculation, not as a portable post-calculation result. See dirty-state limits.   Context does not make shared mutable state thread-safe; use registered services for host clients and test doubles.
 
 ## Embed in an application
 https://telaminai.github.io/fluxtion/run/embedding/
@@ -2779,7 +2792,7 @@ Let your Java application own a generated processor's lifecycle and deliver its 
 https://telaminai.github.io/fluxtion/run/embedding/#run-the-complete-host
 From the v1.2.0-docs.1 examples checkout, with Java 21 and Maven:   mvn -pl compiler/embedding-host -am clean package
 mvn -pl compiler/embedding-host exec:java -Dexec.mainClass=com.acme.embedding.EmbeddingMain
-   It prints  Processed DEMO . The generated processor and matching request stamp ship with the project, so this unchanged build needs no compiler sign-in.   package com.acme.embedding;
+   It prints  Processed DEMO . The generated processor and matching saved fingerprint ship with the project, so this unchanged build needs no compiler sign-in.   package com.acme.embedding;
 import com.acme.embedding.generated.LifecycleProcessor;
 import java.util.List;
 
@@ -2808,17 +2821,17 @@ Deliver calls serially. The processor does not create a delivery queue or take o
 
 ## Versions and evidence
 https://telaminai.github.io/fluxtion/run/embedding/#versions-and-evidence
-This is the published runtime 1.2.0 / compiler 1.1.0 example. Its clean and unchanged second builds and documented main were checked; its lifecycle/output test is part of the published tag's 17-test default build. It demonstrates serial lifecycle ownership, not a complete queued or concurrent host.
+This is the published runtime 1.2.0 / compiler 1.1.0 example. Its recorded checks are collected with the other examples. It demonstrates serial lifecycle ownership, not a complete queued or concurrent host.
 
 ## Deliver and buffer events
 https://telaminai.github.io/fluxtion/run/events/
-Send typed inputs to a processor, or buffer several inputs before triggering their dependent calculation.   DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.   var processor = DataFlowBuilder
+Send typed inputs to a processor, or buffer several inputs before triggering their dependent calculation.   var processor = DataFlowBuilder
         .subscribeToNode(new MyNode())
         .build();
 
 processor.onEvent("TEST");
 processor.onEvent(16);
-   Source: MultipleEventTypes.java · Fluxtion 1.2.0 · v1.2.0.  Complete MultipleEventTypes.java  /*
+   This graph-construction call uses the hosted compiler; sign in before running it.   Source: MultipleEventTypes.java · Fluxtion 1.2.0 · v1.2.0.  Complete MultipleEventTypes.java  /*
  * SPDX-File Copyright: © 2025.  Gregory Higgins
  * SPDX-License-Identifier: GPL-3.0-only
  */
@@ -2856,13 +2869,11 @@ public class MultipleEventTypes {
 }
 // docs:end example-multiple-event-types
 
-
 ## What you see
 https://telaminai.github.io/fluxtion/run/events/#what-you-see
 String received:TEST
 Int received:16
    Source: AnnotatedNodeExamplesTest.java · Fluxtion 1.2.0 · v1.2.0.   Run  MultipleEventTypes  from the examples checkout:   mvn -pl reference exec:java -Dexec.mainClass=com.telamin.fluxtion.example.reference.bindnode.subscribe.MultipleEventTypes
-
 
 ## Handle more than one type
 https://telaminai.github.io/fluxtion/run/events/#handle-more-than-one-type
@@ -3035,11 +3046,11 @@ edits retained: 2
 
 ## Good to know
 https://telaminai.github.io/fluxtion/run/events/#good-to-know
-  Keep calls serial;  onEvent  is not a concurrency boundary. See delivery reference.   Buffering does not roll back mutations:  init()  and  tearDown()  discard pending answers; other closing calls calculate first. See the batch table.   A host action can use  runInEventCycle , but its audit argument is not dispatched and its failure/queue behaviour differs from a node failure. Read the host-action contract before using it.  
+  Keep calls serial;  onEvent  is not a concurrency boundary. See delivery reference.   Buffering does not roll back mutations:  init()  and  tearDown()  discard pending answers; other closing calls calculate first. See the batch table.   A host action can use  runInEventCycle , but its audit argument is not dispatched and its failure/queue behaviour differs from a node failure. Read the host-action contract before using it.
 
 ## Manage processor lifecycle
 https://telaminai.github.io/fluxtion/run/lifecycle/
-Start and stop a processor and give its nodes hooks for acquiring and releasing resources.   DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.   var processor = DataFlowBuilder
+Start and stop a processor and give its nodes hooks for acquiring and releasing resources.   var processor = DataFlowBuilder
         .subscribeToNode(new MyNode())
         .build();
 
@@ -3047,7 +3058,7 @@ Start and stop a processor and give its nodes hooks for acquiring and releasing 
 processor.start();
 processor.stop();
 processor.tearDown();
-   Source: LifecycleCallback.java · Fluxtion 1.2.0 · v1.2.0.  Complete LifecycleCallback.java  /*
+   This graph-construction call uses the hosted compiler; sign in before running it.   Source: LifecycleCallback.java · Fluxtion 1.2.0 · v1.2.0.  Complete LifecycleCallback.java  /*
  * SPDX-File Copyright: © 2025.  Gregory Higgins
  * SPDX-License-Identifier: GPL-3.0-only
  */
@@ -3098,7 +3109,6 @@ public class LifecycleCallback {
 }
 // docs:end example-lifecycle-callback
 
-
 ## What you see
 https://telaminai.github.io/fluxtion/run/lifecycle/#what-you-see
 Initialise
@@ -3106,7 +3116,6 @@ Start
 Stop
 TearDown
    Source: AnnotatedNodeExamplesTest.java · Fluxtion 1.2.0 · v1.2.0.   build()  initialises this DSL example. For a generated class constructed with  new , call  init()  explicitly first, as in embedding. Run this example from the matching checkout:   mvn -pl reference exec:java -Dexec.mainClass=com.telamin.fluxtion.example.reference.bindnode.callback.LifecycleCallback
-
 
 ## Add startup hooks
 https://telaminai.github.io/fluxtion/run/lifecycle/#add-startup-hooks
@@ -3136,7 +3145,7 @@ public void myTearDownMethod() {
 
 ## Good to know
 https://telaminai.github.io/fluxtion/run/lifecycle/#good-to-know
-  One host drives lifecycle; do not initialise twice or drive an inner processor separately.   Context arrives before  @Initialise ; install audit sinks before init and set test clocks after it. See lifecycle reference.   Lifecycle calls also invoke  @AfterEvent ; it does not by itself identify a business input. See R10.   Requests made inside an event are deferred; retained stop requests on failure are described by R11–R12.  
+  One host drives lifecycle; do not initialise twice or drive an inner processor separately.   Context arrives before  @Initialise ; install audit sinks before init and set test clocks after it. See lifecycle reference.   Lifecycle calls also invoke  @AfterEvent ; it does not by itself identify a business input. See R10.   Requests made inside an event are deferred; retained stop requests on failure are described by R11–R12.
 
 ## Host with Mongoose
 https://telaminai.github.io/fluxtion/run/mongoose/
@@ -3163,7 +3172,7 @@ gym-audit-story/v1/src/main/resources/com/acme/gym/generated/GymProcessor.graphm
 ## Stop, then run the correction
 https://telaminai.github.io/fluxtion/run/mongoose/#stop-then-run-the-correction
 bash gym-audit-story/stop-server.sh v1 gym-audit-story/v1/target/demo-run
-   Repeat the start, read, export and stop commands with v2 in place of v1, using its new run directory and matching graph. Run the variants separately: they use the same class names.   The tests check byte-for-byte decision output, export while the server remains running, audit positions 9 and 10, registry removal and closure of the web listener. The actual script checks also verified that the JVM exited. The example's  ClosingWebAdminService  explicitly closes the local listener at stop.
+   Repeat the start, read, export and stop commands with v2 in place of v1, using its new run directory and matching graph. Run the variants separately: they use the same class names.   The example's  ClosingWebAdminService  explicitly closes the local listener at stop. Recorded server checks cover the decisions, export and shutdown.
 
 ## Understand the host configuration
 https://telaminai.github.io/fluxtion/run/mongoose/#understand-the-host-configuration
@@ -3171,12 +3180,11 @@ The complete server configuration declares:  Setting Meaning in this example  gy
 
 ## Versions and limits
 https://telaminai.github.io/fluxtion/run/mongoose/#versions-and-limits
-The published tag uses runtime 1.2.0, compiler 1.1.0 and Mongoose 1.4.0; see the current dependency set. Its fresh public-source check passed 31 tests, including six gym checks, using Java 21 and a warm dependency cache. The full example README owns the commands and supported changes.   This is a local demonstration. Unknown entry is refused, but an unmatched leave still says LEFT. It has no saved membership state, restart recovery, exactly-once guarantee or remote authentication. Test deployment, load and recovery separately. The console's Replay displays records; application reruns have additional requirements. Graph changes require sign-in and can generate both variants; unchanged builds use neither hosted generation nor sign-in.
+The published tag uses runtime 1.2.0, compiler 1.1.0 and Mongoose 1.4.0; see the current dependency set. The full example README owns the commands and supported changes.   This is a local demonstration. Unknown entry is refused, but an unmatched leave still says LEFT. It has no saved membership state, restart recovery, exactly-once guarantee or remote authentication. Test deployment, load and recovery separately. The console's Replay displays records; application reruns have additional requirements. Graph changes require sign-in and can generate both variants; unchanged builds use neither hosted generation nor sign-in.
 
 ## State, restart and replay
 https://telaminai.github.io/fluxtion/run/state-replay/
-Check an application checkpoint that skips old file lines and processes newly appended ones.   DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.   After the interpreted-test prerequisites, run:   mvn -Pcheck-interpreted -pl sample-apps/state-checkpoint-demo -Dtest=StateCheckpointDemoTest test
-
+Check an application checkpoint that skips old file lines and processes newly appended ones.   After the interpreted-test prerequisites, run:   mvn -Pcheck-interpreted -pl sample-apps/state-checkpoint-demo -Dtest=StateCheckpointDemoTest test
 
 ## What you see
 https://telaminai.github.io/fluxtion/run/state-replay/#what-you-see
@@ -3190,7 +3198,7 @@ Two tests pass. One feeds  DEMO A  and  DEMO B , saves position 2, reruns with n
         // persist the id to the checkpoint after successful processing
         .peek(le -> checkpoint.store(le.id()))
         .build();
-   Source: StateCheckpointDemo.java · Fluxtion 1.2.0 · v1.2.0.  Complete StateCheckpointDemo.java  /*
+   This graph-construction call uses the hosted compiler; sign in before running it.   Source: StateCheckpointDemo.java · Fluxtion 1.2.0 · v1.2.0.  Complete StateCheckpointDemo.java  /*
  * SPDX-FileCopyright: © 2025.  Gregory Higgins
  * SPDX-License-Identifier: GPL-3.0-only
  */
@@ -3272,7 +3280,6 @@ public class StateCheckpointDemo {
 }
 // docs:end example-state-checkpoint-demo
 
-
 ## Read from a file and select the checkpoint
 https://telaminai.github.io/fluxtion/run/state-replay/#read-from-a-file-and-select-the-checkpoint
 The complete example accepts input and checkpoint paths as arguments. Its feed and services are:   FileEventFeed inputFileFeed = new FileEventFeed(
@@ -3305,7 +3312,7 @@ if (failure.get() != null) throw new IllegalStateException("Checkpoint processin
 
 ## Good to know
 https://telaminai.github.io/fluxtion/run/state-replay/#good-to-know
-  Saving an offset and performing an effect are not one transaction here; design for crashes, retries and duplicates. See recovery requirements.   Replay needs the same build, starting state and input order, plus controlled clocks, randomness and services; set replay clocks after init.   Audit records may omit input fields. Use a reconstructible input recording for reruns; Analyser Replay displays evidence rather than executing your application.   Test corrupt/partial/incompatible state and effects accepted just before failure. R12 promises no rollback.  
+  Saving an offset and performing an effect are not one transaction here; design for crashes, retries and duplicates. See recovery requirements.   Replay needs the same build, starting state and input order, plus controlled clocks, randomness and services; set replay clocks after init.   Audit records may omit input fields. Use a reconstructible input recording for reruns; Analyser Replay displays evidence rather than executing your application.   Test corrupt/partial/incompatible state and effects accepted just before failure. R12 promises no rollback.
 
 ## By hand with Java and Maven
 https://telaminai.github.io/fluxtion/start/by-hand/
@@ -3318,12 +3325,12 @@ Download Java authoring (Mongoose), extract it and open  my-fluxtion-app  in you
 ## 2. Build the included project
 https://telaminai.github.io/fluxtion/start/by-hand/#2-build-the-included-project
 From the extracted project directory:   mvn package
-   The starter check on 29 December 2026 passed: one included test passed, and the build reported reuse of the processor with no compilation request. Use the project command shown above.   The included alternatives are  ./mvnw package  on macOS/Linux and  .\mvnw.cmd package  on Windows. The check used installed Maven on macOS; wrapper bootstrap and Windows were not tested.
+   The build reports reuse of the included processor and one passing test.   The archive also includes  ./mvnw package  on macOS/Linux and  .\mvnw.cmd package  on Windows; the recorded route uses installed Maven.
 
 ## 3. Check the six outputs
 https://telaminai.github.io/fluxtion/start/by-hand/#3-check-the-six-outputs
 With Bash and Python 3 available:   bash tools/fixture.sh data/input.txt data/example-expected.txt
-   The fixture runs in process. The recorded output matched all six expected lines:   {"word":"apple","count":1}
+   The fixture runs in process. Its six expected lines are:   {"word":"apple","count":1}
 {"word":"pear","count":1}
 {"word":"apple","count":2}
 {"word":"fig","count":1}
@@ -3333,11 +3340,11 @@ With Bash and Python 3 available:   bash tools/fixture.sh data/input.txt data/ex
 
 ## 4. Understand the graph before changing it
 https://telaminai.github.io/fluxtion/start/by-hand/#4-understand-the-graph-before-changing-it
-Read the starter’s node classes and builder. If you use an assistant, have it read the included  AGENTS.md  or  CLAUDE.md  first; both direct it to the project’s own instructions.   Changing the graph requires regeneration on the hosted compiler and a one-time browser-approved sign-in. The unchanged build above did not sign in or regenerate. Follow the published compiler sign-in instructions when you are ready for that step.
+Read the starter’s node classes and builder. If you use an assistant, have it read the included  AGENTS.md  or  CLAUDE.md  first; both direct it to the project’s own instructions.   Changing the graph requires regeneration on the hosted compiler and a one-time browser-approved sign-in. Follow the compiler sign-in instructions when you are ready for that step.
 
 ## Versions and evidence
 https://telaminai.github.io/fluxtion/start/by-hand/#versions-and-evidence
-Starter versions and check   Downloaded on 29 December 2026; runtime/Mongoose 1.1.4, builder/BOM 1.0.92, Maven plugin 1.3.5. The check used macOS, Java 24 and installed Maven, with one test and all six fixture outputs passing. Keep the starter's included versions together. Wrapper bootstrap, compiler sign-in, regeneration and Windows/Linux execution were not tested. The fixture needs Bash and Python 3; the inspected archive has no native Windows fixture script or  run-server.cmd .   Understand what Fluxtion does → · Read the execution rules →
+Keep the starter's included versions together. Its versions, platform and recorded results are on the evidence page; they differ from the newer first processor.   Understand what Fluxtion does → · Read the execution rules →
 
 ## Your first processor
 https://telaminai.github.io/fluxtion/start/first-processor/
@@ -3355,7 +3362,11 @@ position
 risk
 alert 150.0
 price
-   The four inputs are price 10, trade 5, trade 10, then price 10 again. The position reaches 15, so risk reaches 150.0. The final unchanged price still runs its handler, but produces no further risk calculation.   The generated processor and matching request stamp are included. This unchanged build reuses them without compiler sign-in or a hosted generation; a fresh machine may download dependencies. Do not edit the generated files by hand.
+   The four inputs are price 10, trade 5, trade 10, then price 10 again. The position reaches 15, so risk reaches 150.0. The final unchanged price still runs its handler, but produces no further risk calculation.   The generated processor and matching saved fingerprint are included. This unchanged build reuses them without compiler sign-in or a hosted generation; a fresh machine may download dependencies. Do not edit the generated files by hand.
+
+## It did not run: why?
+https://telaminai.github.io/fluxtion/start/first-processor/#it-did-not-run-why
+After price 10 and the first trade of 5, the position is 5 and risk is 50.  Risk.calc()  returns  false  because 50 does not exceed its limit of 100, so  Alert.fire()  is not called. This is R6: answers control propagation, with Alert activated by its parent under R8.   In the public generated  RiskProcessor.handleEvent(Trade) , line 426 saves  risk.calc()  into  isDirty_risk ; line 429 calls Alert only if  guardCheck_alert()  is true. That guard returns  isDirty_risk  at line 855. Here it is false. The console output and generated source explain this case; an invocation-audit investigation is a separate example.
 
 ## Read the complete files
 https://telaminai.github.io/fluxtion/start/first-processor/#read-the-complete-files
@@ -3367,7 +3378,6 @@ package com.acme.first;
 public record Tick(double price) {}
    package com.acme.first;
 public record Trade(int qty) {}
-
 
 ## Inputs: Price.java and Position.java
 https://telaminai.github.io/fluxtion/start/first-processor/#inputs-pricejava-and-positionjava
@@ -3392,7 +3402,6 @@ public class Position {
         return trade.qty() != 0;
     }
 }
-
 
 ## Calculation: Risk.java
 https://telaminai.github.io/fluxtion/start/first-processor/#calculation-riskjava
@@ -3430,7 +3439,6 @@ public class Alert {
     }
 }
 
-
 ## Relationships: Graph.java
 https://telaminai.github.io/fluxtion/start/first-processor/#relationships-graphjava
 package com.acme.first;
@@ -3452,7 +3460,6 @@ public class Graph implements FluxtionGraphBuilder {
     }
 }
 
-
 ## Host: Main.java
 https://telaminai.github.io/fluxtion/start/first-processor/#host-mainjava
 package com.acme.first;
@@ -3472,7 +3479,6 @@ public class Main {
         } finally { processor.tearDown(); }
     }
 }
-
 
 ## Check: RiskTest.java
 https://telaminai.github.io/fluxtion/start/first-processor/#check-risktestjava
@@ -3495,100 +3501,9 @@ class RiskTest {
     }
 }
 
-
 ## Build: pom.xml
 https://telaminai.github.io/fluxtion/start/first-processor/#build-pomxml
-<project xmlns="http://maven.apache.org/POM/4.0.0">
-  <modelVersion>4.0.0</modelVersion>
-  <groupId>com.acme.examples</groupId>
-  <artifactId>first-processor</artifactId>
-  <version>1.0-SNAPSHOT</version>
-  <properties>
-    <maven.compiler.release>21</maven.compiler.release>
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-  </properties>
-  <repositories>
-    <repository>
-      <id>fluxtion-public</id>
-      <url>https://repo.repsy.io/mvn/fluxtion/fluxtion-public</url>
-    </repository>
-  </repositories>
-  <pluginRepositories>
-    <pluginRepository>
-      <id>fluxtion-public</id>
-      <url>https://repo.repsy.io/mvn/fluxtion/fluxtion-public</url>
-    </pluginRepository>
-  </pluginRepositories>
-  <dependencies>
-    <dependency>
-      <groupId>com.telamin.fluxtion</groupId>
-      <artifactId>fluxtion-runtime</artifactId>
-      <version>1.2.0</version>
-    </dependency>
-    <dependency>
-      <groupId>com.telamin.fluxtion</groupId>
-      <artifactId>fluxtion-builder</artifactId>
-      <version>1.1.0</version>
-      <scope>provided</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.junit.jupiter</groupId>
-      <artifactId>junit-jupiter</artifactId>
-      <version>5.11.4</version>
-      <scope>test</scope>
-    </dependency>
-  </dependencies>
-  <build>
-    <plugins>
-      <plugin>
-        <artifactId>maven-clean-plugin</artifactId>
-        <version>3.2.0</version>
-      </plugin>
-      <plugin>
-        <artifactId>maven-resources-plugin</artifactId>
-        <version>3.3.1</version>
-      </plugin>
-      <plugin>
-        <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.13.0</version>
-      </plugin>
-      <plugin>
-        <artifactId>maven-jar-plugin</artifactId>
-        <version>3.3.0</version>
-      </plugin>
-      <plugin>
-        <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.5.2</version>
-      </plugin>
-      <plugin>
-        <groupId>org.codehaus.mojo</groupId>
-        <artifactId>exec-maven-plugin</artifactId>
-        <version>3.3.0</version>
-      </plugin>
-      <plugin>
-        <groupId>com.telamin.fluxtion</groupId>
-        <artifactId>fluxtion-maven-plugin</artifactId>
-        <version>1.3.5</version>
-        <executions>
-          <execution>
-            <phase>process-classes</phase>
-            <goals>
-              <goal>scan</goal>
-            </goals>
-          </execution>
-        </executions>
-        <configuration>
-          <outputDirectory>${project.basedir}/src/main/java</outputDirectory>
-          <resourcesDirectory>${project.basedir}/src/main/resources</resourcesDirectory>
-          <ensureProcessor>true</ensureProcessor>
-          <ensureSourceDirectory>${project.basedir}/src/main/java</ensureSourceDirectory>
-          <ensureResourcesDirectory>${project.basedir}/src/main/resources</ensureResourcesDirectory>
-        </configuration>
-      </plugin>
-    </plugins>
-  </build>
-</project>
-   The generated calls are in  generated/RiskProcessor.java . Start at  handleEvent(Tick)  and  handleEvent(Trade) . The plugin also recreates an optional Java resource copy and graph picture; those build outputs are ignored by Git.
+Use the complete versioned POM. Maven integration owns the copyable plugin block and explains its phase order.   The generated calls are in  generated/RiskProcessor.java . Start at  handleEvent(Tick)  and  handleEvent(Trade) . The plugin also recreates an optional Java resource copy and graph picture; those build outputs are ignored by Git.
 
 ## Change the calculation
 https://telaminai.github.io/fluxtion/start/first-processor/#change-the-calculation
@@ -3600,23 +3515,23 @@ In  Risk.java , change  public double limit = 100  to  public double limit = 200
 mvn -DskipTests package
 mvn clean package
 mvn exec:java -Dexec.mainClass=com.acme.first.Main
-   Approve the browser sign-in with your account. Use installed  mvn  here even if a diagnostic suggests  ./mvnw . The first package generates the changed processor after compilation; the second compiles it and runs the updated test. Do not run the first build's stale jar. No force-regeneration switch is needed.   This changed-limit exercise requests one hosted generation, followed by reuse. The published check exercised the signed-out refusal and the two-build sequence with local checking infrastructure; it did not exercise hosted sign-in or generation. For the staged pipeline used by the larger examples, see generate and reuse.
+   Approve the browser sign-in with your account. Use installed  mvn  here even if a diagnostic suggests  ./mvnw . The first package generates the changed processor after compilation; the second compiles it and runs the updated test. Do not run the first build's stale jar. No force-regeneration switch is needed.   This changed-limit exercise requests one hosted generation, followed by reuse. For the pipeline used by the larger examples, see staged generation.
 
 ## Versions and evidence
 https://telaminai.github.io/fluxtion/start/first-processor/#versions-and-evidence
-The project pins runtime 1.2.0, builder/compiler 1.1.0 and plugin 1.3.5. The published release check passed its standalone test and the 17-test default examples build; a separate fresh-reader check confirmed method-body reuse and the signed-out changed-limit refusal. Those checks used Java 21 and a warm dependency cache, and made no hosted requests.   The example source is GPL-3.0-only. Licence and cost explains the separate product terms. Test your own changes against explicit expected results; this example establishes these four inputs.
+The project pins runtime 1.2.0, builder/compiler 1.1.0 and plugin 1.3.5. Recorded checks and their scope are collected on the evidence page.   The example source is GPL-3.0-only. Licence and cost explains the separate product terms. Test your own changes against explicit expected results; this example establishes these four inputs.
 
 ## Licence and cost
 https://telaminai.github.io/fluxtion/start/licence-and-cost/
-Check the runtime licence and generation terms before choosing Fluxtion for a project.   DataFlowBuilder...build()  and  FluxtionInterpreter.interpret(...)  call the hosted compiler. For deployment, put the same graph declarations in  FluxtionGraphBuilder.buildGraph , generate during the Maven build, and run the generated class.
+Check the runtime licence and generation terms before choosing Fluxtion for a project.
 
 ## Runtime and generation
 https://telaminai.github.io/fluxtion/start/licence-and-cost/#runtime-and-generation
-The runtime is available under AGPL-3.0-only, or a commercial licence from Telamin. Read the repository's licence section and licence file for the published terms.   Telamin's licensing summary says: “You license generation. Not every event.” Once a processor has been generated ahead of time and built, running it needs no generation credits and no connection to Telamin. The runtime and your application dependencies still have their own licence terms.   A new account starts with a one-time allowance of compile and interpret credits, described in the compiler quickstart. For current terms, read Telamin's licensing page.
+The runtime is available under AGPL-3.0-only, or a commercial licence from Telamin. Read the repository's licence section and licence file for the published terms.   Telamin's licensing summary says: “You license generation. Not every event.” Once a processor has been generated ahead of time and built, running it needs no generation credits and no connection to Telamin. The runtime and your application dependencies still have their own licence terms.   For a free developer account, Telamin's Products page states, checked 29 December 2026: “A one-time allowance of 250 generations and 500 interpreted runs, graphs up to 20 nodes. Early access; may change.”   Default rights to free-tier generated code are not yet published. Telamin's licensing page marks them TBD and says: “Default rights for generated source and executable outputs need a published legal/product decision.” Ask Telamin for the applicable terms before relying on use or redistribution rights.   The published  fluxtion-examples  source is GPL-3.0-only; see its versioned licence. These example-source terms are separate from the runtime and generated-output terms above.
 
 ## Which builds contact the compiler?
 https://telaminai.github.io/fluxtion/start/licence-and-cost/#which-builds-contact-the-compiler
-Action Hosted compiler request? Run an already generated, compiled processor No Unchanged starter/ensure build with matching source, resources and request stamp No; it reuses the matching processor Changed graph, changed generation inputs, missing matching processor, or forced regeneration Yes; sign in first  DataFlowBuilder...build()  or interpreted generation Yes; an in-process API still uses hosted generation  Generation and reuse explains the build stages; what compilation sends describes the model boundary. Skipping generation is only suitable for an unchanged processor you already have.   For current plans or terms that are not public, ask Telamin before relying on them.
+Action Hosted compiler request? Run an already generated, compiled processor No Unchanged build with matching source, resources and saved fingerprint No; it reuses the matching processor Changed graph, changed generation inputs, missing matching processor, or forced regeneration Yes; sign in first  DataFlowBuilder...build()  or interpreted generation Yes; an in-process API still uses hosted generation  Generation and reuse explains the build stages; what compilation sends describes the model boundary. Skipping generation is only suitable for an unchanged processor you already have.   For current plans or terms that are not public, ask Telamin before relying on them.
 
 ## Start with Claude on a Mac
 https://telaminai.github.io/fluxtion/start/with-claude/
@@ -3651,22 +3566,49 @@ Predict first: two paid members enter, a third is refused, someone leaves, then 
 https://telaminai.github.io/fluxtion/start/with-claude/#6-keep-going
 Read the execution rules, understand why AI fits, then test your own application. For subsequent changes, use Author with AI.   Versions and evidence   The public plugin checked on 29 December 2026 is 0.1.9, with setup for Analyser 1.42.3. The public catalogue and downloaded Java starter agree on the five skills above. The starter check records its own versions; the full installation and compiler sign-in journey were not repeated in that check. Use the plugin's setup and recovery guide for connection problems and current releases.
 
+## Recorded example checks
+https://telaminai.github.io/fluxtion/test/evidence/
+Which version ran, what passed and what that check covered.   The guides give commands and expected results. This page collects the recorded checks behind them, as of 29 December 2026. Each result belongs to its named source and environment; use your own application tests to check your changes. Building this documentation verifies pinned source and output inclusions; it does not run the Java examples again.
+
+## Complete public projects
+https://telaminai.github.io/fluxtion/test/evidence/#complete-projects
+Source Recorded result Conditions Fluxtion examples v1.2.0-docs.1 17 default tests; no failures, errors or skips Java 21, warm dependency cache; committed processors reused without hosted generation or sign-in Mongoose examples v1.4.0-docs.1 31 default tests; no failures, errors or skips Java 21, warm dependency cache; no hosted generation or sign-in  The project catalogue links each module and its run instructions. The standalone first processor can be copied on its own; the other modules need their repository root. These counts cover the default builds, separately from the opt-in window test below.   The embedding and Spring modules passed clean and unchanged second builds, and their documented mains were checked. Their lifecycle/output and wiring tests are included in the 17-test default build. Both supplier-component versions passed their output tests and runnable-jar checks; the default build selects v1.
+
+## First processor
+https://telaminai.github.io/fluxtion/test/evidence/#first-processor
+The standalone project pins runtime 1.2.0, builder/compiler 1.1.0 and Maven plugin 1.3.5. Its output test passed; a fresh-reader check confirmed method-body reuse and the signed-out changed-limit refusal, FLX-1022. Those checks used Java 21 and a warm dependency cache.   The changed-limit two-build sequence was checked with local checking infrastructure. Hosted browser sign-in and generation were not exercised by that acceptance check. The guide's signed-in command is the intended public path; a recorded end-to-end hosted run remains to be added.
+
+## Five-second window
+https://telaminai.github.io/fluxtion/test/evidence/#five-second-window
+The scheduled-window example belongs to the v1.2.0-docs.1 WindowCasesTest suite. Its ten-test acceptance run used local checking infrastructure, including the five-second delay. It was not a hosted sign-in test and is outside the default counts above. The documented public command needs compiler sign-in and makes one model construction.
+
+## Java scaffold
+https://telaminai.github.io/fluxtion/test/evidence/#java-scaffold
+The Java authoring scaffold was downloaded on 29 December 2026 with runtime/Mongoose 1.1.4, builder/BOM 1.0.92 and Maven plugin 1.3.5. The recorded macOS check used Java 24 and installed Maven: one test passed, and all six fixture output lines matched. The build reused its included processor without a hosted compilation request.   Wrapper bootstrap, compiler sign-in, regeneration and Windows/Linux execution were not tested in that check. The fixture requires Bash and Python 3; the inspected archive has no native Windows fixture script or  run-server.cmd . Keep its included versions together when reproducing this result.
+
+## Gym server
+https://telaminai.github.io/fluxtion/test/evidence/#gym-server
+Six gym checks are included in the Mongoose examples' 31-test result. They check byte-for-byte decisions, export while the server remains running, audit positions 9 and 10, registry removal and web-listener closure. The recorded script checks also confirmed JVM exit. The matching commands, graph paths and thirteen inputs are in Host with Mongoose.
+
+## Original catalogue
+https://telaminai.github.io/fluxtion/test/evidence/#original-catalogue
+The v1.2.0 catalogue has 76 entry points. Its recorded default build passed 12 checks and reused four committed generated processors. A separate 107-test opt-in run passed with no failures, errors or skips. These are v1.2.0 results; they are separate from the additions-tag checks above.   The complete interpreted suite constructs approximately 96 models before caching or retries. Its commands and source-linked catalogue remain on Examples you can run. Benchmark harness checks establish execution, not a speed result; dated timings belong to performance evidence.
+
 ## Examples you can run
 https://telaminai.github.io/fluxtion/test/examples/
 Build the public examples and check their outputs before adapting one for your application.
 
 ## Start with the new complete projects
 https://telaminai.github.io/fluxtion/test/examples/#start-with-the-new-complete-projects
-The published v1.2.0-docs.1 additions have complete source, generated processors, request stamps and tests. Choose a page for the exact module commands:  Project What its test checks Your first processor Four inputs and eight output lines, including the unchanged-price branch Generated lifecycle host One init, start, event, stop and teardown, in order Host event cycle Successful action, host/node exceptions and discarded queued work Spring XML Selected beans, shared reference, omitted handler and exact greeting Supplier jar Two artifact versions and their different outputs Five-second grouped sum One scheduled tick and the exact per-key sum; explicitly opt-in Gym server, v1/v2 Seven decisions, live audit export and clean stop; mongoose-examples v1.4.0-docs.1  Fresh public-source default builds passed 17 tests for Fluxtion examples and 31 for Mongoose examples, with no failures, errors or skips. These used Java 21 and a warm dependency cache, without hosted generation or sign-in. The standalone first processor is independently copyable; the other modules need their repository root.   The five-second DSL test is outside those default counts. Its acceptance check used local checking infrastructure; the documented public command requires compiler sign-in and one model construction. The older catalogue and its recorded test counts below remain tied to v1.2.0, so they do not claim a new run of every interpreted example on the additions tag.
+The published v1.2.0-docs.1 additions have complete source, generated processors, saved fingerprints and tests. Choose a page for the exact module commands:  Project What its test checks Your first processor Four inputs and eight output lines, including the unchanged-price branch Generated lifecycle host One init, start, event, stop and teardown, in order Host event cycle Successful action, host/node exceptions and discarded queued work Spring XML Selected beans, shared reference, omitted handler and exact greeting Supplier jar Two artifact versions and their different outputs Five-second grouped sum One scheduled tick and the exact per-key sum; explicitly opt-in Gym server, v1/v2 Seven decisions, live audit export and clean stop; mongoose-examples v1.4.0-docs.1  The standalone first processor is independently copyable; the other modules need their repository root. Recorded checks collects test counts, versions and the scope of each run, including the separate opt-in window test.
 
 ## Run the original catalogue
 https://telaminai.github.io/fluxtion/test/examples/#run-the-original-catalogue
 In the v1.2.0 examples checkout, with JDK 21 and Maven 3.9+:   mvn clean package
 
-
 ## What you see
 https://telaminai.github.io/fluxtion/test/examples/#what-you-see
-The default build passes 12 service-free checks and reuses four committed generated processors. It needs no compiler sign-in. A fresh dependency cache downloads libraries. The release also has a separate 107-test opt-in run, with no failures, errors or skips.
+The default build runs its output tests and reuses four committed generated processors. It needs no compiler sign-in. A fresh dependency cache downloads libraries. Recorded results distinguish this original tag from the newer projects.
 
 ## Run a generated processor
 https://telaminai.github.io/fluxtion/test/examples/#run-a-generated-processor
@@ -3737,12 +3679,11 @@ Example and check What it shows Rule or owner Run it yourself LogConfigDemoRunne
 
 ## Good to know
 https://telaminai.github.io/fluxtion/test/examples/#good-to-know
-  The default build and interpreted profile exercise different paths; choose the profile deliberately and keep the tag's dependency versions together.   Benchmark runner tests check harness execution, not a speed claim; use performance evidence for dated measurements.   Tests establish their named cases. Add the boundary cases your application needs.  
+  The default build and interpreted profile exercise different paths; choose the profile deliberately and keep the tag's dependency versions together.   Benchmark runner tests check harness execution, not a speed claim; use performance evidence for dated measurements.   Tests establish their named cases. Add the boundary cases your application needs.
 
 ## Test your own application
 https://telaminai.github.io/fluxtion/test/own-application/
 Run a concrete output test, then write equally explicit expectations for your own inputs and results.   From the public  fluxtion-examples  v1.2.0 checkout, after  mvn clean package :   mvn -pl compiler/aot-compiler -Dtest=PriceExampleTest test
-
 
 ## What you see
 https://telaminai.github.io/fluxtion/test/own-application/#what-you-see
@@ -3760,7 +3701,7 @@ mvn -pl compiler/aot-compiler -Dtest=PriceExampleTest#mergedGenerationRecipeExpo
 
 ## Good to know
 https://telaminai.github.io/fluxtion/test/own-application/#good-to-know
-  Check application outputs as well as useful audit values; an empty match or an untraced node is not proof that work ran or was skipped. See test criteria and coverage.   Include filter, trigger, cleanup, failure, time/reset and deployment boundaries from the coverage table.   DSL/interpreted checks are opt-in and need compiler access; the generated price tests above do not. Follow example prerequisites.   A passing worked case is not a proof for all future inputs. State pass, fail or cannot tell against each expected result.  
+  Check application outputs as well as useful audit values; an empty match or an untraced node is not proof that work ran or was skipped. See test criteria and coverage.   Include filter, trigger, cleanup, failure, time/reset and deployment boundaries from the coverage table.   DSL/interpreted checks are opt-in and need compiler access; the generated price tests above do not. Follow example prerequisites.   A passing worked case is not a proof for all future inputs. State pass, fail or cannot tell against each expected result.
 
 ## Troubleshooting
 https://telaminai.github.io/fluxtion/troubleshooting/
@@ -3772,7 +3713,7 @@ https://telaminai.github.io/fluxtion/troubleshooting/generated-processor/
 
 ## Check the generated artifact first
 https://telaminai.github.io/fluxtion/troubleshooting/generated-processor/#check-the-generated-artifact-first
-Confirm that the package and class named by the application are the ones the build generated. Compare graph inputs and the request stamp. Do not patch generated dispatch to make a stale processor compile; follow generation and reuse.   The starter's prepare/scan/compile/promote sequence is deliberate. If adapting an existing project, retain the complete Maven ordering.  -DskipFluxtion  skips generation and its check; it cannot fix a changed graph. Sign in before a forced regeneration, inspect promoted changes even if later tests fail, and clean after a rename to remove stale packaged classes/resources.
+Confirm that the package and class named by the application are the ones the build generated. Compare graph inputs and the saved fingerprint. Do not patch generated dispatch to make a stale processor compile; follow generation and reuse.   The starter's prepare/scan/compile/promote sequence is deliberate. If adapting an existing project, retain the complete Maven ordering.  -DskipFluxtion  skips generation and its check; it cannot fix a changed graph. Sign in before a forced regeneration, inspect promoted changes even if later tests fail, and clean after a rename to remove stale packaged classes/resources.
 
 ## Check runtime dependencies and the launcher
 https://telaminai.github.io/fluxtion/troubleshooting/generated-processor/#check-runtime-dependencies-and-the-launcher
@@ -3842,7 +3783,6 @@ public class Flx1001Failing {
     }
 }
 
-
 ## The code that fixes it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/FLX-1001/#the-code-that-fixes-it
 package com.telamin.fluxtion.builder.diagnostic.examples;
@@ -3886,7 +3826,6 @@ public class Flx1001Fixed {
         config.addNode(new OrderRouter(prices), "orderRouter");
     }
 }
-
 
 ## Which builds raise it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/FLX-1001/#which-builds-raise-it
@@ -3952,7 +3891,6 @@ public class Flx1002Failing {
     }
 }
 
-
 ## The code that fixes it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/FLX-1002/#the-code-that-fixes-it
 package com.telamin.fluxtion.builder.diagnostic.examples;
@@ -3997,7 +3935,6 @@ public class Flx1002Fixed {
         config.addNode(new PriceNode(), "priceNode");
     }
 }
-
 
 ## Which builds raise it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/FLX-1002/#which-builds-raise-it
@@ -4107,7 +4044,6 @@ public class Flx1007Failing {
     }
 }
 
-
 ## The code that fixes it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/FLX-1007/#the-code-that-fixes-it
 package com.telamin.fluxtion.builder.diagnostic.examples;
@@ -4146,7 +4082,6 @@ public class Flx1007Fixed {
         config.addNode(new OrderRouter(risk), "orderRouter");
     }
 }
-
 
 ## Which builds raise it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/FLX-1007/#which-builds-raise-it
@@ -4208,7 +4143,6 @@ public class Flx1008Failing {
     }
 }
 
-
 ## The code that fixes it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/FLX-1008/#the-code-that-fixes-it
 package com.telamin.fluxtion.builder.diagnostic.examples;
@@ -4236,7 +4170,6 @@ public class Flx1008Fixed {
         config.addEventAudit(LogLevel.INFO);
     }
 }
-
 
 ## Which builds raise it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/FLX-1008/#which-builds-raise-it
@@ -4302,7 +4235,6 @@ public class Flx1009Failing {
     }
 }
 
-
 ## The code that fixes it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/FLX-1009/#the-code-that-fixes-it
 package com.telamin.fluxtion.builder.diagnostic.examples;
@@ -4335,7 +4267,6 @@ public class Flx1009Fixed {
         config.addNode(new RunningCount(), "runningCount");
     }
 }
-
 
 ## Which builds raise it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/FLX-1009/#which-builds-raise-it
@@ -4851,7 +4782,7 @@ A failure hook usually clears state a failed cycle left behind. Building a proce
 
 ## How to fix it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/FLX-1058/#how-to-fix-it
-Use the matching released pair: runtime 1.2.0 and builder/compiler 1.1.0, selected by BOM 1.1.0. Artifact version numbers are independent; comparing their numbers as “at least as new” does not establish compatibility. See versions. Keep a required failure hook and repair the dependency mismatch; removing the annotation removes its cleanup behaviour.
+Use the matching released pair: runtime 1.2.0 and builder/compiler 1.1.0, selected by BOM 1.1.1. Artifact version numbers are independent; comparing their numbers as “at least as new” does not establish compatibility. See versions. Keep a required failure hook and repair the dependency mismatch; removing the annotation removes its cleanup behaviour.
 
 ## Which builds raise it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/FLX-1058/#which-builds-raise-it
@@ -5086,7 +5017,6 @@ https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_BEAN_NOT_SELE
     </bean>
 </beans>
 
-
 ## The configuration that fixes it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_BEAN_NOT_SELECTED/#the-configuration-that-fixes-it
 <?xml version="1.0" encoding="UTF-8"?>
@@ -5109,7 +5039,6 @@ https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_BEAN_NOT_SELE
         </property>
     </bean>
 </beans>
-
 
 ## Which builds raise it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_BEAN_NOT_SELECTED/#which-builds-raise-it
@@ -5167,7 +5096,6 @@ https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_CONFIG_LOG_LE
     </bean>
 </beans>
 
-
 ## The configuration that fixes it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_CONFIG_LOG_LEVEL_CONFLICT/#the-configuration-that-fixes-it
 <?xml version="1.0" encoding="UTF-8"?>
@@ -5185,7 +5113,6 @@ https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_CONFIG_LOG_LE
         <property name="logLevel" value="INFO"/>
     </bean>
 </beans>
-
 
 ## Which builds raise it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_CONFIG_LOG_LEVEL_CONFLICT/#which-builds-raise-it
@@ -5255,7 +5182,6 @@ https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_HANDLER_MISMA
     </bean>
 </beans>
 
-
 ## The configuration that fixes it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_HANDLER_MISMATCH/#the-configuration-that-fixes-it
 <?xml version="1.0" encoding="UTF-8"?>
@@ -5288,7 +5214,6 @@ https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_HANDLER_MISMA
         </property>
     </bean>
 </beans>
-
 
 ## Which builds raise it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_HANDLER_MISMATCH/#which-builds-raise-it
@@ -5451,7 +5376,6 @@ https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_UNDECLARED_SE
     </bean>
 </beans>
 
-
 ## The configuration that fixes it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_UNDECLARED_SERVICE_CALLBACK/#the-configuration-that-fixes-it
 <?xml version="1.0" encoding="UTF-8"?>
@@ -5493,7 +5417,6 @@ https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_UNDECLARED_SE
         </property>
     </bean>
 </beans>
-
 
 ## Which builds raise it
 https://telaminai.github.io/fluxtion/troubleshooting/errors/SPRING_UNDECLARED_SERVICE_CALLBACK/#which-builds-raise-it

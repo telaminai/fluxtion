@@ -7,15 +7,19 @@ What changed in each Fluxtion release, what you need to do, and what is still kn
 
 | release | what it is | do you need to regenerate? |
 |---|---|---|
+| [BOM 1.1.1](#bom-111) | Selects runtime/API 1.2.0, compiler 1.1.0, Mongoose and managed plugins 1.4.0 | No; runtime/compiler unchanged, but test the host upgrade |
 | Runtime 1.2.0, compiler 1.1.0 and BOM 1.1.0: [upgrading](upgrade-1.2.0.md) | results can change: a node's handler runs before its trigger, `@OnParentUpdate` and `@AfterTrigger` follow one rule in both modes, [merge and flatMap order](merge-and-flatmap.md), [DSL fixes](dsl-correctness.md), the [binary audit log](binary-audit-dictionary.md) no longer stops a processor; an exported service of the same processor called inside its own cycle is [refused](../rules/index.md); new: [processors as nodes](../build/processors-as-nodes.md) and failure hooks | Yes: regenerate with compiler 1.1.0 for runtime 1.2.0; a processor generated earlier runs on runtime 1.2.0 mostly as it did ([the exceptions](upgrade-1.2.0.md)) |
 | [Runtime 1.1.6](runtime-1.1.6.md) | `fluxtion-runtime` and `fluxtion-builder-api`: feeds and subscriptions that change while a processor runs; a named-feed event that lost its sequence number | No: replace the jar |
 | [Compiler 1.0.93](compiler-1.0.93.md) | the generator: a service call that ran a shared dependant more than once; an event with a null filter string that crashed the processor | Yes, for affected processors, once the hosted compiler runs 1.0.93 |
 | [BOM 1.0.94](bom-1.0.94.md) | `fluxtion-bom` only: manages runtime 1.1.6 and Mongoose 1.3.1; the compiler artifacts stay at 1.0.93 | No |
 
-Runtime 1.2.0 and compiler 1.1.0 belong together: BOM 1.1.0 selects both. BOM 1.0.94 selects runtime 1.1.6,
-compiler 1.0.93 and Mongoose 1.3.1.
+Runtime 1.2.0 and compiler 1.1.0 belong together: BOM 1.1.1 selects both with Mongoose and managed plugins 1.4.0. Earlier release entries retain their original dependency sets.
 
 **Mongoose users:** the compatible host is now released: use the [current version table](../reference/versions.md#current-documentation-baseline). Older release notes below retain their historical combinations.
+
+## BOM 1.1.1
+
+BOM 1.1.1 keeps runtime/API 1.2.0 and compiler 1.1.0, and selects Mongoose and its managed plugins at 1.4.0. Import the BOM and remove explicit Mongoose or managed-plugin version overrides that only compensated for the older BOM. This BOM change requires no processor regeneration; read the [Mongoose 1.4.0 notes](https://telaminai.github.io/mongoose/release/release-notes-1.4.0/) and test the complete application after upgrading.
 
 Earlier releases are described on the project's
 [GitHub releases page](https://github.com/telaminai/fluxtion/releases).

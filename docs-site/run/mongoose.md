@@ -56,7 +56,7 @@ bash gym-audit-story/stop-server.sh v1 gym-audit-story/v1/target/demo-run
 
 Repeat the start, read, export and stop commands with **v2** in place of v1, using its new run directory and matching graph. Run the variants separately: they use the same class names.
 
-The tests check byte-for-byte decision output, export while the server remains running, audit positions 9 and 10, registry removal and closure of the web listener. The actual script checks also verified that the JVM exited. The example's `ClosingWebAdminService` explicitly closes the local listener at stop.
+The example's `ClosingWebAdminService` explicitly closes the local listener at stop. [Recorded server checks](../test/evidence.md#gym-server) cover the decisions, export and shutdown.
 
 ## Understand the host configuration
 
@@ -76,6 +76,6 @@ The [original story screenshots](../from-words-to-system.md#run-on-a-server) sho
 
 ## Versions and limits
 
-The published tag uses runtime **1.2.0**, compiler **1.1.0** and Mongoose **1.4.0**; see the [current dependency set](../reference/versions.md#current-documentation-baseline). Its fresh public-source check passed 31 tests, including six gym checks, using Java 21 and a warm dependency cache. The full [example README](https://github.com/telaminai/mongoose-examples/blob/v1.4.0-docs.1/gym-audit-story/README.md) owns the commands and supported changes.
+The published tag uses runtime **1.2.0**, compiler **1.1.0** and Mongoose **1.4.0**; see the [current dependency set](../reference/versions.md#current-documentation-baseline). The full [example README](https://github.com/telaminai/mongoose-examples/blob/v1.4.0-docs.1/gym-audit-story/README.md) owns the commands and supported changes.
 
 This is a local demonstration. Unknown entry is refused, but an unmatched leave still says LEFT. It has no saved membership state, restart recovery, exactly-once guarantee or remote authentication. Test deployment, load and recovery separately. The console's Replay displays records; [application reruns](state-replay.md) have additional requirements. Graph changes require sign-in and can generate both variants; unchanged builds use neither hosted generation nor sign-in.

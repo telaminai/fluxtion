@@ -33,7 +33,7 @@ The `ref="prefix"` constructor argument wires `greeting` to `prefix`. The graph 
 
 <!-- public-code:spring-host -->
 
-The [complete project](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1/compiler/spring-xml-graph) includes Java components, POM, generated source, request stamp and test. Changing the selected graph requires the project's `-Pregen` profile, [compiler sign-in](sign-in.md) and potentially one generation. Do not edit generated source by hand.
+The [complete project](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1/compiler/spring-xml-graph) includes Java components, POM, generated source, saved fingerprint and test. Changing the selected graph requires the project's `-Pregen` profile, [compiler sign-in](sign-in.md) and potentially one generation. Do not edit generated source by hand.
 
 ## Validate a larger declaration
 
@@ -43,4 +43,4 @@ Inspect the generated graph and test a run after wiring changes. Keep supplier-o
 
 ## Versions and evidence
 
-Runtime **1.2.0**, compiler **1.1.0**, examples tag **v1.2.0-docs.1**. The complete module's clean and unchanged second builds and main were checked; its output/wiring test is included in the published tag's 17-test default build.
+Runtime **1.2.0**, compiler **1.1.0**, examples tag **v1.2.0-docs.1**. See the [recorded checks](../test/evidence.md#complete-projects) for this module and tag.

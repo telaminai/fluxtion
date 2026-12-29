@@ -20,9 +20,9 @@ From the extracted project directory:
 mvn package
 ```
 
-The starter check on 29 December 2026 passed: one included test passed, and the build reported reuse of the processor with no compilation request. Use the project command shown above.
+The build reports reuse of the included processor and one passing test.
 
-The included alternatives are `./mvnw package` on macOS/Linux and `.\mvnw.cmd package` on Windows. The check used installed Maven on macOS; wrapper bootstrap and Windows were not tested.
+The archive also includes `./mvnw package` on macOS/Linux and `.\mvnw.cmd package` on Windows; the [recorded route](../test/evidence.md#java-scaffold) uses installed Maven.
 
 ## 3. Check the six outputs
 
@@ -32,7 +32,7 @@ With Bash and Python 3 available:
 bash tools/fixture.sh data/input.txt data/example-expected.txt
 ```
 
-The fixture runs in process. The recorded output matched all six expected lines:
+The fixture runs in process. Its six expected lines are:
 
 ```json
 {"word":"apple","count":1}
@@ -49,11 +49,10 @@ Read the values as well as the pass message: each word’s count increases indep
 
 Read the starter’s node classes and builder. If you use an assistant, have it read the included `AGENTS.md` or `CLAUDE.md` first; both direct it to the project’s own instructions.
 
-Changing the graph requires regeneration on the hosted compiler and a one-time browser-approved sign-in. The unchanged build above did not sign in or regenerate. Follow the [published compiler sign-in instructions](../build/sign-in.md) when you are ready for that step.
+Changing the graph requires regeneration on the hosted compiler and a one-time browser-approved sign-in. Follow the [compiler sign-in instructions](../build/sign-in.md) when you are ready for that step.
 
 ## Versions and evidence
 
-!!! info "Starter versions and check"
-    Downloaded on 29 December 2026; runtime/Mongoose **1.1.4**, builder/BOM **1.0.92**, Maven plugin **1.3.5**. The check used macOS, Java 24 and installed Maven, with one test and all six fixture outputs passing. Keep the starter's included versions together. Wrapper bootstrap, compiler sign-in, regeneration and Windows/Linux execution were not tested. The fixture needs Bash and Python 3; the inspected archive has no native Windows fixture script or `run-server.cmd`.
+Keep the starter's included versions together. Its [versions, platform and recorded results](../test/evidence.md#java-scaffold) are on the evidence page; they differ from the newer first processor.
 
 [Understand what Fluxtion does →](../understand/what-fluxtion-does.md) · [Read the execution rules →](../rules/index.md)

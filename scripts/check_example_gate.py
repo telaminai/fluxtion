@@ -122,4 +122,24 @@ class SnippetChecks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Changed output assertion'):
             self.snippets.render('<!-- checked-output:lifecycle -->',self.config,self.receipt,self.source,(changed,*self.helpers[1:]))
 
+class HostedBoundaryChecks(unittest.TestCase):
+    def render(self, markdown):
+        import example_hook
+        page=SimpleNamespace(file=SimpleNamespace(src_uri='build/groups.md'))
+        return example_hook.on_page_markdown(markdown,page=page)
+
+    def test_explanation_follows_real_call_instead_of_page_intro(self):
+        intro='# Graphs\n\n<p class="lead">Choose an operation.</p>\n\n'
+        block='```java\nvar processor = DataFlowBuilder.build(graph);\n```'
+        rendered=self.render(intro+block+'\n\n'+block)
+        self.assertTrue(rendered.startswith(intro+block))
+        self.assertEqual(1,rendered.count('This graph-construction call uses the hosted compiler'))
+        self.assertIn('[sign in before running it](sign-in.md)',rendered)
+
+    def test_prose_and_unrelated_builders_do_not_trigger_note(self):
+        prose='The DataFlowBuilder.build() entry is in the catalogue.\n\n```java\nvar result = OtherBuilder.build();\n```'
+        self.assertEqual(prose,self.render(prose))
+        interpreted='```java\nrun(FluxtionInterpreter.interpret(Graph::build));\n```'
+        self.assertIn('uses the hosted compiler',self.render(interpreted))
+
 if __name__=='__main__':unittest.main(verbosity=2)

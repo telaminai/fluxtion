@@ -50,10 +50,10 @@ def on_post_build(config,**kwargs):
     class Plain(HTMLParser):
         def __init__(self):super().__init__();self.parts=[]
         def handle_data(self,value):self.parts.append(value)
-    text=['Fluxtion documentation — generated from canonical rendered pages', 'Runtime 1.2.0; compiler/builder/BOM 1.1.0; Maven plugin 1.3.5.', 'Read rules and limits first. Historical pages retain their dates and versions.', '', *[public+value for value in owners], '']
+    text=['Fluxtion documentation — generated from canonical rendered pages', 'Read rules, limits and the current version table first. Historical pages retain their dates and versions.', '', *[public+value for value in owners], '']
     for entry in search['docs']:
         plain=Plain();plain.feed(entry['text'])
-        text+=['## '+entry['title'],public+entry['location'],unescape(' '.join(plain.parts)),'']
+        text+=['## '+entry['title'],public+entry['location'],unescape(' '.join(plain.parts)).rstrip(),'']
     (site/'claude.txt').write_text('\n'.join(text)+'\n')
     report_dir=site.parent/'build-reports';report_dir.mkdir(exist_ok=True)
     (report_dir/'LEGACY-ROUTE-CHECKS.json').write_text(json.dumps(report,indent=2)+'\n')

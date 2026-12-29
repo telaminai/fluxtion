@@ -8,14 +8,18 @@ The runtime is available under **AGPL-3.0-only**, or a **commercial licence from
 
 Telamin's licensing summary says: **“You license generation. Not every event.”** Once a processor has been generated ahead of time and built, running it needs no generation credits and no connection to Telamin. The runtime and your application dependencies still have their own licence terms.
 
-A new account starts with a **one-time allowance of compile and interpret credits**, described in the [compiler quickstart](../build/sign-in.md). For current terms, read [Telamin's licensing page](https://telamin.com/licensing/).
+For a free developer account, [Telamin's Products page](https://telamin.com/products/) states, checked 29 December 2026: **“A one-time allowance of 250 generations and 500 interpreted runs, graphs up to 20 nodes. Early access; may change.”**
+
+**Default rights to free-tier generated code are not yet published.** [Telamin's licensing page](https://telamin.com/licensing/) marks them TBD and says: “Default rights for generated source and executable outputs need a published legal/product decision.” Ask Telamin for the applicable terms before relying on use or redistribution rights.
+
+The published `fluxtion-examples` source is **GPL-3.0-only**; see its [versioned licence](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/LICENSE). These example-source terms are separate from the runtime and generated-output terms above.
 
 ## Which builds contact the compiler?
 
 | Action | Hosted compiler request? |
 |---|---|
 | Run an already generated, compiled processor | No |
-| Unchanged starter/ensure build with matching source, resources and request stamp | No; it reuses the matching processor |
+| Unchanged build with matching source, resources and saved fingerprint | No; it reuses the matching processor |
 | Changed graph, changed generation inputs, missing matching processor, or forced regeneration | Yes; sign in first |
 | `DataFlowBuilder...build()` or interpreted generation | Yes; an in-process API still uses hosted generation |
 

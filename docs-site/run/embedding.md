@@ -13,7 +13,7 @@ mvn -pl compiler/embedding-host -am clean package
 mvn -pl compiler/embedding-host exec:java -Dexec.mainClass=com.acme.embedding.EmbeddingMain
 ```
 
-It prints `Processed DEMO`. The generated processor and matching request stamp ship with the project, so this unchanged build needs no compiler sign-in.
+It prints `Processed DEMO`. The generated processor and matching saved fingerprint ship with the project, so this unchanged build needs no compiler sign-in.
 
 <!-- public-code:lifecycle-host -->
 
@@ -29,4 +29,4 @@ For more than one input type, buffering and host-action failures, see [deliver e
 
 ## Versions and evidence
 
-This is the published runtime **1.2.0** / compiler **1.1.0** example. Its clean and unchanged second builds and documented main were checked; its lifecycle/output test is part of the published tag's 17-test default build. It demonstrates serial lifecycle ownership, not a complete queued or concurrent host.
+This is the published runtime **1.2.0** / compiler **1.1.0** example. Its [recorded checks](../test/evidence.md#complete-projects) are collected with the other examples. It demonstrates serial lifecycle ownership, not a complete queued or concurrent host.
