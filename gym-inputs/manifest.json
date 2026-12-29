@@ -1,0 +1,8 @@
+{
+  "source": "Java starter gym server configuration",
+  "sha256": "70096a026499a79f7cedb130c6327b247e024233adfae45d8c173fe24fd225de",
+  "version": {
+    "mongoose": "1.4.0",
+    "runtime": "1.2.0"
+  }
+}

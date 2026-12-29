@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.telamin.fluxtion</groupId>
+        <artifactId>fluxtion-examples</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>examples-aot-compiler</artifactId>
+    <name>telamin :: fluxtion.examples-aot-compiler</name>
+
+    <properties>
+        <fluxtion.regenerate>false</fluxtion.regenerate>
+        <fluxtion.promote.skip>false</fluxtion.promote.skip>
+        <example.generated.exclude>**/generated/**</example.generated.exclude>
+        <example.main.exclude>**/*Main.java</example.main.exclude>
+        <example.runner.exclude>**/*Runner.java</example.runner.exclude>
+        <example.jmh.exclude>**/jmh/**</example.jmh.exclude>
+
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <build>
+        <plugins>
+            <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-resources-plugin</artifactId><version>${maven.resources.version}</version></plugin>
+            <!-- Compile graph definitions first; hosts with generated-class references follow the staged processor. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>${maven.compiler.plugin.version}</version>
+                <configuration><annotationProcessorPaths><path><groupId>org.projectlombok</groupId><artifactId>lombok</artifactId><version>${lombok.version}</version></path><path><groupId>org.openjdk.jmh</groupId><artifactId>jmh-generator-annprocess</artifactId><version>${jmh.version}</version></path></annotationProcessorPaths></configuration>
+                <executions>
+                    <execution><id>default-compile</id><phase>process-resources</phase>
+                        <configuration><excludes>
+                            <exclude>${example.generated.exclude}</exclude><exclude>${example.main.exclude}</exclude>
+                            <exclude>${example.runner.exclude}</exclude><exclude>${example.jmh.exclude}</exclude>
+                        </excludes></configuration>
+                    </execution>
+                    <execution><id>compile-generated</id><phase>compile</phase><goals><goal>compile</goal></goals>
+                        <configuration><compileSourceRoots><compileSourceRoot>${project.build.directory}/fluxtion-staging/java</compileSourceRoot></compileSourceRoots></configuration>
+                    </execution>
+                    <execution><id>compile-hosts</id><phase>compile</phase><goals><goal>compile</goal></goals>
+                        <configuration><includes><include>**/*Main.java</include><include>**/*Runner.java</include><include>**/jmh/**</include></includes></configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>com.telamin.fluxtion</groupId><artifactId>fluxtion-maven-plugin</artifactId><version>${fluxtion.maven-plugin.version}</version>
+                <executions>
+                    <execution><id>ensure-processor</id><phase>process-resources</phase><goals><goal>scan</goal></goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/fluxtion-staging/java</outputDirectory>
+                            <resourcesDirectory>${project.build.directory}/fluxtion-staging/resources</resourcesDirectory>
+                            <ensureProcessor>true</ensureProcessor><ensureSourceDirectory>${project.build.sourceDirectory}</ensureSourceDirectory>
+                            <ensureResourcesDirectory>${project.basedir}/src/main/resources</ensureResourcesDirectory>
+                            <regenerate>${fluxtion.regenerate}</regenerate>
+                        </configuration>
+                    </execution>
+                    <execution><id>promote-generated</id><phase>compile</phase><goals><goal>promote</goal></goals>
+                        <configuration><skip>${fluxtion.promote.skip}</skip><generatedPackage>com.telamin.fluxtion.example.compile.aot.generated</generatedPackage></configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-clean-plugin</artifactId><version>${maven.clean.version}</version>
+                <executions><execution><id>clear-staging</id><phase>initialize</phase><goals><goal>clean</goal></goals>
+                    <configuration><excludeDefaultDirectories>true</excludeDefaultDirectories><filesets><fileset><directory>${project.build.directory}/fluxtion-staging</directory></fileset></filesets></configuration>
+                </execution></executions>
+            </plugin>
+
+        </plugins>
+
+    </build>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.telamin.fluxtion</groupId>
+            <artifactId>fluxtion-builder</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.openjdk.jmh</groupId>
+            <artifactId>jmh-core</artifactId>
+            <version>${jmh.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjdk.jmh</groupId>
+            <artifactId>jmh-generator-annprocess</artifactId>
+            <version>${jmh.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.hdrhistogram</groupId>
+            <artifactId>HdrHistogram</artifactId>
+            <version>${hdrhistogram.version}</version>
+        </dependency>
+    </dependencies>
+
+
+    <profiles>
+        <profile><id>regen</id><properties><fluxtion.regenerate>true</fluxtion.regenerate></properties></profile>
+        <profile><id>scan-skipped</id><activation><property><name>skipFluxtion</name></property></activation>
+            <properties><fluxtion.promote.skip>true</fluxtion.promote.skip>
+                <example.generated.exclude>skip/excludes-nothing</example.generated.exclude>
+                <example.main.exclude>skip/excludes-nothing</example.main.exclude>
+                <example.runner.exclude>skip/excludes-nothing</example.runner.exclude>
+                <example.jmh.exclude>skip/excludes-nothing</example.jmh.exclude>
+            </properties>
+        </profile>
+    </profiles>
+</project>

@@ -1,0 +1,68 @@
+from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
+import json, re, hashlib, runpy, sys
+
+root=Path(__file__).resolve().parents[1]
+public_candidate='--public' in sys.argv
+site=root/next((a.split('=',1)[1] for a in sys.argv if a.startswith('--site=')),'site-preview')
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.ids=set(); self.refs=[]; self.assets=[]
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if 'id' in a:self.ids.add(a['id'])
+        for key in ('href','src','srcset'):
+            if key in a:
+                self.refs.append(a[key])
+                if key in ('src','srcset') or (tag=='link' and a.get('rel') in ('stylesheet','icon','preload')):self.assets.append(a[key])
+
+parsed={}
+for p in site.rglob('*.html'):
+    obj=Page();obj.feed(p.read_text());parsed[p.resolve()]=obj
+broken=[];external=[];count=0
+for p,obj in parsed.items():
+    for asset in obj.assets:
+        if asset.startswith(('https:','http:','//')):external.append([str(p.relative_to(site)),asset])
+    for ref in obj.refs:
+        u=urlsplit(ref)
+        if u.scheme or u.netloc:continue
+        count+=1
+        local_path=unquote(u.path)
+        if public_candidate and local_path.startswith('/fluxtion/'):
+            local_path='/'+local_path.removeprefix('/fluxtion/')
+        target=((site/local_path.lstrip('/')) if local_path.startswith('/') else p.parent/local_path).resolve() if local_path else p
+        if target.is_dir():target=target/'index.html'
+        if not target.is_relative_to(site):raise RuntimeError('Link escaped rendered site: '+ref)
+        if not target.exists():broken.append([str(p.relative_to(site)),ref,'missing file'])
+        elif u.fragment and target in parsed and unquote(u.fragment) not in parsed[target].ids:
+            broken.append([str(p.relative_to(site)),ref,'missing anchor'])
+
+nav=json.loads((root/'mkdocs.yml').read_text().split('nav: ',1)[1])
+def leaves(value):
+    if isinstance(value,str):yield value
+    elif isinstance(value,list):
+        for v in value:yield from leaves(v)
+    elif isinstance(value,dict):
+        for v in value.values():yield from leaves(v)
+paths=list(leaves(nav))
+assert len(paths)==len(set(paths))==98
+written=[];placeholders=[]
+for path in paths:
+    md=(root/'draft-docs'/path).read_text()
+    (placeholders if 'not written yet' in md.lower() else written).append(path)
+    target=site/(path[:-3]+('/index.html' if not path.endswith('index.md') else '.html'))
+    if path.endswith('index.md'):target=site/path.replace('.md','.html')
+    assert target.exists(),target
+    if public_candidate:
+        assert 'Draft, not published' not in target.read_text(),target
+        assert 'http://127.0.0.1:8123' not in target.read_text(),target
+    else:assert 'Draft, not published' in target.read_text(),target
+
+
+report=dict(menu_pages=len(paths),written_pages=written,placeholder_pages=len(placeholders),local_references=count,broken=broken,external_render_assets=external)
+(root/'build-reports').mkdir(exist_ok=True)
+(root/'build-reports'/('PUBLIC-CANDIDATE-CHECKS.json' if public_candidate else 'SITE-LATEST-CHECKS.json')).write_text(json.dumps(report,indent=2)+'\n')
+print(json.dumps({k:v if k!='written_pages' else len(v) for k,v in report.items()},indent=2))
+assert not broken,broken
+assert not external,external

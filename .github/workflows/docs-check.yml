@@ -1,37 +1,72 @@
 name: docs-check
 
-# Fails a push or pull request when a doc or README names a Fluxtion version other than the
-# source of truth in mkdocs.yml (extra: fluxtion_*_version), shows a dependency without the
-# Fluxtion repository, uses an undefined fluxtion_* macro, names the retired API-key route, or loses the
-# sign-in anchors (in the source and in the built quickstart page). Fix with
-# `python3 scripts/check-doc-versions.py --write` or by editing mkdocs.yml.
 on:
   push:
   pull_request:
-    branches: [ main, develop ]
+    branches: [main, develop]
 
 permissions:
   contents: read
 
+env:
+  FLUXTION_DOCS_EXAMPLES_CHECKOUT: ${{ github.workspace }}/.docs-examples
+
 jobs:
-  versions:
+  documentation:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout documentation
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout immutable public examples
+        uses: actions/checkout@v4
+        with:
+          repository: telaminai/fluxtion-examples
+          ref: v1.2.0
+          path: .docs-examples
+          fetch-depth: 1
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Verify examples release
+        run: |
+          test "$(git -C .docs-examples rev-parse 'v1.2.0^{commit}')" = b534cc639852c48d8db2e573740897a5bdae53a3
+          test "$(git -C .docs-examples rev-parse HEAD)" = b534cc639852c48d8db2e573740897a5bdae53a3
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Check Fluxtion versions in docs and READMEs
-        run: python3 scripts/check-doc-versions.py
-      # The built quickstart page must carry the sign-in anchor and the retired #1-getting-an-api-key one,
-      # which released builders print in their missing-key message.
-      - name: Build the site and check its anchors
+          cache: pip
+          cache-dependency-path: requirements-docs.txt
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install pinned documentation dependencies
+        run: python -m pip install -r requirements-docs.txt
+
+      - name: Check versions and source inclusions
         run: |
-          pip install mkdocs mkdocs-macros-plugin mkdocs-material mkdocs-mermaid2-plugin mkdocs-awesome-pages-plugin
-          mkdocs build -d site
-          python3 scripts/check-doc-versions.py --site=site
-      # Network: every pinned version must exist (Repsy for the runtime/builder line, Maven Central for
-      # the plugin) - a pin that does not resolve is the failure the 2026-10-25 stranger trial hit.
-      # Comparing with the deployed playground llms.txt only warns: the two sites deploy separately.
-      - name: Pinned versions are published; playground agrees
-        run: python3 scripts/check-doc-versions.py --online
+          python scripts/check_versions.py
+          python scripts/check_example_gate.py
+
+      - name: Build and check public site
+        run: |
+          mkdocs build --strict -f mkdocs.public-candidate.yml -d site
+          python scripts/check_site.py --public --site=site
+          node scripts/check_search.mjs --site=site
+
+      - name: Check public links and artifact availability
+        run: python scripts/check_external_links.py --site=site
+
+      - name: Save check reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-checks
+          path: build-reports/

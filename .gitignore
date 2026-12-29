@@ -46,3 +46,15 @@ build/
 ### Python ###
 __pycache__/
 *.pyc
+
+### Documentation build ###
+/site/
+/site-preview/
+/site-public-candidate/
+/build-reports/
+/.docs-examples/
+/.venv-docs/
+
+# The Build guides are authored documentation, not build output.
+!/draft-docs/build/
+!/draft-docs/build/**

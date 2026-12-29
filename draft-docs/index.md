@@ -1,0 +1,72 @@
+---
+hide:
+  - toc
+  - navigation
+---
+<div class="hero hero-story">
+<p class="eyebrow">FLUXTION · JAVA EVENT PROCESSING</p>
+<h1>Deterministic execution.<br>Automated and compiled.</h1>
+<p class="hero-lead">Published rules. Predictable behaviour. Audit records that show what ran.</p>
+<p class="hero-note">Describe your application in ordinary words. AI helps you build it. Compiled Java runs it, by published rules.</p>
+<div class="hero-actions"><a class="primary-link" href="from-words-to-system/">See how it works <span aria-hidden="true">→</span></a><a class="secondary-link" href="rules/">Explore the thirteen rules <span aria-hidden="true">↗</span></a></div>
+</div>
+
+<div class="journey-strip" aria-label="Describe, assemble, compile, run, understand, correct, then sign off. Repeat the build and checking steps until you agree the result."><span>Describe</span><b aria-hidden="true">→</b><span>Assemble</span><b aria-hidden="true">→</b><span>Compile</span><b aria-hidden="true">→</b><span>Run</span><b aria-hidden="true">→</b><span>Understand</span><b aria-hidden="true">→</b><span>Correct</span><b aria-hidden="true">→</b><strong>Sign off</strong></div>
+<p class="journey-caption">AI helps you design it. It doesn't run it.</p>
+
+<div class="code-intro"><div><p class="eyebrow">FROM THE STORY TO THE JAVA</p><h2>A small graph.<br>A result you can read.</h2><p>You declare what depends on what. Fluxtion works out the calls, and works them out again after every change.</p><p>Here, risk uses price and position; alert depends on risk. These excerpts and the trace come from the same recorded example.</p></div><div class="graph-panel">
+<p class="eyebrow">YOU DECLARE THE RELATIONSHIPS</p>
+<svg viewBox="0 0 440 230" role="img" aria-labelledby="graph-title graph-desc"><title id="graph-title">Price and position feed risk, then alert</title><desc id="graph-desc">Left to right: price and position are parents of risk. Risk is the parent of alert.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#5e7184" stroke-width="1.4"/></marker></defs><g fill="none" stroke="#5e7184" stroke-width="1.7" marker-end="url(#arrow)"><path d="M118 65 C151 65 150 115 184 115"/><path d="M118 165 C151 165 150 115 184 115"/><path d="M274 115 H326"/></g><g fill="#fff" stroke="#c7d2dc"><rect x="14" y="38" width="104" height="54" rx="10"/><rect x="14" y="138" width="104" height="54" rx="10"/><rect x="184" y="88" width="90" height="54" rx="10"/><rect x="326" y="88" width="100" height="54" rx="10"/></g><g font-family="ui-monospace,monospace" font-size="17" font-weight="600" text-anchor="middle" fill="#172b3a"><text x="66" y="71">price</text><text x="66" y="171">position</text><text x="229" y="121">risk</text><text x="376" y="121">alert</text></g></svg>
+<p class="diagram-caption">Price and position come before risk.<br><strong>The compiler supplies the calls.</strong></p>
+</div></div>
+
+<div class="code-pair"><div><p class="eyebrow">YOU WRITE THE RELATIONSHIPS AND THE LOGIC</p><pre><code>Price p = new Price();
+Position q = new Position();
+Risk r = new Risk(p, q);
+Alert a = new Alert(r);
+c.addNode(p, &quot;price&quot;);
+c.addNode(q, &quot;position&quot;);
+c.addNode(r, &quot;risk&quot;);
+c.addNode(a, &quot;alert&quot;);
+
+// Inside Risk: references to price and position
+@OnTrigger public boolean calc() {
+    Log.a(&quot;risk&quot;);
+    value = price.last * position.pos;
+    return value &gt; 100;
+}</code></pre></div><div><p class="eyebrow">THE RECORDED RUN · CLEAN-UP CALLS LEFT OUT</p><pre><code>Tick[price=10.0]
+  → [price, risk]
+Trade[qty=5]
+  → [position, risk]
+Trade[qty=10]
+  → [position, risk, alert 150.0]
+Tick[price=10.0]
+  → [price]</code></pre></div></div>
+
+The unchanged price produces no further risk calculation. [See the full code and test →](build/index.md)
+
+<div class="benefit-grid benefit-three">
+<a href="understand/benefits/#the-order-is-worked-out-for-you"><strong>The order is worked out for you.</strong><span>Declare relationships; regenerate their coordination after a change.</span></a>
+<a href="understand/benefits/#the-same-events-give-the-same-calls"><strong>The same events give the same calls.</strong><span>Repeat a test and investigate a result under the same conditions.</span></a>
+<a href="understand/benefits/#it-is-compiled-before-it-runs"><strong>It is compiled before it runs.</strong><span>Inspect and test the generated Java you will run.</span></a>
+</div>
+
+<div class="section-intro"><span class="eyebrow">TWO WAYS TO BEGIN</span><h2>Start where you work.</h2></div>
+<div class="start-grid">
+<a class="start-card" href="start/with-claude/"><span class="card-kicker">01 / WITH AN ASSISTANT</span><h3>Claude on a Mac <span>↗</span></h3><p>Describe your business rules. Build a small application. In the Analyser, ask, and your assistant shows you the record.</p><span class="card-meta">Describe · build · investigate</span></a>
+<a class="start-card" href="start/by-hand/"><span class="card-kicker">02 / WITH YOUR OWN TOOLS</span><h3>Java and Maven <span>↗</span></h3><p>Download the starter, build its supplied processor and check six concrete outputs with your own tools.</p><span class="card-meta">Download · build · check</span></a>
+</div>
+
+
+## Why a compiler? Why AI?
+
+A compiler can work out the whole graph again when dependencies change. Improvements to generation can reach your application when you regenerate. [Why compile →](understand/why-compile.md)
+
+An assistant can help write the components while the compiler handles their coordination. You decide whether the result meets your intent. [Why AI fits →](understand/why-with-ai.md)
+
+## What deterministic means here
+
+The same build, starting state and events in the same order give the same calls, provided the component logic and its environment behave consistently. Clocks, random values and outside services are the application's responsibility. Auditing is switched on by the application; records show what was captured.
+
+!!! info "Versions and evidence"
+    The graph above ran on runtime **1.2.0** with compiler **1.1.0**. Fluxtion is **tested against more than 300 worked cases on version 1.2.0**; see the [known limits](https://telaminai.github.io/fluxtion/release-notes/upgrade-1.2.0/#known-limits). The Java starter has its own [recorded version and result](start/by-hand.md#versions-and-evidence).

@@ -1,0 +1,131 @@
+# Write an audit log that people and AI can read
+
+<p class="lead">Start with a question, then record the named values needed to answer it.</p>
+
+For a thermostat, a useful criterion is: for each included temperature, `heating` is true exactly when `celsius < 18`. Log the sensor identifier, the numeric temperature and the Boolean decision separately. A sentence containing all three is harder to query and compare.
+
+## Choose what gets recorded
+
+A node can extend `EventLogNode` or implement `EventLogSource.setLogger(EventLogger)`. If implementing the interface, initialise the field to `NullEventLogger.INSTANCE`; extending the base already provides the safe no-op logger. Use typed `info`, `warn` and other level methods for values. Use `infoText` and its counterparts when an identifier must remain text even if it looks numeric. Let the runtime encode it; do not add quote characters yourself.
+
+There are separate choices for installing the auditor, admitting value levels, enabling method tracing and retaining the emitted records:
+
+| Build setting | Result |
+|---|---|
+| No event auditor | No event-audit capture |
+| `addEventAudit()` | Values, without invocation tracing |
+| `addEventAudit(LogLevel.INFO)` | Tracing written at INFO, visible at the default INFO entry level |
+| `addEventAudit(LogLevel.DEBUG)` | Tracing appears only when the entry level admits DEBUG or finer |
+
+`setAuditLogLevel` changes admission at runtime; it does not add tracing to a graph built without it. Audit is switched on by the application. A passing build does not show that the desired record was captured.
+
+## A complete published example
+
+The following three Java files, two inputs and two records are reproduced from the Analyser's published producer example. The criterion predicts `false` for 21.5 and `true` for 16.0, which its recorded output shows.
+
+!!! info "Historical example evidence"
+    The included producer page does not identify the runtime/compiler versions of this capture. These are its original records, including original timestamps, not a fresh runtime 1.2.0 result. A versioned rerun is required before treating this as the current-release worked example. The current API contracts above are checked against the 1.2.0 guide.
+
+```java
+package com.acme.hello;
+
+public record Temperature(String sensor, double celsius) { }
+```
+
+```java
+package com.acme.hello;
+
+import com.telamin.fluxtion.runtime.annotations.OnEventHandler;
+import com.telamin.fluxtion.runtime.audit.EventLogNode;
+
+public class Thermostat extends EventLogNode {          // (1) the node can audit
+    private boolean heating;
+
+    @OnEventHandler
+    public boolean onTemperature(Temperature t) {
+        heating = t.celsius() < 18.0;
+        auditLog.info("sensor", t.sensor())
+                .info("celsius", t.celsius())
+                .info("heating", heating);
+        return true;
+    }
+}
+```
+
+```java
+package com.acme.hello;
+
+import com.telamin.fluxtion.Fluxtion;
+import com.telamin.fluxtion.runtime.DataFlow;
+import com.telamin.fluxtion.runtime.audit.EventLogControlEvent;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class AuditLogHello {
+    public static void main(String[] args) throws Exception {
+        StringBuilder log = new StringBuilder();
+
+        DataFlow flow = Fluxtion.compile(cfg -> {
+            cfg.addNode(new Thermostat(), "thermostat");   // the name becomes the instanceId
+            cfg.addEventAudit();                           // (2) install the audit auditor
+        });
+        flow.init();
+        flow.setAuditLogLevel(EventLogControlEvent.LogLevel.INFO);
+        // (3) the sink — and it writes the `---` separator itself
+        flow.setAuditLogProcessor(r -> log.append("---").append(System.lineSeparator())
+                .append(r.toString()).append(System.lineSeparator()));
+
+        flow.onEvent(new Temperature("hall", 21.5));
+        flow.onEvent(new Temperature("hall", 16.0));
+
+        Files.writeString(Path.of("thermostat-audit.yaml"), log.toString());
+    }
+}
+```
+
+```yaml
+---
+eventLogRecord:
+    eventTime: 1787696934848
+    logTime: 1787696934848
+    groupingId: null
+    event: Temperature
+    eventToString: Temperature[sensor=hall, celsius=21.5]
+    thread: main
+    nodeLogs:
+        - thermostat: { sensor: hall, celsius: 21.5, heating: false}
+    endTime: 1787696934849
+---
+eventLogRecord:
+    eventTime: 1787696934849
+    logTime: 1787696934849
+    groupingId: null
+    event: Temperature
+    eventToString: Temperature[sensor=hall, celsius=16.0]
+    thread: main
+    nodeLogs:
+        - thermostat: { sensor: hall, celsius: 16.0, heating: true}
+    endTime: 1787696934849
+```
+
+The sink writes a `---` separator for every text record. `record.toString()` does not provide framing. The example sets the audit level before installing the sink, so its own configuration event is not mixed into the two business records. Do not remove records by searching for an arbitrary substring in their text; use structured event identity if filtering is needed.
+
+## Read in recorded order and check coverage
+
+The Analyser owns the [open text format specification](https://telaminai.github.io/fluxtionauditlog-analyser/format-spec/) and [reading guide](https://telaminai.github.io/fluxtionauditlog-analyser/log-format/). Follow **container order**, not timestamp sorting. Timestamps may repeat, have different meanings, or be omitted. The format is a specific record contract; a generic YAML loader can lose repeated keys or reject valid record structure.
+
+Method entries identify callback roles in the current producer. Cleanup entries are not evidence that a forward handler ran; lifecycle calls can also produce cleanup. With tracing off, a node that runs but writes nothing may be absent. Even with tracing, assess level admission, retention, truncated files, reader compatibility and the matching graph before concluding that something did not run.
+
+For binary capture, install `BinaryLogWriter` as the auditor's sink after construction and **before `init()`**. Buffer the output stream when appropriate and close it at shutdown; durability remains your choice. The [FLXA format](../reference/flxa-format.md) owns encoding, units and dictionary limits. `AuditLogTool --stats` exposes incomplete reads and missing dictionary values before you interpret a filtered result.
+
+!!! warning "Producer and reader versions"
+    The 1.2.0 upgrade guide records that Analyser **1.42.3** does not correctly display the new binary exception tag and can collapse consecutive calls. Use a reader whose compatibility is established for your producer; the older capture is not evidence that a later reader fixes it. Missing `endTime` under an audit profile means not recorded, not a zero-duration event.
+
+## Turn a record into a check
+
+Keep the matching graph/source, versions, inputs, starting state and capture configuration with the run. Then [test your application](../test/own-application.md) against explicit criteria. For opening, querying and presenting records, use [the Analyser](analyser.md). Ordinary framework/application logging belongs on [logging configuration](logging.md).
+
+---
+
+
+Original example: [Analyser producer page](https://github.com/telaminai/fluxtionauditlog-analyser/blob/594de3ce7766679f3e65dae76e0582792ace5613/docs/site/producing-a-log.md).

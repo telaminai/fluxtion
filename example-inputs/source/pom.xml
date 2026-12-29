@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.telamin.fluxtion</groupId>
+    <artifactId>fluxtion-examples</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>telamin :: fluxtion.examples</name>
+
+    <properties>
+        <excluded.test.groups>interpreted</excluded.test.groups>
+        <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
+        <maven.surefire.version>3.5.2</maven.surefire.version>
+        <maven.resources.version>3.3.1</maven.resources.version>
+        <maven.clean.version>3.2.0</maven.clean.version>
+        <maven.jar.version>3.3.0</maven.jar.version>
+        <maven.shade.version>3.5.0</maven.shade.version>
+        <maven.exec.version>3.3.0</maven.exec.version>
+
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <fluxtion.bom.version>1.1.0</fluxtion.bom.version>
+        <fluxtion.maven-plugin.version>1.3.5</fluxtion.maven-plugin.version>
+        <lombok.version>1.18.42</lombok.version>
+        <log4j.version>2.25.0</log4j.version>
+        <jackson.version>2.17.2</jackson.version>
+        <junit.version>5.11.4</junit.version>
+        <mockito.version>5.11.0</mockito.version>
+        <jmh.version>1.37</jmh.version>
+        <hdrhistogram.version>2.2.1</hdrhistogram.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.telamin.fluxtion</groupId>
+                <artifactId>fluxtion-bom</artifactId>
+                <version>${fluxtion.bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+    <repositories>
+        <repository>
+            <id>repsy-fluxtion-public</id>
+            <url>https://repo.repsy.io/mvn/fluxtion/fluxtion-public</url>
+        </repository>
+    </repositories>
+    <pluginRepositories>
+        <pluginRepository>
+            <id>repsy-fluxtion-public</id>
+            <url>https://repo.repsy.io/mvn/fluxtion/fluxtion-public</url>
+        </pluginRepository>
+    </pluginRepositories>
+
+    <modules>
+        <module>getting-started</module>
+        <module>reference</module>
+        <module>compiler/aot-compiler</module>
+        <module>sample-apps/file-feed-sink-demo</module>
+        <module>sample-apps/log-config-demo</module>
+        <module>sample-apps/junit-testing-demo</module>
+        <module>sample-apps/state-checkpoint-demo</module>
+        <module>compiler/replay-events</module>
+        <module>compiler/audit-logging-demo</module>
+        <module>compiler/auditor-monitoring-demo</module>
+    </modules>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>com.telamin.fluxtion</groupId>
+                <artifactId>fluxtion-maven-plugin</artifactId>
+                <version>${fluxtion.maven-plugin.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>${maven.exec.version}</version>
+            </plugin>
+            <plugin>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven.compiler.plugin.version}</version>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven.surefire.version}</version>
+                <configuration><excludedGroups>${excluded.test.groups}</excludedGroups><argLine>--add-opens java.base/jdk.internal.misc=ALL-UNNAMED</argLine></configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+        </dependency>
+    </dependencies>
+
+    <profiles>
+        <profile>
+            <id>check-interpreted</id>
+            <properties><excluded.test.groups></excluded.test.groups></properties>
+        </profile>
+    </profiles>
+</project>

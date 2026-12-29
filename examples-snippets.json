@@ -1,0 +1,200 @@
+{
+  "lifecycle": {
+    "example": "LifecycleCallback",
+    "lines": [
+      26,
+      33
+    ],
+    "full": true,
+    "case": "bindnode.callback.LifecycleCallback"
+  },
+  "lifecycle-hooks": {
+    "example": "LifecycleCallback",
+    "lines": [
+      4,
+      12
+    ],
+    "full": false
+  },
+  "lifecycle-close": {
+    "example": "LifecycleCallback",
+    "lines": [
+      14,
+      22
+    ],
+    "full": false
+  },
+  "events": {
+    "example": "MultipleEventTypes",
+    "lines": [
+      18,
+      23
+    ],
+    "full": true,
+    "case": "bindnode.subscribe.MultipleEventTypes"
+  },
+  "event-handlers": {
+    "example": "MultipleEventTypes",
+    "lines": [
+      4,
+      14
+    ],
+    "full": false
+  },
+  "event-buffer": {
+    "example": "BufferAndTriggerExample",
+    "lines": [
+      54,
+      65
+    ],
+    "full": true
+  },
+  "service-export": {
+    "example": "ServiceExportExample",
+    "lines": [
+      23,
+      30
+    ],
+    "full": true,
+    "case": "bindnode.service.ServiceExportExample"
+  },
+  "service-node": {
+    "example": "ServiceExportExample",
+    "lines": [
+      3,
+      19
+    ],
+    "full": false
+  },
+  "service-register": {
+    "example": "ServiceRegisteredExample",
+    "lines": [
+      18,
+      22
+    ],
+    "full": true,
+    "case": "bindnode.service.ServiceRegisteredExample"
+  },
+  "service-hook": {
+    "example": "ServiceRegisteredExample",
+    "lines": [
+      5,
+      8
+    ],
+    "full": false
+  },
+  "embed": {
+    "example": "DemoPriceCalculatorMain",
+    "lines": [
+      4,
+      19
+    ],
+    "full": true
+  },
+  "embed-close": {
+    "example": "DemoPriceCalculatorMain",
+    "lines": [
+      19,
+      19
+    ],
+    "full": false
+  },
+  "group-set": {
+    "example": "GroupByToSetSample",
+    "lines": [
+      5,
+      17
+    ],
+    "full": false
+  },
+  "group-reduce": {
+    "example": "GroupByReduceSample",
+    "lines": [
+      4,
+      15
+    ],
+    "full": false
+  },
+  "trigger-publish": {
+    "example": "TriggerPublishOverrideSample",
+    "lines": [
+      4,
+      17
+    ],
+    "full": true
+  },
+  "trigger-reset": {
+    "example": "TriggerResetSample",
+    "lines": [
+      4,
+      19
+    ],
+    "full": false
+  },
+  "trigger-update": {
+    "example": "TriggerUpdateSample",
+    "lines": [
+      4,
+      20
+    ],
+    "full": false
+  },
+  "context": {
+    "example": "ContextParamInput",
+    "lines": [
+      21,
+      33
+    ],
+    "full": true,
+    "case": "runtime.context.ContextParamInput"
+  },
+  "context-read": {
+    "example": "ContextParamInput",
+    "lines": [
+      4,
+      12
+    ],
+    "full": false
+  },
+  "context-raise": {
+    "example": "CallBackExample",
+    "lines": [
+      4,
+      14
+    ],
+    "full": true
+  },
+  "state": {
+    "example": "StateCheckpointDemo",
+    "lines": [
+      26,
+      35
+    ],
+    "full": true
+  },
+  "state-feed": {
+    "example": "StateCheckpointDemo",
+    "lines": [
+      13,
+      21
+    ],
+    "full": false
+  },
+  "state-close": {
+    "example": "StateCheckpointDemo",
+    "lines": [
+      37,
+      49
+    ],
+    "full": false
+  },
+  "filter": {
+    "example": "FilterSample",
+    "lines": [
+      3,
+      10
+    ],
+    "full": true,
+    "case": "functional.FilterSample"
+  }
+}

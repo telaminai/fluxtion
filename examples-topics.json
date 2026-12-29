@@ -1,0 +1,382 @@
+{
+  "compiler/aot-compiler/src/main/java/com/telamin/fluxtion/example/compile/aot/DemoPriceCalculatorMain.java": {
+    "topic": "Ahead-of-time compilation",
+    "shows": "A generated processor transforms a fixed price ladder.",
+    "rule": "[R13](../rules/index.md#r13); [compile/reuse](../build/compile.md)"
+  },
+  "compiler/aot-compiler/src/main/java/com/telamin/fluxtion/example/compile/aot/jmh/BenchmarkRunner.java": {
+    "topic": "Ahead-of-time compilation",
+    "shows": "Run the price-ladder JMH workload; results depend on the machine.",
+    "rule": "[R13](../rules/index.md#r13); [compile/reuse](../build/compile.md)"
+  },
+  "compiler/audit-logging-demo/src/main/java/com/telamin/fluxtion/example/sampleapps/audit/AuditLoggingDemoRunner.java": {
+    "topic": "Audit and observation",
+    "shows": "Capture audit records, including a failed event cycle.",
+    "rule": "[R10/R12](../rules/index.md#r10); [audit](../observe/audit.md)"
+  },
+  "compiler/auditor-monitoring-demo/src/main/java/com/telamin/fluxtion/example/sampleapps/auditmon/AuditorMonitoringDemoRunner.java": {
+    "topic": "Audit and observation",
+    "shows": "Observe auditor callbacks and per-node metrics.",
+    "rule": "[R10/R12](../rules/index.md#r10); [audit](../observe/audit.md)"
+  },
+  "compiler/replay-events/src/main/java/com/telamin/fluxtion/example/compile/replay/replay/GeneraEventLogMain.java": {
+    "topic": "Replay and recovery",
+    "shows": "Capture and replay P&L events with synthetic timestamps.",
+    "rule": "[Host state/replay contract](../run/state-replay.md)"
+  },
+  "getting-started/src/main/java/com/telamin/fluxtion/example/HelloFluxtion.java": {
+    "topic": "First examples",
+    "shows": "Subscribe to strings and map them; includes map/subscribe named cases.",
+    "rule": "[Execution rules](../rules/index.md)"
+  },
+  "getting-started/src/main/java/com/telamin/fluxtion/example/frontpage/multijoin/MultiFeedJoinExample.java": {
+    "topic": "First examples",
+    "shows": "Join feed-derived inputs once the required values are available.",
+    "rule": "[Execution rules](../rules/index.md)"
+  },
+  "getting-started/src/main/java/com/telamin/fluxtion/example/tutorial/TutorialPart1.java": {
+    "topic": "First examples",
+    "shows": "Build the first small tutorial calculation.",
+    "rule": "[Execution rules](../rules/index.md)"
+  },
+  "getting-started/src/main/java/com/telamin/fluxtion/example/tutorial/TutorialPart2.java": {
+    "topic": "First examples",
+    "shows": "Extend the tutorial with stateful processing.",
+    "rule": "[Execution rules](../rules/index.md)"
+  },
+  "getting-started/src/main/java/com/telamin/fluxtion/example/tutorial/TutorialPart3.java": {
+    "topic": "First examples",
+    "shows": "Drive the tutorial with controlled time.",
+    "rule": "[Execution rules](../rules/index.md)"
+  },
+  "getting-started/src/main/java/com/telamin/fluxtion/example/tutorial/TutorialPart4.java": {
+    "topic": "First examples",
+    "shows": "Run a finite HTTP example on an isolated loopback port.",
+    "rule": "[Execution rules](../rules/index.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/aggregate/AggregateSample.java": {
+    "topic": "Streams and aggregates",
+    "shows": "Maintain an aggregate over successive inputs.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [DataFlow](../build/dataflow.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/aggregate/CustomAggregateFunctionSample.java": {
+    "topic": "Streams and aggregates",
+    "shows": "Supply a custom aggregate function.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [DataFlow](../build/dataflow.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/advanced/BatchSupport.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Observe batch pause and batch end callbacks.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/advanced/CollectionSupport.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Treat a collection of parents as dependencies of one child.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/advanced/ForkJoinSupport.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Demonstrate the sequential release behaviour of the parallel hint.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/callback/AfterEventCallback.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Observe after-event cleanup and event-type matching.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/callback/AfterTriggerCallback.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Observe after-trigger cleanup when a handler reports no change.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/callback/LifecycleCallback.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Initialise, start, stop and tear down a processor.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/filtering/StaticFiltering.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Match an event using a declared static filter.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/filtering/VariableFiltering.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Match events using configured filter values.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/service/ServiceExportExample.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Call a graph through an exported service.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/service/ServiceRegisteredExample.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Notify a component when a named service is registered.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/subscribe/MultipleEventTypes.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Receive different event types in one node.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/subscribe/UnknownEventHandling.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Handle an event type unknown to the graph at the host boundary.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggering/ConditionalTriggerChildren.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Propagate a changed answer to dependent children.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggering/IdentifyTriggerParent.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Identify which parent updated a dependent node.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggering/IdentifyTriggerParentById.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Identify a parent update by its declared field identifier.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggering/PushTrigger.java": {
+    "topic": "Java nodes and callbacks",
+    "shows": "Push an input into a dependent node.",
+    "rule": "[R1\u2013R12](../rules/index.md); [extensions](../rules/extensions.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggeroverride/InvertDirtyTrigger.java": {
+    "topic": "Update, publish and reset",
+    "shows": "Trigger work on the inverse of a reported-change condition.",
+    "rule": "[Trigger controls](../build/trigger-controls.md); [R6](../rules/index.md#r6)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggeroverride/NoPropagateHandler.java": {
+    "topic": "Update, publish and reset",
+    "shows": "Handle an event without propagating its change.",
+    "rule": "[Trigger controls](../build/trigger-controls.md); [R6](../rules/index.md#r6)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggeroverride/SingleTriggerOverride.java": {
+    "topic": "Update, publish and reset",
+    "shows": "Control propagation through one selected reference.",
+    "rule": "[Trigger controls](../build/trigger-controls.md); [R6](../rules/index.md#r6)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/BiMapSample.java": {
+    "topic": "Streams and aggregates",
+    "shows": "Combine two current input values in a mapping function.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [DataFlow](../build/dataflow.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/DefaultValueSample.java": {
+    "topic": "Streams and aggregates",
+    "shows": "Supply a default value before a stream has a value.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [DataFlow](../build/dataflow.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/FilterSample.java": {
+    "topic": "Streams and aggregates",
+    "shows": "Keep only values that satisfy a predicate.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [DataFlow](../build/dataflow.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/FlatMapSample.java": {
+    "topic": "Streams and aggregates",
+    "shows": "Produce several downstream values from one input.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [DataFlow](../build/dataflow.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/GetFlowNodeByIdExample.java": {
+    "topic": "Streams and aggregates",
+    "shows": "Read named flow state from the host.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [DataFlow](../build/dataflow.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/MergeAndMapSample.java": {
+    "topic": "Streams and aggregates",
+    "shows": "Assemble an object after its required inputs arrive.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [DataFlow](../build/dataflow.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/MergeSample.java": {
+    "topic": "Streams and aggregates",
+    "shows": "Merge independent input streams into one output stream.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [DataFlow](../build/dataflow.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/ReEntrantEventSample.java": {
+    "topic": "Streams and aggregates",
+    "shows": "Queue a derived value as a new graph event.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [DataFlow](../build/dataflow.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/ResetFunctionSample.java": {
+    "topic": "Update, publish and reset",
+    "shows": "Reset a stateful user function.",
+    "rule": "[Trigger controls](../build/trigger-controls.md); [R6](../rules/index.md#r6)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/SinkExample.java": {
+    "topic": "Streams and aggregates",
+    "shows": "Attach and remove a named output sink.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [DataFlow](../build/dataflow.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByDeleteSample.java": {
+    "topic": "Groups and joins",
+    "shows": "Remove keyed groups in response to another event.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [group operations](../build/groups.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByFieldsSample.java": {
+    "topic": "Groups and joins",
+    "shows": "Count entries using a composite field key.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [group operations](../build/groups.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByFullOuterJoinSample.java": {
+    "topic": "Groups and joins",
+    "shows": "Keep unmatched keys from both sides of a join.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [group operations](../build/groups.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByJoinSample.java": {
+    "topic": "Groups and joins",
+    "shows": "Join only keys present on both sides.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [group operations](../build/groups.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByLeftOuterJoinSample.java": {
+    "topic": "Groups and joins",
+    "shows": "Keep unmatched keys from the left side.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [group operations](../build/groups.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByMapKeySample.java": {
+    "topic": "Groups and joins",
+    "shows": "Transform grouped keys.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [group operations](../build/groups.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByMapValuesSample.java": {
+    "topic": "Groups and joins",
+    "shows": "Transform grouped values, including collection results and reset.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [group operations](../build/groups.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByReduceSample.java": {
+    "topic": "Groups and joins",
+    "shows": "Reduce keyed aggregates into an overall result.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [group operations](../build/groups.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByRightOuterJoinSample.java": {
+    "topic": "Groups and joins",
+    "shows": "Keep unmatched keys from the right side.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [group operations](../build/groups.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupBySample.java": {
+    "topic": "Groups and joins",
+    "shows": "Count odd and even integers separately, then reset the groups.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [group operations](../build/groups.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByToListSample.java": {
+    "topic": "Groups and joins",
+    "shows": "Keep duplicate members in grouped lists.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [group operations](../build/groups.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByToSetSample.java": {
+    "topic": "Groups and joins",
+    "shows": "Remove duplicate members in grouped sets.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [group operations](../build/groups.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/MultiJoinSample.java": {
+    "topic": "Groups and joins",
+    "shows": "Combine required and optional keyed inputs.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [group operations](../build/groups.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/SlidingGroupBySample.java": {
+    "topic": "Groups and joins",
+    "shows": "Slide a keyed window; includes symbol and compound-key cases.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [group operations](../build/groups.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/TumblingGroupBySample.java": {
+    "topic": "Groups and joins",
+    "shows": "Close keyed time windows; includes symbol and compound-key cases.",
+    "rule": "[R6](../rules/index.md#r6)/[R8](../rules/index.md#r8); [group operations](../build/groups.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/node/FlowSupplierAsMemberVariableSample.java": {
+    "topic": "Mix Java nodes and DSL",
+    "shows": "Read a flow value through a supplier held by an ordinary node.",
+    "rule": "[R4/R8](../rules/index.md#r4); [combining forms](../build/combine.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/node/MapNodeSupplierSample.java": {
+    "topic": "Mix Java nodes and DSL",
+    "shows": "Push into imperative state and map its resulting value.",
+    "rule": "[R4/R8](../rules/index.md#r4); [combining forms](../build/combine.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/node/SubscribeToNodeSample.java": {
+    "topic": "Mix Java nodes and DSL",
+    "shows": "Connect an annotated Java node to a DSL stream.",
+    "rule": "[R4/R8](../rules/index.md#r4); [combining forms](../build/combine.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/node/WrapFunctionsSample.java": {
+    "topic": "Mix Java nodes and DSL",
+    "shows": "Compose stateful and stateless functions through dependent calculations.",
+    "rule": "[R4/R8](../rules/index.md#r4); [combining forms](../build/combine.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/runtime/buffertrigger/BufferAndTriggerExample.java": {
+    "topic": "Host and runtime",
+    "shows": "Buffer inputs, then request an explicit calculation.",
+    "rule": "[Runtime entry](../run/events.md); [R11](../rules/index.md#r11)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/runtime/clock/ClockExample.java": {
+    "topic": "Windows and clocks",
+    "shows": "Drive processor time with a synthetic clock.",
+    "rule": "[Clock/window contracts](../build/windows.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/runtime/context/CallBackExample.java": {
+    "topic": "Host and runtime",
+    "shows": "Raise an event through an injected dispatcher.",
+    "rule": "[Runtime entry](../run/events.md); [R11](../rules/index.md#r11)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/runtime/context/ContextParamInput.java": {
+    "topic": "Host and runtime",
+    "shows": "Supply context parameters from the host.",
+    "rule": "[Runtime entry](../run/events.md); [R11](../rules/index.md#r11)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/runtime/context/DirtyStateMonitorExample.java": {
+    "topic": "Host and runtime",
+    "shows": "Inspect and mark reported-change state explicitly.",
+    "rule": "[Runtime entry](../run/events.md); [R11](../rules/index.md#r11)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/trigger/TriggerPublishOverrideSample.java": {
+    "topic": "Update, publish and reset",
+    "shows": "Hold ordinary publication until an explicit signal.",
+    "rule": "[Trigger controls](../build/trigger-controls.md); [R6](../rules/index.md#r6)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/trigger/TriggerPublishSample.java": {
+    "topic": "Update, publish and reset",
+    "shows": "Add an explicit publication signal alongside normal publication.",
+    "rule": "[Trigger controls](../build/trigger-controls.md); [R6](../rules/index.md#r6)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/trigger/TriggerResetSample.java": {
+    "topic": "Update, publish and reset",
+    "shows": "Clear aggregate state with a reset signal.",
+    "rule": "[Trigger controls](../build/trigger-controls.md); [R6](../rules/index.md#r6)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/trigger/TriggerUpdateSample.java": {
+    "topic": "Update, publish and reset",
+    "shows": "Control when an aggregate consumes its input.",
+    "rule": "[Trigger controls](../build/trigger-controls.md); [R6](../rules/index.md#r6)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/windowing/SlidingWindowSample.java": {
+    "topic": "Windows and clocks",
+    "shows": "Slide a scalar window; includes sum and average named cases.",
+    "rule": "[Clock/window contracts](../build/windows.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/windowing/TumblingTriggerSample.java": {
+    "topic": "Windows and clocks",
+    "shows": "Publish and reset manually; includes cart and sum cases, not a time window.",
+    "rule": "[Clock/window contracts](../build/windows.md)"
+  },
+  "reference/src/main/java/com/telamin/fluxtion/example/reference/windowing/TumblingWindowSample.java": {
+    "topic": "Windows and clocks",
+    "shows": "Publish each closed scalar time window.",
+    "rule": "[Clock/window contracts](../build/windows.md)"
+  },
+  "sample-apps/file-feed-sink-demo/src/main/java/com/telamin/fluxtion/example/sampleapps/FileFeedSinkDemo.java": {
+    "topic": "Applications and integration",
+    "shows": "Read a finite file and transform/write it; includes merged named cases.",
+    "rule": "[Embedding](../run/embedding.md); [R1](../rules/index.md#r1)"
+  },
+  "sample-apps/log-config-demo/src/main/java/com/telamin/fluxtion/example/sampleapps/logging/LogConfigDemoRunner.java": {
+    "topic": "Application logging",
+    "shows": "Configure ordinary application logging and bridges.",
+    "rule": "[Logging](../observe/logging.md) \u2014 outside the call-order rules"
+  },
+  "sample-apps/state-checkpoint-demo/src/main/java/com/telamin/fluxtion/example/sampleapps/state/StateCheckpointDemo.java": {
+    "topic": "Replay and recovery",
+    "shows": "Resume an append-only file using a line checkpoint; not crash-atomic recovery.",
+    "rule": "[Host state/replay contract](../run/state-replay.md)"
+  }
+}

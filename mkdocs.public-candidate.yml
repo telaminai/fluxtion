@@ -1,0 +1,8 @@
+# Prepared for a later authorised release build; this file does not publish.
+INHERIT: mkdocs.yml
+site_url: https://telaminai.github.io/fluxtion/
+site_dir: site-public-candidate
+extra:
+  generator: false
+  private_preview: false
+copyright: Fluxtion

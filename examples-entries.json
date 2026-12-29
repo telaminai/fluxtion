@@ -1,0 +1,687 @@
+{
+  "DemoPriceCalculatorMain": {
+    "name": "DemoPriceCalculatorMain",
+    "source": "compiler/aot-compiler/src/main/java/com/telamin/fluxtion/example/compile/aot/DemoPriceCalculatorMain.java",
+    "module": "compiler/aot-compiler",
+    "region": "example-demo-price-calculator-main",
+    "tests": [
+      "compiler/aot-compiler/src/test/java/com/telamin/fluxtion/example/compile/aot/PriceExampleTest.java"
+    ]
+  },
+  "BenchmarkRunner": {
+    "name": "BenchmarkRunner",
+    "source": "compiler/aot-compiler/src/main/java/com/telamin/fluxtion/example/compile/aot/jmh/BenchmarkRunner.java",
+    "module": "compiler/aot-compiler",
+    "region": "example-benchmark-runner",
+    "tests": [
+      "compiler/aot-compiler/src/test/java/com/telamin/fluxtion/example/compile/aot/PriceExampleTest.java"
+    ]
+  },
+  "AuditLoggingDemoRunner": {
+    "name": "AuditLoggingDemoRunner",
+    "source": "compiler/audit-logging-demo/src/main/java/com/telamin/fluxtion/example/sampleapps/audit/AuditLoggingDemoRunner.java",
+    "module": "compiler/audit-logging-demo",
+    "region": "example-audit-logging-demo-runner",
+    "tests": [
+      "compiler/audit-logging-demo/src/test/java/com/telamin/fluxtion/example/sampleapps/audit/AuditLoggingDemoTest.java"
+    ]
+  },
+  "AuditorMonitoringDemoRunner": {
+    "name": "AuditorMonitoringDemoRunner",
+    "source": "compiler/auditor-monitoring-demo/src/main/java/com/telamin/fluxtion/example/sampleapps/auditmon/AuditorMonitoringDemoRunner.java",
+    "module": "compiler/auditor-monitoring-demo",
+    "region": "example-auditor-monitoring-demo-runner",
+    "tests": [
+      "compiler/auditor-monitoring-demo/src/test/java/com/telamin/fluxtion/example/sampleapps/auditmon/MonitoringDemoTest.java"
+    ]
+  },
+  "GeneraEventLogMain": {
+    "name": "GeneraEventLogMain",
+    "source": "compiler/replay-events/src/main/java/com/telamin/fluxtion/example/compile/replay/replay/GeneraEventLogMain.java",
+    "module": "compiler/replay-events",
+    "region": "example-genera-event-log-main",
+    "tests": [
+      "compiler/replay-events/src/test/java/com/telamin/fluxtion/example/compile/replay/replay/ReplayExampleTest.java"
+    ]
+  },
+  "HelloFluxtion": {
+    "name": "HelloFluxtion",
+    "source": "getting-started/src/main/java/com/telamin/fluxtion/example/HelloFluxtion.java",
+    "module": "getting-started",
+    "region": "example-hello-fluxtion",
+    "tests": [
+      "getting-started/src/test/java/com/telamin/fluxtion/example/HelloFluxtionTest.java"
+    ]
+  },
+  "MultiFeedJoinExample": {
+    "name": "MultiFeedJoinExample",
+    "source": "getting-started/src/main/java/com/telamin/fluxtion/example/frontpage/multijoin/MultiFeedJoinExample.java",
+    "module": "getting-started",
+    "region": "example-multi-feed-join-example",
+    "tests": [
+      "getting-started/src/test/java/com/telamin/fluxtion/example/TutorialCasesTest.java"
+    ]
+  },
+  "TutorialPart1": {
+    "name": "TutorialPart1",
+    "source": "getting-started/src/main/java/com/telamin/fluxtion/example/tutorial/TutorialPart1.java",
+    "module": "getting-started",
+    "region": "example-tutorial-part1",
+    "tests": [
+      "getting-started/src/test/java/com/telamin/fluxtion/example/TutorialCasesTest.java"
+    ]
+  },
+  "TutorialPart2": {
+    "name": "TutorialPart2",
+    "source": "getting-started/src/main/java/com/telamin/fluxtion/example/tutorial/TutorialPart2.java",
+    "module": "getting-started",
+    "region": "example-tutorial-part2",
+    "tests": [
+      "getting-started/src/test/java/com/telamin/fluxtion/example/TutorialCasesTest.java"
+    ]
+  },
+  "TutorialPart3": {
+    "name": "TutorialPart3",
+    "source": "getting-started/src/main/java/com/telamin/fluxtion/example/tutorial/TutorialPart3.java",
+    "module": "getting-started",
+    "region": "example-tutorial-part3",
+    "tests": [
+      "getting-started/src/test/java/com/telamin/fluxtion/example/TutorialCasesTest.java"
+    ]
+  },
+  "TutorialPart4": {
+    "name": "TutorialPart4",
+    "source": "getting-started/src/main/java/com/telamin/fluxtion/example/tutorial/TutorialPart4.java",
+    "module": "getting-started",
+    "region": "example-tutorial-part4",
+    "tests": [
+      "getting-started/src/test/java/com/telamin/fluxtion/example/TutorialHttpTest.java"
+    ]
+  },
+  "AggregateSample": {
+    "name": "AggregateSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/aggregate/AggregateSample.java",
+    "module": "reference",
+    "region": "example-aggregate-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "CustomAggregateFunctionSample": {
+    "name": "CustomAggregateFunctionSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/aggregate/CustomAggregateFunctionSample.java",
+    "module": "reference",
+    "region": "example-custom-aggregate-function-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "BatchSupport": {
+    "name": "BatchSupport",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/advanced/BatchSupport.java",
+    "module": "reference",
+    "region": "example-batch-support",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "CollectionSupport": {
+    "name": "CollectionSupport",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/advanced/CollectionSupport.java",
+    "module": "reference",
+    "region": "example-collection-support",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "ForkJoinSupport": {
+    "name": "ForkJoinSupport",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/advanced/ForkJoinSupport.java",
+    "module": "reference",
+    "region": "example-fork-join-support",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "AfterEventCallback": {
+    "name": "AfterEventCallback",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/callback/AfterEventCallback.java",
+    "module": "reference",
+    "region": "example-after-event-callback",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "AfterTriggerCallback": {
+    "name": "AfterTriggerCallback",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/callback/AfterTriggerCallback.java",
+    "module": "reference",
+    "region": "example-after-trigger-callback",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "LifecycleCallback": {
+    "name": "LifecycleCallback",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/callback/LifecycleCallback.java",
+    "module": "reference",
+    "region": "example-lifecycle-callback",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "StaticFiltering": {
+    "name": "StaticFiltering",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/filtering/StaticFiltering.java",
+    "module": "reference",
+    "region": "example-static-filtering",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "VariableFiltering": {
+    "name": "VariableFiltering",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/filtering/VariableFiltering.java",
+    "module": "reference",
+    "region": "example-variable-filtering",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "ServiceExportExample": {
+    "name": "ServiceExportExample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/service/ServiceExportExample.java",
+    "module": "reference",
+    "region": "example-service-export-example",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "ServiceRegisteredExample": {
+    "name": "ServiceRegisteredExample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/service/ServiceRegisteredExample.java",
+    "module": "reference",
+    "region": "example-service-registered-example",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "MultipleEventTypes": {
+    "name": "MultipleEventTypes",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/subscribe/MultipleEventTypes.java",
+    "module": "reference",
+    "region": "example-multiple-event-types",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "UnknownEventHandling": {
+    "name": "UnknownEventHandling",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/subscribe/UnknownEventHandling.java",
+    "module": "reference",
+    "region": "example-unknown-event-handling",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "ConditionalTriggerChildren": {
+    "name": "ConditionalTriggerChildren",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggering/ConditionalTriggerChildren.java",
+    "module": "reference",
+    "region": "example-conditional-trigger-children",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/ConsolidatedNodeExamplesTest.java"
+    ]
+  },
+  "IdentifyTriggerParent": {
+    "name": "IdentifyTriggerParent",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggering/IdentifyTriggerParent.java",
+    "module": "reference",
+    "region": "example-identify-trigger-parent",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "IdentifyTriggerParentById": {
+    "name": "IdentifyTriggerParentById",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggering/IdentifyTriggerParentById.java",
+    "module": "reference",
+    "region": "example-identify-trigger-parent-by-id",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "PushTrigger": {
+    "name": "PushTrigger",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggering/PushTrigger.java",
+    "module": "reference",
+    "region": "example-push-trigger",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "InvertDirtyTrigger": {
+    "name": "InvertDirtyTrigger",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggeroverride/InvertDirtyTrigger.java",
+    "module": "reference",
+    "region": "example-invert-dirty-trigger",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "NoPropagateHandler": {
+    "name": "NoPropagateHandler",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggeroverride/NoPropagateHandler.java",
+    "module": "reference",
+    "region": "example-no-propagate-handler",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "SingleTriggerOverride": {
+    "name": "SingleTriggerOverride",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggeroverride/SingleTriggerOverride.java",
+    "module": "reference",
+    "region": "example-single-trigger-override",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/AnnotatedNodeExamplesTest.java"
+    ]
+  },
+  "BiMapSample": {
+    "name": "BiMapSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/BiMapSample.java",
+    "module": "reference",
+    "region": "example-bi-map-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "DefaultValueSample": {
+    "name": "DefaultValueSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/DefaultValueSample.java",
+    "module": "reference",
+    "region": "example-default-value-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "FilterSample": {
+    "name": "FilterSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/FilterSample.java",
+    "module": "reference",
+    "region": "example-filter-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "FlatMapSample": {
+    "name": "FlatMapSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/FlatMapSample.java",
+    "module": "reference",
+    "region": "example-flat-map-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "GetFlowNodeByIdExample": {
+    "name": "GetFlowNodeByIdExample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/GetFlowNodeByIdExample.java",
+    "module": "reference",
+    "region": "example-get-flow-node-by-id-example",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "MergeAndMapSample": {
+    "name": "MergeAndMapSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/MergeAndMapSample.java",
+    "module": "reference",
+    "region": "example-merge-and-map-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "MergeSample": {
+    "name": "MergeSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/MergeSample.java",
+    "module": "reference",
+    "region": "example-merge-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "ReEntrantEventSample": {
+    "name": "ReEntrantEventSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/ReEntrantEventSample.java",
+    "module": "reference",
+    "region": "example-re-entrant-event-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "ResetFunctionSample": {
+    "name": "ResetFunctionSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/ResetFunctionSample.java",
+    "module": "reference",
+    "region": "example-reset-function-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "SinkExample": {
+    "name": "SinkExample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/functional/SinkExample.java",
+    "module": "reference",
+    "region": "example-sink-example",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "GroupByDeleteSample": {
+    "name": "GroupByDeleteSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByDeleteSample.java",
+    "module": "reference",
+    "region": "example-group-by-delete-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/GroupingExamplesTest.java"
+    ]
+  },
+  "GroupByFieldsSample": {
+    "name": "GroupByFieldsSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByFieldsSample.java",
+    "module": "reference",
+    "region": "example-group-by-fields-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/GroupingExamplesTest.java"
+    ]
+  },
+  "GroupByFullOuterJoinSample": {
+    "name": "GroupByFullOuterJoinSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByFullOuterJoinSample.java",
+    "module": "reference",
+    "region": "example-group-by-full-outer-join-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/GroupingExamplesTest.java"
+    ]
+  },
+  "GroupByJoinSample": {
+    "name": "GroupByJoinSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByJoinSample.java",
+    "module": "reference",
+    "region": "example-group-by-join-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/GroupingExamplesTest.java"
+    ]
+  },
+  "GroupByLeftOuterJoinSample": {
+    "name": "GroupByLeftOuterJoinSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByLeftOuterJoinSample.java",
+    "module": "reference",
+    "region": "example-group-by-left-outer-join-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/GroupingExamplesTest.java"
+    ]
+  },
+  "GroupByMapKeySample": {
+    "name": "GroupByMapKeySample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByMapKeySample.java",
+    "module": "reference",
+    "region": "example-group-by-map-key-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/GroupingExamplesTest.java"
+    ]
+  },
+  "GroupByMapValuesSample": {
+    "name": "GroupByMapValuesSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByMapValuesSample.java",
+    "module": "reference",
+    "region": "example-group-by-map-values-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/GroupingExamplesTest.java"
+    ]
+  },
+  "GroupByReduceSample": {
+    "name": "GroupByReduceSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByReduceSample.java",
+    "module": "reference",
+    "region": "example-group-by-reduce-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/GroupingExamplesTest.java"
+    ]
+  },
+  "GroupByRightOuterJoinSample": {
+    "name": "GroupByRightOuterJoinSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByRightOuterJoinSample.java",
+    "module": "reference",
+    "region": "example-group-by-right-outer-join-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/GroupingExamplesTest.java"
+    ]
+  },
+  "GroupBySample": {
+    "name": "GroupBySample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupBySample.java",
+    "module": "reference",
+    "region": "example-group-by-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/WindowCasesTest.java",
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/GroupingExamplesTest.java"
+    ]
+  },
+  "GroupByToListSample": {
+    "name": "GroupByToListSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByToListSample.java",
+    "module": "reference",
+    "region": "example-group-by-to-list-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/GroupingExamplesTest.java"
+    ]
+  },
+  "GroupByToSetSample": {
+    "name": "GroupByToSetSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupByToSetSample.java",
+    "module": "reference",
+    "region": "example-group-by-to-set-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/GroupingExamplesTest.java"
+    ]
+  },
+  "MultiJoinSample": {
+    "name": "MultiJoinSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/MultiJoinSample.java",
+    "module": "reference",
+    "region": "example-multi-join-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/GroupingExamplesTest.java"
+    ]
+  },
+  "SlidingGroupBySample": {
+    "name": "SlidingGroupBySample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/SlidingGroupBySample.java",
+    "module": "reference",
+    "region": "example-sliding-group-by-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/WindowCasesTest.java"
+    ]
+  },
+  "TumblingGroupBySample": {
+    "name": "TumblingGroupBySample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/TumblingGroupBySample.java",
+    "module": "reference",
+    "region": "example-tumbling-group-by-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/WindowCasesTest.java"
+    ]
+  },
+  "FlowSupplierAsMemberVariableSample": {
+    "name": "FlowSupplierAsMemberVariableSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/node/FlowSupplierAsMemberVariableSample.java",
+    "module": "reference",
+    "region": "example-flow-supplier-as-member-variable-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "MapNodeSupplierSample": {
+    "name": "MapNodeSupplierSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/node/MapNodeSupplierSample.java",
+    "module": "reference",
+    "region": "example-map-node-supplier-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/ConsolidatedNodeExamplesTest.java"
+    ]
+  },
+  "SubscribeToNodeSample": {
+    "name": "SubscribeToNodeSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/node/SubscribeToNodeSample.java",
+    "module": "reference",
+    "region": "example-subscribe-to-node-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/ConsolidatedNodeExamplesTest.java"
+    ]
+  },
+  "WrapFunctionsSample": {
+    "name": "WrapFunctionsSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/node/WrapFunctionsSample.java",
+    "module": "reference",
+    "region": "example-wrap-functions-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "BufferAndTriggerExample": {
+    "name": "BufferAndTriggerExample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/runtime/buffertrigger/BufferAndTriggerExample.java",
+    "module": "reference",
+    "region": "example-buffer-and-trigger-example",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "ClockExample": {
+    "name": "ClockExample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/runtime/clock/ClockExample.java",
+    "module": "reference",
+    "region": "example-clock-example",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "CallBackExample": {
+    "name": "CallBackExample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/runtime/context/CallBackExample.java",
+    "module": "reference",
+    "region": "example-call-back-example",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "ContextParamInput": {
+    "name": "ContextParamInput",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/runtime/context/ContextParamInput.java",
+    "module": "reference",
+    "region": "example-context-param-input",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "DirtyStateMonitorExample": {
+    "name": "DirtyStateMonitorExample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/runtime/context/DirtyStateMonitorExample.java",
+    "module": "reference",
+    "region": "example-dirty-state-monitor-example",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "TriggerPublishOverrideSample": {
+    "name": "TriggerPublishOverrideSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/trigger/TriggerPublishOverrideSample.java",
+    "module": "reference",
+    "region": "example-trigger-publish-override-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "TriggerPublishSample": {
+    "name": "TriggerPublishSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/trigger/TriggerPublishSample.java",
+    "module": "reference",
+    "region": "example-trigger-publish-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "TriggerResetSample": {
+    "name": "TriggerResetSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/trigger/TriggerResetSample.java",
+    "module": "reference",
+    "region": "example-trigger-reset-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "TriggerUpdateSample": {
+    "name": "TriggerUpdateSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/trigger/TriggerUpdateSample.java",
+    "module": "reference",
+    "region": "example-trigger-update-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/FlowExamplesTest.java"
+    ]
+  },
+  "SlidingWindowSample": {
+    "name": "SlidingWindowSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/windowing/SlidingWindowSample.java",
+    "module": "reference",
+    "region": "example-sliding-window-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/WindowCasesTest.java"
+    ]
+  },
+  "TumblingTriggerSample": {
+    "name": "TumblingTriggerSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/windowing/TumblingTriggerSample.java",
+    "module": "reference",
+    "region": "example-tumbling-trigger-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/WindowCasesTest.java"
+    ]
+  },
+  "TumblingWindowSample": {
+    "name": "TumblingWindowSample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/windowing/TumblingWindowSample.java",
+    "module": "reference",
+    "region": "example-tumbling-window-sample",
+    "tests": [
+      "reference/src/test/java/com/telamin/fluxtion/example/reference/WindowCasesTest.java"
+    ]
+  },
+  "FileFeedSinkDemo": {
+    "name": "FileFeedSinkDemo",
+    "source": "sample-apps/file-feed-sink-demo/src/main/java/com/telamin/fluxtion/example/sampleapps/FileFeedSinkDemo.java",
+    "module": "sample-apps/file-feed-sink-demo",
+    "region": "example-file-feed-sink-demo",
+    "tests": [
+      "sample-apps/file-feed-sink-demo/src/test/java/com/telamin/fluxtion/example/sampleapps/FileFeedSinkDemoTest.java"
+    ]
+  },
+  "LogConfigDemoRunner": {
+    "name": "LogConfigDemoRunner",
+    "source": "sample-apps/log-config-demo/src/main/java/com/telamin/fluxtion/example/sampleapps/logging/LogConfigDemoRunner.java",
+    "module": "sample-apps/log-config-demo",
+    "region": "example-log-config-demo-runner",
+    "tests": [
+      "sample-apps/log-config-demo/src/test/java/com/telamin/fluxtion/example/sampleapps/logging/LogConfigDemoRunnerTest.java"
+    ]
+  },
+  "StateCheckpointDemo": {
+    "name": "StateCheckpointDemo",
+    "source": "sample-apps/state-checkpoint-demo/src/main/java/com/telamin/fluxtion/example/sampleapps/state/StateCheckpointDemo.java",
+    "module": "sample-apps/state-checkpoint-demo",
+    "region": "example-state-checkpoint-demo",
+    "tests": [
+      "sample-apps/state-checkpoint-demo/src/test/java/com/telamin/fluxtion/example/sampleapps/state/StateCheckpointDemoTest.java"
+    ]
+  }
+}
