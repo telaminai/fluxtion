@@ -26,10 +26,10 @@ The Fluxtion public repository is `https://repo.repsy.io/mvn/fluxtion/fluxtion-p
 | Evidence | Combination | What it establishes |
 |---|---|---|
 | [First processor](../start/first-processor.md) | Runtime 1.2.0; compiler 1.1.0; plugin 1.3.5 | Standalone output test, method-body reuse and changed-limit refusal |
-| [Java starter](../start/by-hand.md#versions-and-evidence) | Keep the versions included in the download together | Unchanged reuse, one test and six fixture lines on macOS |
+| [Java starter](../start/by-hand.md#versions-and-evidence) | BOM 1.1.1; runtime 1.2.0; compiler 1.1.0; Mongoose/plugins 1.4.0; plugin 1.3.5 | Signed-out build and fixture; six exact lines in a separate real-server run on macOS |
 | [Gym recording](../from-words-to-system.md) | Runtime 1.2.0; compiler 1.1.0; Mongoose 1.4.0 | That application's recorded builds, tests, fixture and server trace |
 | [Execution rules](../rules/index.md) | Runtime 1.2.0; compiler 1.1.0 | Published worked-case execution evidence, with [known limits](limits.md) |
-| Binary reader warning | Runtime 1.2.0 / Analyser 1.42.3 | Known exception-tag and consecutive-call display limitations |
+| Binary reader compatibility | Runtime 1.2.0 / Analyser 1.43.0 or later | [1.43.0](https://github.com/telaminai/fluxtionauditlog-analyser/releases/tag/v1.43.0) fixes the exception and consecutive-call display problems in 1.42.3 |
 
 The original Analyser pictures use version 1.42.3; the server-console pictures use Mongoose 1.4.0. Check reader compatibility separately from processor and host compatibility.
 
@@ -55,7 +55,7 @@ Fluxtion coordinates calls inside a processor. Mongoose delivers inputs, connect
 | Expected business outputs and effect/recovery policy | The application and its tests |
 
 
-Use the [current version table](#current-documentation-baseline) for a new deployment. The Java download keeps its own version set, listed beside [the starter](../start/by-hand.md#versions-and-evidence).
+Use the [current version table](#current-documentation-baseline) for a new deployment. The renewed Java starter selects this version set; its [recorded checks](../start/by-hand.md#versions-and-evidence) identify the tested platform and scope.
 
 Plugin calls can block. Separate processors in one JVM do not provide process-level memory or security isolation. A control-processor audit records decisions and requested effects; observe external resources separately to establish that they closed.
 

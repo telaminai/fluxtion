@@ -120,8 +120,8 @@ Method entries identify callback roles in the current producer. Cleanup entries 
 
 For binary capture, install `BinaryLogWriter` as the auditor's sink after construction and **before `init()`**. Buffer the output stream when appropriate and close it at shutdown; durability remains your choice. The [FLXA format](../reference/flxa-format.md) owns encoding, units and dictionary limits. `AuditLogTool --stats` exposes incomplete reads and missing dictionary values before you interpret a filtered result.
 
-!!! warning "Producer and reader versions"
-    The 1.2.0 upgrade guide records that Analyser **1.42.3** does not correctly display the new binary exception tag and can collapse consecutive calls. Use a reader whose compatibility is established for your producer; the older capture is not evidence that a later reader fixes it. Missing `endTime` under an audit profile means not recorded, not a zero-duration event.
+!!! info "Reader for runtime 1.2.0"
+    Use Analyser **1.43.0 or later** for runtime **1.2.0** logs. The [1.43.0 release](https://github.com/telaminai/fluxtionauditlog-analyser/releases/tag/v1.43.0) corrects binary exception display and preserves separate entries for consecutive calls on one node. Analyser **1.42.3** shows those cases incorrectly. Retain the original bytes when upgrading the reader. Missing `endTime` under an audit profile means not recorded, not a zero-duration event.
 
 ## Turn a record into a check
 

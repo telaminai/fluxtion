@@ -13,7 +13,7 @@ This page scopes the runtime **1.2.0 / compiler 1.1.0** baseline. A workaround b
 | `@NoPropagateFunction` on an interface method differs between generated and interpreted forms | Put it on the implementation; [services](../build/services.md) |
 | Reading dirty state after calculation differs between forms | Read at the documented point or assert an explicit output; [context](../run/context.md) |
 | Nested processors have queue, cleanup, sink and change-report boundaries | Do not assume flattening equivalence; [processors as nodes](../build/processors-as-nodes.md) |
-| Analyser 1.42.3 misdisplays 1.2.0 binary failures and consecutive calls | Use a reader with established compatibility; retain the original bytes; [audit](../observe/audit.md) |
+| Analyser 1.42.3 misdisplays 1.2.0 binary failures and consecutive calls | Use Analyser **1.43.0 or later**; [1.43.0 fixes](https://github.com/telaminai/fluxtionauditlog-analyser/releases/tag/v1.43.0). Retain the original bytes; [audit](../observe/audit.md) |
 | Generated method/class size is bounded by JVM limits | Follow [FLX-1059](../troubleshooting/errors/FLX-1059.md); smaller parts need their own composition tests |
 | Binary records omit some source identity and callback detail, and have bounded dictionaries | Keep provenance beside the file; inspect loss/damage; [FLXA](flxa-format.md) |
 

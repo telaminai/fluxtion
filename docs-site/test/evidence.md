@@ -35,9 +35,15 @@ The [scheduled-window example](../build/groups.md#sum-each-key-over-a-time-windo
 
 ## Java scaffold {#java-scaffold}
 
-The [Java authoring scaffold](../start/by-hand.md) was downloaded on **29 December 2026** with runtime/Mongoose **1.1.4**, builder/BOM **1.0.92** and Maven plugin **1.3.5**. The recorded macOS check used Java 24 and installed Maven: one test passed, and all six fixture output lines matched. The build reused its included processor without a hosted compilation request.
+The [Java authoring scaffold](../start/by-hand.md) renewed on **29 December 2026** uses BOM **1.1.1**, runtime **1.2.0**, builder/compiler **1.1.0**, Maven plugin **1.3.5**, and Mongoose and its plugins **1.4.0**. Its signed-out check used Java **21.0.5** on macOS (Apple silicon) and the starter's own Maven wrapper. The included processor was reused; the build and in-process fixture passed, with all six expected word-count lines matching.
 
-Wrapper bootstrap, compiler sign-in, regeneration and Windows/Linux execution were not tested in that check. The fixture requires Bash and Python 3; the inspected archive has no native Windows fixture script or `run-server.cmd`. Keep its included versions together when reproducing this result.
+A separate real-server check used a copy of that fresh project with only its admin port changed. It produced the same six exact output lines and stopped cleanly. After publication, the live starter's archive members matched the checked candidate. The public Java download's POM and six expected lines were inspected again for this documentation update.
+
+Initial compiler sign-in, hosted regeneration and Windows/Linux execution were outside this starter check. The fixture requires Bash and Python 3; the inspected archive has no native Windows fixture launcher or `run-server.cmd`. The separate Analyser-bundle empty-cache result is not a Java-starter empty-cache result.
+
+### Earlier fixture audit
+
+An earlier check on 29 December 2026 used runtime/Mongoose **1.1.4**, builder/BOM **1.0.92**, Java 24 and installed Maven: one test passed and six fixture lines matched. The [fixture audit excerpt on the benefits page](../understand/benefits.md#find-out-why) comes from that older check. It is historical evidence, not a trace from the renewed starter or its current version set above.
 
 ## Gym server {#gym-server}
 

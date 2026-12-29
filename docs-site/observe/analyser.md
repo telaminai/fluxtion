@@ -70,5 +70,5 @@ Begin with the build/version and capture coverage, then find the relevant input 
 
 - Match the build/graph and check capture coverage before drawing a conclusion; an absent value can mean “cannot tell”.
 - Spotlights are temporary assistant annotations; the values are the record's. Save findings as flags or reports.
-- Observe the [binary reader limitation](audit.md#read-in-recorded-order-and-check-coverage) for runtime 1.2.0 logs.
+- Use the [compatible binary reader](audit.md#read-in-recorded-order-and-check-coverage) for runtime 1.2.0 logs.
 - Project edits, builds and server actions require the assistant's separate project tools and permissions.

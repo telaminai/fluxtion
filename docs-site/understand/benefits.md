@@ -57,7 +57,7 @@ Running recorded events again can help investigate a problem. Replay needs captu
 
 ### Find out why
 
-“What count did this apple event reach?” This excerpt from the [starter's recorded fixture](../start/by-hand.md) names the handler and the result:
+“What count did this apple event reach?” This excerpt from an [earlier Java-starter fixture](../test/evidence.md#java-scaffold) names the handler and the result:
 
 ```yaml
 event: Word
