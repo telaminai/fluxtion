@@ -1,40 +1,32 @@
 # Embed in an application
 
-<p class="lead">Create a generated processor, initialise it, connect its output, and send it work from your Java application.</p>
+<div class="example-page"></div>
 
-This host uses the generated `PriceLadderProcessor` from the public examples:
+<p class="lead">Let your Java application own a generated processor's lifecycle and deliver its events.</p>
 
-<!-- checked:embed -->
+## Run the complete host
 
-## What you see
+From the [v1.2.0-docs.1 examples checkout](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1), with Java 21 and Maven:
 
-The example prints an input price ladder and its output. Every price increases by 10, four levels remain, and the fifth level is cleared. `PriceExampleTest` checks both complete printed lines.
+```sh
+mvn -pl compiler/embedding-host -am clean package
+mvn -pl compiler/embedding-host exec:java -Dexec.mainClass=com.acme.embedding.EmbeddingMain
+```
 
-From the `v1.2.0` examples checkout, build with `mvn clean package`, then:
+It prints `Processed DEMO`. The generated processor and matching request stamp ship with the project, so this unchanged build needs no compiler sign-in.
 
-<!-- checked-run:embed -->
+<!-- public-code:lifecycle-host -->
 
-## Use events instead of an exported service
+The [complete module](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1/compiler/embedding-host) contains the node, graph, generated class and test. `EmbeddingTest` checks the exact callback sequence `init`, `start`, `onEvent:DEMO`, `stop`, `tearDown`, once each, and the single output line. The nested `finally` blocks ensure teardown is attempted after the inner work, including a failing stop; initialization itself is outside those blocks.
 
-For a graph driven by `onEvent`, the checked `MultipleEventTypes` example sends a string and an integer:
+## Connect it to your application
 
-<!-- checked:events -->
+Deliver calls serially. The processor does not create a delivery queue or take ownership of external threads. Install a binary audit sink before `init()`, and set a test clock after it; see [initialisation](../rules/extensions.md#lifecycle-reference). Your application owns input sources, output connections and closure of its resources.
 
-<!-- checked-output:events -->
+Package the runtime and application dependencies. Keep generation in the build; use the module's `-Pregen` profile and [compiler sign-in](../build/sign-in.md) when a graph change requires new generated code. [Generate and reuse](../build/compile.md) explains its staged build.
 
-This DSL example builds and initialises its processor; the generated price example calls `init()` explicitly. [Deliver events](events.md) explains buffering as another choice.
+For more than one input type, buffering and host-action failures, see [deliver events](events.md). For managed feeds and threads, use [Mongoose](mongoose.md). The [host checklist](../reference/limits.md#embedding-checklist) covers shutdown, partial state and retry decisions.
 
-## Release the processor
+## Versions and evidence
 
-The generated price example finishes with:
-
-<!-- checked:embed-close -->
-
-For nodes with start and stop hooks, use the [lifecycle example](lifecycle.md), which shows `start()`, `stop()` and `tearDown()` together.
-
-## Good to know
-
-- Deliver serially on the owning thread; choose [Mongoose](mongoose.md) when you want a host to manage feeds and threads.
-- Install a binary audit sink before `init()`, and set a test clock after it; see [initialisation](../rules/extensions.md#lifecycle-reference).
-- Package the runtime and application dependencies; keep generation in the build. See [generation and reuse](../build/compile.md).
-- Errors can leave partial state and external effects; the [host checklist](../reference/limits.md#embedding-checklist) covers shutdown, retry and resource ownership.
+This is the published runtime **1.2.0** / compiler **1.1.0** example. Its clean and unchanged second builds and documented main were checked; its lifecycle/output test is part of the published tag's 17-test default build. It demonstrates serial lifecycle ownership, not a complete queued or concurrent host.

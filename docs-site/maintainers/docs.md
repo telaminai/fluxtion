@@ -10,7 +10,9 @@ The execution rules own scheduling semantics. Feature guides link rules by numbe
 
 Keep runnable examples and their assertions in the versioned examples project. Include a marked source region and the expected lines asserted by its test; provide the full source and a run command. Do not copy one output by hand into several guides or make a missing tag fall back to `main`.
 
-The site's inclusion script checks source/test/receipt digests, runtime and release identity, marker boundaries and a passing named test. A release requires the approved tag to match the checked source. Preview source mode must be explicitly labelled. The authoring steps are in [the inclusion workflow](../assets/docs/example-inclusion.txt).
+The original v1.2.0 catalogue's inclusion script checks source/test/receipt digests, runtime and release identity, marker boundaries and a passing named test. A release requires the approved tag to match the checked source. Preview source mode must be explicitly labelled. The authoring steps are in [the inclusion workflow](../assets/docs/example-inclusion.txt).
+
+The v1.2.0-docs.1 additions use public source snapshots under `public-inputs/updates`, with source URLs, commits, full-file and excerpt digests in `public-inputs/manifest.json`. The build verifies those digests; reported Java test results remain separate release evidence, not tests run by MkDocs. Compare snapshots with the exact public tag before updating them. Keep the older catalogue receipt on its original tag, and distinguish the service-free default checks from the opt-in DSL checks.
 
 Older diagnostic fragments, historical records and authoring snippets need their own clear provenance and migration tracking. A fixture checks its named scenario; it does not prove every rule or every application. Performance figures need dated conditions and raw evidence; new graphs use a reproducible plotting script.
 
@@ -27,6 +29,8 @@ Keep old-address redirects and meaningful anchors when moving pages. Recheck inc
 
 
 Start from the Java starter's POM, not a standalone `scan` execution. Generation needs compiled model classes; the staged generated processor then needs its own compile before promotion. The [manual starting route](../start/by-hand.md) records the checked, unchanged starter build and its exact versions. Keep that version set together until you deliberately upgrade and recheck it.
+
+This section describes the staged scaffold. [Your first processor](../start/first-processor.md) deliberately uses a smaller POM: after a graph change, generation follows compilation, so its instructions require a second build to compile the new source. Do not combine the two pipelines' commands.
 
 ### Integrate in this order
 

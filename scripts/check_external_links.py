@@ -49,7 +49,7 @@ def owned_address(url):
     host = (parsed.hostname or '').lower()
     if host in ('telaminai.github.io', 'fluxtion-playground.dev', 'telamin.com', 'www.telamin.com'):
         return True
-    if host in ('github.com', 'raw.githubusercontent.com'):
+    if host in ('github.com', 'raw.githubusercontent.com', 'codeload.github.com'):
         return parsed.path.split('/')[1:2] == ['telaminai']
     if host == 'repo.repsy.io':
         return parsed.path.startswith('/mvn/fluxtion/')

@@ -1,5 +1,7 @@
 # Deliver and buffer events
 
+<div class="example-page"></div>
+
 <p class="lead">Send typed inputs to a processor, or buffer several inputs before triggering their dependent calculation.</p>
 
 <!-- checked:events -->
@@ -27,6 +29,30 @@ Every matching handler runs, including matching supertype and filter handlers. [
 <!-- checked:event-buffer -->
 
 Its test checks that `Child:triggered` appears once, last, after the calculation marker. Handler work has already happened before that marker.
+
+## Run a host action in an event cycle
+
+The [published host-event-cycle project](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1/compiler/host-event-cycle) compares a successful host action, a throwing host action and a throwing node. From the v1.2.0-docs.1 checkout, with Java 21 and Maven:
+
+```sh
+mvn -pl compiler/host-event-cycle -am clean package
+mvn -pl compiler/host-event-cycle exec:java -Dexec.mainClass=com.acme.cycles.HostCycleMain
+```
+
+The unchanged generated processor needs no compiler sign-in. Its main prints these application-maintained callback lists; they are **not invocation-audit records**:
+
+```text
+success: [edit:success, action-ended, afterEvent, event:queued-success, afterEvent]
+host failure: [edit:failure, afterEvent, caught:host failed, event:after-host-failure, afterEvent]
+node failure: [event:node-failure, afterFailedEvent, caught:node failed, event:after-node-failure, afterEvent]
+edits retained: 2
+```
+
+<!-- public-code:host-cycle -->
+
+The host action's context string is audit context, not another dispatched event. On success, queued input follows the action's closing callback. A throwing host action still closes normally with `afterEvent`, then discards work queued by both the action and its close; its original exception reaches the caller. A node failure instead calls `afterFailedEvent`, skips `afterEvent` and discards its queued work. The next input works in both cases, and the two state edits remain: this is not transaction rollback.
+
+`HostCycleTest` checks all three exact lists and the retained edit count on runtime **1.2.0**. Read the [host-action contract](../rules/extensions.md#delivery-reference) and [failure rule](../rules/index.md#r12) before choosing your recovery policy.
 
 ## Good to know
 

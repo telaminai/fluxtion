@@ -4,6 +4,26 @@
 
 <p class="lead">Build the public examples and check their outputs before adapting one for your application.</p>
 
+## Start with the new complete projects
+
+The published **v1.2.0-docs.1** additions have complete source, generated processors, request stamps and tests. Choose a page for the exact module commands:
+
+| Project | What its test checks |
+|---|---|
+| [Your first processor](../start/first-processor.md) | Four inputs and eight output lines, including the unchanged-price branch |
+| [Generated lifecycle host](../run/embedding.md) | One init, start, event, stop and teardown, in order |
+| [Host event cycle](../run/events.md#run-a-host-action-in-an-event-cycle) | Successful action, host/node exceptions and discarded queued work |
+| [Spring XML](../build/spring.md) | Selected beans, shared reference, omitted handler and exact greeting |
+| [Supplier jar](../build/vendor-components.md) | Two artifact versions and their different outputs |
+| [Five-second grouped sum](../build/groups.md#sum-each-key-over-a-time-window) | One scheduled tick and the exact per-key sum; explicitly opt-in |
+| [Gym server, v1/v2](../run/mongoose.md) | Seven decisions, live audit export and clean stop; mongoose-examples v1.4.0-docs.1 |
+
+Fresh public-source default builds passed **17** tests for Fluxtion examples and **31** for Mongoose examples, with no failures, errors or skips. These used Java 21 and a warm dependency cache, without hosted generation or sign-in. The standalone first processor is independently copyable; the other modules need their repository root.
+
+The five-second DSL test is outside those default counts. Its acceptance check used local checking infrastructure; the documented public command requires compiler sign-in and one model construction. The older catalogue and its recorded test counts below remain tied to **v1.2.0**, so they do not claim a new run of every interpreted example on the additions tag.
+
+## Run the original catalogue
+
 In the [v1.2.0 examples checkout](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0), with JDK 21 and Maven 3.9+:
 
 ```sh
@@ -18,7 +38,7 @@ The default build passes 12 service-free checks and reuses four committed genera
 
 <!-- checked-run:embed -->
 
-It prints the input and output price ladders; [embedding](../run/embedding.md) shows the code and expected changes.
+It prints the input and output price ladders. For the newer complete lifecycle host and its own commands, see [embedding](../run/embedding.md).
 
 ## Build and run
 

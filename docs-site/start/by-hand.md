@@ -2,6 +2,8 @@
 
 <p class="lead">Build the starter’s included processor, then check a result you can work out yourself.</p>
 
+For a small standalone project with every Java file and its test, start with [Your first processor](first-processor.md). The scaffold route below includes more project tooling and has its own recorded versions.
+
 Use a JDK (21 or later) and Maven.
 
 ## 1. Get the Java starter

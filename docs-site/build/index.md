@@ -23,7 +23,7 @@ Use price, position, risk and alert as a running comparison: price and position 
 
 That is an authoring request, not a new tested implementation. Ask the assistant to use the project's chosen representation and explain the declared dependencies. [Daily authoring workflow](with-ai.md).
 
-[Download and run the complete price/risk project](risk-example.md) for its POM, events, nodes, builder and test.
+Start with [Your first processor](../start/first-processor.md) for a standalone POM, all components and an output test. The richer [recorded price/risk example](risk-example.md) below adds cleanup callbacks and a DSL branch.
 
 ## Imperative: components and references
 

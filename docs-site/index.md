@@ -24,7 +24,7 @@ hide:
 </div>
 </section>
 
-<div class="code-intro"><div><p class="eyebrow">FROM THE STORY TO THE JAVA</p><h2>A small graph.<br>A result you can read.</h2><p>You declare what depends on what. Fluxtion works out the calls, and works them out again after every change.</p><p>Here, risk uses price and position; alert depends on risk. These excerpts and the trace come from the same recorded example.</p></div><div class="graph-panel">
+<div class="code-intro"><div><p class="eyebrow">FROM THE STORY TO THE JAVA</p><h2>A small graph.<br>A result you can read.</h2><p>You declare what depends on what. Fluxtion works out the calls, and works them out again after every change.</p><p>Here, risk uses price and position; alert depends on risk. The published first-processor project contains the complete files and an output test.</p></div><div class="graph-panel">
 <p class="eyebrow">YOU DECLARE THE RELATIONSHIPS</p>
 <svg viewBox="0 0 440 230" role="img" aria-labelledby="graph-title graph-desc"><title id="graph-title">Price and position feed risk, then alert</title><desc id="graph-desc">Left to right: price and position are parents of risk. Risk is the parent of alert.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#5e7184" stroke-width="1.4"/></marker></defs><g fill="none" stroke="#5e7184" stroke-width="1.7" marker-end="url(#arrow)"><path d="M118 65 C151 65 150 115 184 115"/><path d="M118 165 C151 165 150 115 184 115"/><path d="M274 115 H326"/></g><g fill="#fff" stroke="#c7d2dc"><rect x="14" y="38" width="104" height="54" rx="10"/><rect x="14" y="138" width="104" height="54" rx="10"/><rect x="184" y="88" width="90" height="54" rx="10"/><rect x="326" y="88" width="100" height="54" rx="10"/></g><g font-family="ui-monospace,monospace" font-size="17" font-weight="600" text-anchor="middle" fill="#172b3a"><text x="66" y="71">price</text><text x="66" y="171">position</text><text x="229" y="121">risk</text><text x="376" y="121">alert</text></g></svg>
 <p class="diagram-caption">Price and position come before risk.<br><strong>The compiler supplies the calls.</strong></p>
@@ -34,17 +34,18 @@ hide:
 Position q = new Position();
 Risk r = new Risk(p, q);
 Alert a = new Alert(r);
-c.addNode(p, &quot;price&quot;);
-c.addNode(q, &quot;position&quot;);
-c.addNode(r, &quot;risk&quot;);
-c.addNode(a, &quot;alert&quot;);
+cfg.addNode(p, &quot;price&quot;);
+cfg.addNode(q, &quot;position&quot;);
+cfg.addNode(r, &quot;risk&quot;);
+cfg.addNode(a, &quot;alert&quot;);
 
 // Inside Risk: references to price and position
+public double limit = 100;
 @OnTrigger public boolean calc() {
-    Log.a(&quot;risk&quot;);
+    System.out.println(&quot;risk&quot;);
     value = price.last * position.pos;
-    return value &gt; 100;
-}</code></pre></div><div><p class="eyebrow">THE RECORDED RUN · CLEAN-UP CALLS LEFT OUT</p><pre><code>Tick[price=10.0]
+    return value &gt; limit;
+}</code></pre></div><div><p class="eyebrow">THE FOUR INPUTS · THEIR OUTPUT</p><pre><code>Tick[price=10.0]
   → [price, risk]
 Trade[qty=5]
   → [position, risk]
@@ -53,7 +54,7 @@ Trade[qty=10]
 Tick[price=10.0]
   → [price]</code></pre></div></div>
 
-The unchanged price produces no further risk calculation. [See the full code and test →](build/risk-example.md)
+The unchanged price produces no further risk calculation. [Run your first processor and read its test →](start/first-processor.md)
 
 <div class="benefit-grid benefit-three">
 <a href="understand/benefits/#the-order-is-worked-out-for-you"><strong>The order is worked out for you.</strong><span>Regenerate after a dependency changes.</span></a>

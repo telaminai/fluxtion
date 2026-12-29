@@ -1,6 +1,8 @@
 # The complete price and risk example
 
-<p class="lead">Run the graph on the home page, read every component, and check its four event traces.</p>
+<p class="lead">Read the earlier price/risk example, including its cleanup callbacks and DSL branch, and check its four event traces.</p>
+
+For the standalone project now linked from Home, start with [Your first processor](../start/first-processor.md). The recorded project below has additional callbacks and its original build setup.
 
 [Download the complete project](../assets/examples/risk-project.zip), extract `risk-project`, and use JDK 21 and Maven. The archive includes the generated processor and its graph resources as well as the source below.
 

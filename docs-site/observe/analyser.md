@@ -4,6 +4,8 @@
 
 [![The assistant selects Ben's refused entry and the corresponding Door values](../assets/gym/2-why-was-ben-refused.png)](../assets/gym/2-why-was-ben-refused.png)
 
+To reproduce the two versions, [download the gym project, export its audit and open its matching graph](../run/mongoose.md#download-and-build). The picture above retains the original recorded run.
+
 ## What you see
 
 Ben has paid, but the recorded Door values say `inside: 2` and `REFUSED`. The assistant placed these three spotlights through the Analyser tools. The [gym story](../from-words-to-system.md#understand) follows the earlier record that explains why.

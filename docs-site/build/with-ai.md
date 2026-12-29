@@ -10,7 +10,7 @@ A real request from the gym example:
 
 ## What you see
 
-The first version admitted Ana twice. The assistant pointed to record 9 and the logged count of two. [The complete conversation](../from-words-to-system.md#understand) shows how a later request changed the rule and how the same input was checked again.
+The first version admitted Ana twice. The assistant pointed to record 9 and the logged count of two. [The complete conversation](../from-words-to-system.md#understand) shows how a later request changed the rule and how the same input was checked again. [Download and run both published gym versions](../run/mongoose.md#download-and-build) to inspect the source, expected decisions and server audit yourself.
 
 ## Start with the project's instructions
 

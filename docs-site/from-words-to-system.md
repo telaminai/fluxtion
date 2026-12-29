@@ -150,6 +150,8 @@ The pictures show the recorded application run. [Start with Claude](start/with-c
 <a id="run-locally"></a>
 ## 4. Run it on a server {#run-on-a-server}
 
+**Run the published example:** [download both gym versions and follow their commands](run/mongoose.md#download-and-build). They use the same thirteen inputs and seven decisions as this story. The commands and screenshots below retain the original capture's launcher, processor name and port; the downloadable bundle has its own host configuration.
+
 From the built gym project's directory:
 
 <div class="run-choices"><section><h3>Do it yourself</h3><pre><code>./run-server.sh</code></pre></section><section><h3>Ask your assistant</h3><p>“Start the gym server, export its audit log and open it in the Analyser.”</p></section></div>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- docs:start spring-xml-selected-graph -->
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+    <bean id="prefix" class="com.acme.springdemo.Prefix"><constructor-arg value="Hello"/></bean>
+    <bean id="greeting" class="com.acme.springdemo.Greeting"><constructor-arg ref="prefix"/></bean>
+    <bean id="unselected" class="com.acme.springdemo.Unselected"/>
+</beans>
+<!-- docs:end spring-xml-selected-graph -->

@@ -19,7 +19,7 @@ FAMILIES = [
     ('Stateful reduction', [('FlowBuilder', 'aggregate'), ('Aggregates', ''), ('Collectors', '')], '[Group and aggregate](../build/groups.md)'),
     ('Keyed values', [('FlowBuilder', 'groupBy groupByToList groupByToSet groupByFields'), ('GroupByFlowBuilder', 'mapValues filterValues changedKeyValues changes reduceValues mapKeys mapEntries deleteByKey deleteByValue')], '[Group and aggregate](../build/groups.md)'),
     ('Join', [('JoinFlowBuilder', 'innerJoin leftJoin rightJoin outerJoin')], '[Keyed operations](#keyed-operations)'),
-    ('Window', [('FlowBuilder', 'tumblingAggregate slidingAggregate slidingAggregateByCount groupByTumbling groupByTumblingEventTime groupBySliding')], '[Windows](../build/windows.md)'),
+    ('Window', [('FlowBuilder', 'tumblingAggregate slidingAggregate slidingAggregateByCount groupByTumbling groupByTumblingEventTime groupBySliding')], '[Windows](../build/windows.md) · [Five-second grouped sum](../build/groups.md#sum-each-key-over-a-time-window)'),
     ('Timing controls', [('AbstractFlowBuilder', 'updateTrigger publishTrigger publishTriggerOverride resetTrigger')], '[Trigger controls](../build/trigger-controls.md)'),
     ('Defaults and names', [('FlowBuilder', 'defaultValue lookup'), ('AbstractFlowBuilder', 'id')], '[Choose a construct](../build/choose-a-construct.md)'),
     ('Primitive results', [('IntFlowBuilder', 'mapToObj box'), ('DoubleFlowBuilder', 'mapToObj box'), ('LongFlowBuilder', 'mapToObj box')], '[Build a flow](../build/dataflow.md)'),

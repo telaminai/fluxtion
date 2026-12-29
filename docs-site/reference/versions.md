@@ -22,6 +22,7 @@ The Fluxtion public repository is `https://repo.repsy.io/mvn/fluxtion/fluxtion-p
 
 | Evidence | Combination | What it establishes |
 |---|---|---|
+| [First processor](../start/first-processor.md) | Runtime 1.2.0; compiler 1.1.0; plugin 1.3.5 | Standalone output test, method-body reuse and changed-limit refusal |
 | [Java starter](../start/by-hand.md#versions-and-evidence) | Keep the versions included in the download together | Unchanged reuse, one test and six fixture lines on macOS |
 | [Gym recording](../from-words-to-system.md) | Runtime 1.2.0; compiler 1.1.0; Mongoose 1.4.0 | That application's recorded builds, tests, fixture and server trace |
 | [Execution rules](../rules/index.md) | Runtime 1.2.0; compiler 1.1.0 | Published worked-case execution evidence, with [known limits](limits.md) |

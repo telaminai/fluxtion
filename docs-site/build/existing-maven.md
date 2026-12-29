@@ -2,7 +2,7 @@
 
 <p class="lead">Keep your application's build and add the stages that generate, compile and test its processor.</p>
 
-For a first working project, run the [complete price/risk example](risk-example.md). For a staged build with checked reuse and regeneration, use the public `fluxtion-examples` **v1.2.0** [root POM](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0/pom.xml) and [AOT module POM](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0/compiler/aot-compiler/pom.xml) together. [Generate and reuse](compile.md) gives its commands and recorded checks.
+For a first working project, run [Your first processor](../start/first-processor.md). Its standalone POM uses a simple two-build regeneration sequence; keep that distinction when adopting the staged build below. For a staged build with checked reuse and regeneration, use the public `fluxtion-examples` **v1.2.0** [root POM](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0/pom.xml) and [AOT module POM](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0/compiler/aot-compiler/pom.xml) together. [Generate and reuse](compile.md) gives its commands and recorded checks.
 
 ## What changes in an existing project
 
@@ -12,6 +12,6 @@ For a first working project, run the [complete price/risk example](risk-example.
 4. Keep the generated source, graph resources and matching request stamp together. The unchanged ensure build reuses them; a changed graph or forced generation needs [compiler sign-in](sign-in.md).
 5. Test an unchanged build, one graph change and a failed test before relying on your adaptation. Promotion precedes tests, so inspect or restore generated changes after a failure. Clean after class or package renames.
 
-The examples use `-Pregen`; the downloadable Java starter uses `-Pgenerate-fluxtion`. Keep the profile name and configuration from the project you chose. `-DskipFluxtion` bypasses generation checking and cannot make an old processor implement a changed graph.
+The staged examples use `-Pregen`; the downloadable Java scaffold uses `-Pgenerate-fluxtion`. The standalone first processor instead detects a changed graph automatically and needs two package builds. Keep the commands and configuration from the project you chose. `-DskipFluxtion` bypasses generation checking and cannot make an old processor implement a changed graph.
 
 The [Maven stage reference](../maintainers/docs.md#maven-stage-order) explains why the order matters. [Embedding](../run/embedding.md) shows how the application creates and drives a generated processor.

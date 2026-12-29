@@ -1,51 +1,53 @@
-# Build with components from other people’s jars
+# Build with components from other people's jars
 
-<p class="lead">Connect a supplier's root component to your own node, then test the combined application.</p>
+<div class="example-page"></div>
 
-This small XML excerpt is from the public **19 September 2026** Acme Risk experiment. Acme Risk is fictional; use the experiment's versioned project to reproduce it.
+<p class="lead">Build a supplier jar, use it from a separate application, then test a new component version.</p>
 
-<!-- public-code:vendor-wiring -->
+This example has two real local Maven modules: `com.acme.examples:greeting-component` and the application that depends on it. These are example coordinates, not an external product to download. The supplier exposes a public node with a String handler; it makes no service or network calls.
 
-## What you see
+## Build and run the first version
 
-The experiment's graph contains the supplier's quote feed, position feed, calculator and risk engine, followed by the host's guard. Its genuine audit records show supplier processing before the host response. [Open the worked integration](https://telaminai.github.io/fluxtionauditlog-analyser/integrating-a-vendor-component/) for the recorded versions, source and checks.
+From the [v1.2.0-docs.1 examples checkout](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1), with Java 21 and Maven:
 
-## Change the supplier's configuration
+```sh
+mvn -f compiler/vendor-components/pom.xml clean package
+java --add-opens java.base/jdk.internal.misc=ALL-UNNAMED -jar compiler/vendor-components/application/target/examples-component-application-1.0-SNAPSHOT-jar-with-dependencies.jar
+```
 
-The same experiment records the generated setter for the XML property:
+The output is `Hello DEMO`. The supplier jar is `supplier/target/greeting-component-1.0-SNAPSHOT.jar`, relative to `compiler/vendor-components`. The application jar includes its runtime dependencies and runs without contacting a compiler.
 
-<!-- public-code:vendor-config -->
+<!-- public-code:supplier-first -->
 
-Use the supplier's public configuration interface; the host remains responsible for input fields, units and state.
+The application names the supplier node in its graph:
 
-## Change a control while it runs
+<!-- public-code:supplier-graph -->
 
-The experiment obtains `RiskControl` with `getExportedService(RiskControl.class)` and changes its limit. For a current checked example of that API shape, see:
+Its host constructs and drives the generated processor:
 
-<!-- checked:service-export -->
+<!-- public-code:supplier-host -->
 
-This is `ServiceExportExample`, not an Acme API substitute. [Services](services.md) owns the command-cycle and return-value rules.
+## Select the second supplier artifact
 
-## If you are integrating a component
+```sh
+mvn -f compiler/vendor-components/pom.xml -Pcomponent-v2 clean package
+java --add-opens java.base/jdk.internal.misc=ALL-UNNAMED -jar compiler/vendor-components/application/target/examples-component-application-1.0-SNAPSHOT-jar-with-dependencies.jar
+```
 
-- Pin the supported supplier and Fluxtion versions together.
-- Put the supplier jar on the build classpath and use its public interfaces.
-- Reference its root and supply the documented configuration and inputs.
-- Keep supplier classes owned by the supplier; do not generate replacement host skeletons over them.
-- Inspect the assembled graph and check name conflicts.
-- Write independent expected values, then run the combined application and check the evidence.
+Now the output is `Welcome DEMO`, and the supplier jar is `greeting-component-2.0-SNAPSHOT.jar`. The profile selects another source directory and artifact version; it does not edit a source file.
 
-## If you are supplying a component
+<!-- public-code:supplier-upgrade -->
 
-- Publish event interfaces, configuration, version support and naming expectations.
-- Supply public node types and constructors that the build can reconstruct.
-- Document the root and the components it connects.
-- Log meaningful named values so an integrator can explain a result.
-- Provide small input/output fixtures and a component manifest where your tooling supports one.
+Both versions keep the same public node and handler shape. Only the method body changes, so the generated processor and request stamp are reused. `ComponentTest` specifies both expected outputs independently, selected by artifact version. Always use `clean` when switching versions so obsolete classes cannot masquerade as an upgrade. Restore v1 with the first build command.
 
-## Good to know
+## Integrate a component of your own
 
-- Pin the supplier/Fluxtion versions, keep its classes in the dependency jar, and check the generated graph after changing the dependency.
-- A root reference declares precedence; activation depends on its role under [R4–R8](../rules/index.md#r4). Implementing an event interface does not transfer other host state.
-- The host owns its names; a bean id does not rename every supplier node. Coordinate stable internal names with the supplier.
-- Refresh the runtime classpath after a dependency change, then test outputs and effect boundaries against independent expectations.
+Pin supplier and Fluxtion versions together. Put the supplier jar on both the graph build and runtime classpaths, use its public interfaces and configuration, and inspect the assembled graph for naming conflicts. Keep supplier classes owned by the supplier. A dependency reference declares precedence; activation still follows [R4–R8](../rules/index.md#r4).
+
+A change to the graph requires explicit `-Pregen`, [compiler sign-in](sign-in.md) and potentially one generation. Test compatibility and effects against independent expectations after an upgrade; this method-body example is not a general compatibility guarantee.
+
+If you supply components, document their inputs, units, state, root node, constructors, names and supported versions. Supply small input/output fixtures and meaningful audit values so an integrator can explain a result.
+
+## Versions and evidence
+
+The [complete supplier/application project](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1/compiler/vendor-components) uses runtime **1.2.0** and compiler **1.1.0**. Both artifact versions passed the output test and their runnable jars were checked; the public tag's default build selects v1. The example code is [GPL-3.0-only](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/LICENSE); apply your own supplier's licence and compatibility terms.

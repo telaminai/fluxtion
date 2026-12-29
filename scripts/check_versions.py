@@ -26,7 +26,8 @@ assert '| Mongoose | **1.4.0**' in versions
 assert '../reference/versions.md#current-documentation-baseline' in (d/'run/mongoose.md').read_text()
 assert '1.42.3' in versions
 perf=(d/'reference/performance.md').read_text();assert '9 September 2026' in perf and 'Apple M4' in perf and 'not measurements of the current runtime 1.2.0' in perf
-spring=(d/'build/spring.md').read_text();assert '**1.0.74**' in spring
-report=dict(pins=pins,compiler='1.1.0',mongoose='1.4.0',analyser_capture='1.42.3',examples_tag=lock['tag'],examples_commit=lock['release_commit'],historical_exceptions=['Java starter trial: runtime/Mongoose 1.1.4, builder/BOM 1.0.92','Spring published walkthrough: starter 1.0.74','Supplier integration: 19 September 2026 versioned experiment','Thermostat capture: producer versions unidentified; not a current release result','Performance: 9 September 2026 conditions; no new release timings'],checks='passed; offline source/pin consistency, not external link availability')
+spring=(d/'build/spring.md').read_text();assert '**v1.2.0-docs.1**' in spring and '**1.2.0**' in spring
+first=(d/'start/first-processor.md').read_text();assert '**1.2.0**' in first and '**1.1.0**' in first and '**1.3.5**' in first
+report=dict(pins=pins,compiler='1.1.0',mongoose='1.4.0',analyser_capture='1.42.3',examples_tag=lock['tag'],examples_commit=lock['release_commit'],historical_exceptions=['Java starter trial: runtime/Mongoose 1.1.4, builder/BOM 1.0.92','Thermostat capture: producer versions unidentified; not a current release result','Performance: 9 September 2026 conditions; no new release timings'],checks='passed; offline source/pin consistency, not external link availability')
 (root/'build-reports').mkdir(exist_ok=True)
 (root/'build-reports/VERSION-CHECKS.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))

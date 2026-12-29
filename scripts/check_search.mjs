@@ -17,7 +17,7 @@ let listener,response;
 const context={console,addEventListener:(event,fn)=>{assert.equal(event,'message');listener=fn},postMessage:value=>{response=value},importScripts:()=>{throw new Error('Unexpected external search dependency')},fetch:()=>{throw new Error('Network forbidden in offline search check')}};
 context.self=context;vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(workerDir,worker),'utf8'),context);
 await listener({data:{type:0,data:{...data,options:{suggest:true}}}});assert.equal(response.type,1);
-const queries=[['lifecycle','run/lifecycle/'],['buffer','run/events/'],['FLX-1007','troubleshooting/errors/FLX-1007/'],['Mongoose','run/mongoose/'],['performance','reference/performance/'],['group','build/groups/'],['runInEventCycle','rules/extensions/'],['sign-in','build/sign-in/']];
+const queries=[['lifecycle','run/lifecycle/'],['buffer','run/events/'],['FLX-1007','troubleshooting/errors/FLX-1007/'],['Mongoose','run/mongoose/'],['performance','reference/performance/'],['group','build/groups/'],['runInEventCycle','rules/extensions/'],['sign-in','build/sign-in/'],['first processor','start/first-processor/']];
 const results=[];
 for(const [query,target] of queries){await listener({data:{type:2,data:query}});assert.equal(response.type,3);const locations=response.data.items.slice(0,10).flat().map(x=>x.location);assert.ok(locations.some(x=>x.split('#')[0]===target),query+' misses '+target);results.push({query,target,rank:response.data.items.findIndex(group=>group.some(x=>x.location.split('#')[0]===target))+1});}
 const routes=JSON.parse(fs.readFileSync(path.join(root,'build-reports/LEGACY-ROUTE-CHECKS.json'),'utf8'));let redirectTests=0;
