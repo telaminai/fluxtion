@@ -133,7 +133,7 @@ queued work and closed the enclosing record.
 `BufferedCalculationFailedException` with the calculation's exception as the cause, so a caller knows its own event,
 service body or action did not run.
 
-## Failure hooks: `@AfterFailedEvent` (runtime 1.2.0, unreleased)
+## Failure hooks: `@AfterFailedEvent` (runtime 1.2.0)
 
 A node can declare a method that the processor calls when a call into it fails, before the exception leaves the call.
 It is generated only for a runtime that has the nested-processor API (`DataFlow.changedOnLastRun()`,
@@ -417,7 +417,7 @@ To keep an event's entries in one readable record, write them before the record 
 defined continuation format for late text output, with Analyser support, is planned as
 follow-up work.
 
-## Checked exceptions from exported services (compiler 1.0.93, unreleased)
+## Checked exceptions from exported services (compiler 1.0.93)
 
 An exported service interface may declare checked exceptions, for example `void write(String line) throws
 IOException`. The generated method declares the same exceptions, and the interpreted processor's service declares them

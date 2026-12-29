@@ -4,7 +4,7 @@
 A generated processor can be a node of another graph. The processor that holds it is called the **outer** processor
 here, and the processor used as a node a **part**. A part can itself hold parts, to any depth. Everything on this page
 is generated only for a runtime that has the nested-processor API (`DataFlow.changedOnLastRun()`,
-`Auditor.processingFailed(Throwable)` and `@AfterFailedEvent`, runtime 1.2.0, unreleased); for any other runtime the
+`Auditor.processingFailed(Throwable)` and `@AfterFailedEvent`, runtime 1.2.0); for any other runtime the
 generated source is what it was before. Use a builder and generator at least as new as the runtime.
 
 ```java
