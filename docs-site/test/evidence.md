@@ -29,6 +29,16 @@ On **29 December 2026**, a separate hosted run used a copy of **v1.2.0-docs.1**,
 
 This checks the public hosted generation path, the following reuse build and these four inputs. It used the saved sign-in without repeating initial browser authorisation. The earlier local-infrastructure acceptance check and the unchanged-project builds above remain separate results.
 
+## First processor with an audit log {#first-processor-audited}
+
+The [audited first processor](../start/first-run.md) is the standalone `getting-started/first-processor-audited` project in [examples v1.2.0-docs.2](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.2/getting-started/first-processor-audited), commit `8bf8eb9c`. It pins runtime **1.2.0**, builder/compiler **1.1.0** and Maven plugin **1.3.5**.
+
+On **29 December 2026**, its unchanged sources passed `clean package`: one test, no failures, errors or skips. The documented main then produced exactly the original eight console lines and wrote the log at the documented path. This check used Java 21, a warm public dependency cache and an isolated Maven run with networking denied. The committed processor was reused without compiler sign-in or generation; the source files and test expectations stayed unchanged.
+
+The test parses the written log, checks lifecycle records and zero-based record indexes, and verifies Alert's absence on the first trade, its presence and value on the second, and Risk's absence on the final unchanged price. These checks cover the four stated inputs. The page's pictures and quoted answers come from a separate recorded conversation using Analyser **1.43.0** that day; the log records calls and explicit values, while the explanations of returned booleans use the published source.
+
+A separate check of the released Analyser **1.43.0** verified the menu labels and exercised loading, the Topology tab and real record-selection listeners in a hidden window. Records 3, 4 and 5 showed 2, 3 and 1 invoked components. File loading used the released action executor: the two native file dialogs themselves were not exercised. This establishes the documented labels and loaded views, not a completed manual chooser walkthrough.
+
 ## Five-second window {#five-second-window}
 
 The [scheduled-window example](../build/groups.md#sum-each-key-over-a-time-window) belongs to the [v1.2.0-docs.1 WindowCasesTest suite](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/reference/src/test/java/com/telamin/fluxtion/example/reference/WindowCasesTest.java). Its ten-test acceptance run used local checking infrastructure, including the five-second delay. It was not a hosted sign-in test and is outside the default counts above. The documented public command needs compiler sign-in and makes one model construction.

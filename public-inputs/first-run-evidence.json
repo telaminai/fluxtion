@@ -1,0 +1,85 @@
+{
+  "captured_on": "2026-12-29",
+  "analyser_version": "1.43.0",
+  "examples_tag": "v1.2.0-docs.2",
+  "examples_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240",
+  "answers": [
+    "The first trade raised no alert because its risk was 50, under the limit of 100. The second took risk to 150, over the limit, so the alert fired. Both trades are lit in the Analyser now, numbered as below:\n\n- 1, first trade (record 3, quantity 5): the position became 5. At a price of 10, that makes the risk 50. Alert has no entry in this record.\n- 2, second trade (record 4, quantity 10): positions add up, so the position became 15 and the risk 150. Alert ran and logged 150.\n- 3, Risk: this is the gate. It ran on both trades, and its calc() method ends with return value > limit (Risk.java:21). That was false for 50 and true for 150.\n- 4, Alert: the processor calls it only when Risk returns true.\n\nThe missing Alert entry does mean Alert never ran, because this example traces every node call. The log doesn't record the true/false result itself; that part comes from the source code.\n\nBuild and run: the build and its test passed, and the run printed the expected eight lines. The graph matches the log: it declares all four nodes that logged.",
+    "Risk didn't run because the last price was 10 again, the same as before. Nothing it depends on had changed, so the processor skipped it. It's lit in the Analyser now, numbered as below:\n\n- 1, first price (record 2): the price went from its starting value of 0 to 10. That is a change, so Price returned true and Risk ran.\n- 2, last price (record 5): the price was 10 and stayed 10. Price ran and logged lastPrice: 10.0, and it is the only node in the record.\n- 3, Price: onTick() compares the new price with the previous one and returns true only if they differ (Price.java:9). Here it returned false.\n- 4, Risk: the processor calls it only if Price or Position reports a change during that event (RiskProcessor.java:925). Price reported none, and Position didn't run because this wasn't a trade.\n\nAlert didn't run either, because it depends on Risk returning true during the same event. The position was still 15 and the risk still 150, over the limit, but an unchanged price doesn't raise the alert again.\n\nAs before, the log shows which nodes ran and their values, while the true/false results come from the source code. I also flagged record 5 with this explanation, so it stays after the spotlights go out."
+  ],
+  "editorial_correction": "The first answer cites Risk.java:21; the return statement is line 19. The quote is preserved and corrected beside it.",
+  "pictures": [
+    {
+      "file": "docs-site/assets/start/first-run-2-last-price-2026-12-29-cropped.webp",
+      "sha256": "c80baa0ef47d22f5321b43ab17c1fe5fbd3e5fd233e2c9b3d2b9f9880bf27f9e",
+      "source": "Provided crop of the recorded Analyser window; no further editing."
+    },
+    {
+      "file": "docs-site/assets/start/first-run-1-trades-2026-12-29-cropped.webp",
+      "sha256": "d1efeb8c1af72eb730a32212cb2087540afb25b20b64243ade2982c149cf656f",
+      "source": "Provided crop of the recorded Analyser window; no further editing."
+    },
+    {
+      "file": "docs-site/assets/start/first-run-1-trades-2026-12-29-detail-records.webp",
+      "sha256": "ba78134b8e9845d289bb4a09098ff37a0ad16f96367d24fbb5a26cbbee686aca",
+      "source": "Provided lossless detail crop; copied unchanged.",
+      "width": 692,
+      "height": 232
+    },
+    {
+      "file": "docs-site/assets/start/first-run-1-trades-2026-12-29-detail-graph.webp",
+      "sha256": "ee95df2109e9bfba51951fa0fcde8d655ca1d173f373e755f2b6a8e70a2cd180",
+      "source": "Provided lossless detail crop; copied unchanged.",
+      "width": 530,
+      "height": 490
+    },
+    {
+      "file": "docs-site/assets/start/first-run-2-last-price-2026-12-29-detail-records.webp",
+      "sha256": "bd1b42a0c17cb779a823609318449624a352ecccd9c1c291b11e711006b2b8ff",
+      "source": "Provided lossless detail crop; copied unchanged.",
+      "width": 692,
+      "height": 330
+    },
+    {
+      "file": "docs-site/assets/start/first-run-2-last-price-2026-12-29-detail-graph.webp",
+      "sha256": "18cee27b589e6f575a6aca33422bf75831ea6c9f397b584c82292548d0c6cc0c",
+      "source": "Provided lossless detail crop; copied unchanged.",
+      "width": 810,
+      "height": 405
+    }
+  ],
+  "local_rerun": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "console_lines": 8,
+    "public_source_unchanged": true,
+    "compiler_sign_in": false,
+    "hosted_generation": false,
+    "network_denied": true,
+    "scope": "Java 21 and a warm public dependency cache; one written-log/output test and the documented main."
+  },
+  "transcript_omissions": "Tool lines and the closing notes of the first answer; the two displayed answer bodies are unchanged.",
+  "flag_lifetime_correction": "In Analyser 1.43.0, flags stay while this log is open; save a report to retain the explanation.",
+  "manual_route_check": {
+    "date": "2026-12-29",
+    "analyser_version": "1.43.0",
+    "release_commit": "0896a69d18bd98a1b0bb58f84e5a8570a0dfe800",
+    "jar_sha256": "8a6076029ae6530eb2201a4af3f879d8d60243a2628cbeb476dbd33f88a7e79c",
+    "checked": "Released menu labels; action-executor file loading; hidden-window Topology tab and actual record-selection listeners.",
+    "records": [
+      3,
+      4,
+      5
+    ],
+    "invoked_components": [
+      2,
+      3,
+      1
+    ],
+    "native_file_dialogs_exercised": false,
+    "external_assistant_used_in_this_check": false,
+    "automatic_graph_discovery_in_isolated_log_only_session": false
+  }
+}

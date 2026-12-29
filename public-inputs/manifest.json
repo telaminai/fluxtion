@@ -391,5 +391,15 @@
     "source_kind": "Recorded output from the published example, not a file committed in its tag",
     "version": "v1.2.0-docs.2",
     "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
+  },
+  "first-audited-run": {
+    "file": "updates/v1.2.0-docs.2/getting-started/first-processor-audited/README.md",
+    "language": "sh",
+    "index": 0,
+    "source_sha256": "bdc6fe1d617b3048b7a25aaf47f4ab09303802f49145c6cd0ccc7ef167b037cd",
+    "code_sha256": "f6717099dc9ec7ad9f6c9cd3755b48287eeb83a03700d0ebe7912d900863e797",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/getting-started/first-processor-audited/README.md",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
   }
 }

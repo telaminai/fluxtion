@@ -36,7 +36,7 @@ The generated processor and matching [saved fingerprint](../build/compile.md#sav
 
 After price 10 and the first trade of 5, the position is 5 and risk is **50**. `Risk.calc()` returns `false` because 50 does not exceed its limit of 100, so `Alert.fire()` is not called. This is [R6: answers control propagation](../rules/index.md#r6), with Alert activated by its parent under [R8](../rules/index.md#r8).
 
-In the public generated [`RiskProcessor.handleEvent(Trade)`](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/generated/RiskProcessor.java#L420-L432), line 426 saves `risk.calc()` into `isDirty_risk`; line 429 calls Alert only if `guardCheck_alert()` is true. That [guard returns `isDirty_risk` at line 855](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/generated/RiskProcessor.java#L854-L856). Here it is false. The console output and generated source explain this case; an invocation-audit investigation is a separate example.
+In the public generated [`RiskProcessor.handleEvent(Trade)`](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/generated/RiskProcessor.java#L420-L432), line 426 saves `risk.calc()` into `isDirty_risk`; line 429 calls Alert only if `guardCheck_alert()` is true. That [guard returns `isDirty_risk` at line 855](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/generated/RiskProcessor.java#L854-L856). Here it is false. The console output and generated source explain this case. [See your first processor run](first-run.md) adds an invocation log and shows both trades in the Analyser.
 
 ## Read the complete files
 
@@ -122,3 +122,5 @@ That run used an existing valid sign-in; it did not repeat browser authorisation
 The project pins runtime **1.2.0**, builder/compiler **1.1.0** and plugin **1.3.5**. [Recorded checks and their scope](../test/evidence.md#first-processor) are collected on the evidence page.
 
 The example source is [GPL-3.0-only](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/LICENSE). [Licence and cost](licence-and-cost.md) explains the separate product terms. Test your own changes against explicit expected results; this example establishes these four inputs.
+
+Next: [open the graph and audit log together](first-run.md) to see which calls ran and ask an assistant to point to the evidence.
