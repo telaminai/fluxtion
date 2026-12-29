@@ -85,11 +85,11 @@ An assistant can help write the components while the compiler handles their coor
 
 **Every change is a new build.** You can compare it with the last one, run the same tests, and sign it off again.
 
+**You can show what it did.** With event auditing and invocation tracing switched on, runtime records show the events, calls and values captured by your audit settings. Keep those records with the matching build you signed off, and you can trace a recorded decision back to its compiled code. That's evidence for a regulator and a direct starting point when you're debugging. [See a log →](observe/audit.md)
+
 *In precise terms:* the same build, starting state and events in the same order give the same calls, as long as your own components behave consistently. If a component reads the clock, uses a random number or asks an AI model, that answer can vary. So can settings you load while it runs. Make those part of what you test and sign off.
 
 [Sign off the build](from-words-to-system.md#sign-off) · [Execution rules](rules/index.md) · [Failed events](run/events.md)
-
-Auditing is switched on by the application; records show what was captured.
 
 !!! info "Versions and evidence"
     The graph above ran on runtime **1.2.0** with compiler **1.1.0**. Fluxtion is **tested against more than 300 worked cases on version 1.2.0**; see the [known limits](reference/limits.md). The Java starter has its own [recorded version and result](start/by-hand.md#versions-and-evidence).

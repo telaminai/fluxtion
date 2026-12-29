@@ -19,6 +19,8 @@ There are separate choices for installing the auditor, admitting value levels, e
 
 `setAuditLogLevel` changes admission at runtime; it does not add tracing to a graph built without it. Audit is switched on by the application. A passing build does not show that the desired record was captured.
 
+With tracing off and no admitted values, a successful event may emit no record. Enabling the event auditor alone does not guarantee a record for every event.
+
 ## A complete published example
 
 The following three Java files, two inputs and two records are reproduced from the Analyser's published producer example. The criterion predicts `false` for 21.5 and `true` for 16.0, which its recorded output shows.
@@ -123,7 +125,7 @@ For binary capture, install `BinaryLogWriter` as the auditor's sink after constr
 
 ## Turn a record into a check
 
-Keep the matching graph/source, versions, inputs, starting state and capture configuration with the run. Then [test your application](../test/own-application.md) against explicit criteria. For opening, querying and presenting records, use [the Analyser](analyser.md). Ordinary framework/application logging belongs on [logging configuration](logging.md).
+The audit record does not identify the build or prove which build ran. Keep the matching build, graph/source, versions, inputs, starting state and capture configuration with the run. Then [test your application](../test/own-application.md) against explicit criteria. For opening, querying and presenting records, use [the Analyser](analyser.md). Ordinary framework/application logging belongs on [logging configuration](logging.md).
 
 ---
 
