@@ -25,17 +25,17 @@ Claude explains the downloads and local changes, then asks whether to proceed, p
 
 ## 2. Confirm the connection
 
-If Claude asks you to reconnect, enter:
+After setup changes the bridge or removes an old connection, plugin **0.1.11** asks for one restart. Enter `/exit`, then run `claude --continue` in the same folder and profile. Ask:
+
+> What is open in the Analyser? Use this plugin's own analyser_context tool and confirm that it returns ok: true.
+
+On a later day, if the Analyser was closed, open it through setup and reconnect when asked:
 
 ```text
 /mcp reconnect plugin:fluxtion-analyser:fluxtion-analyser
 ```
 
-Then ask:
-
-> What is open in the Analyser? Use this plugin's own analyser_context tool and confirm that it returns ok: true.
-
-Check that its answer matches your window. An empty project is fine. Installed is not the same as connected. The plugin supplies the connection; there is no need to register Claude Code again through the app's Set up AI menu.
+Then ask for the same connection check. Its answer should match your window; an empty project is fine. Installed is not the same as connected. The plugin supplies the connection; there is no need to register Claude Code again through the app's Set up AI menu.
 
 <span id="3-get-a-project-and-run-its-example"></span>
 <span id="4-describe-the-first-useful-slice"></span>

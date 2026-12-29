@@ -1,0 +1,66 @@
+{
+  "tag": "v1.2.0-docs.2",
+  "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240",
+  "runtime": "1.2.0",
+  "compiler": "1.1.0",
+  "bom": "1.1.1",
+  "maven_plugin": "1.3.5",
+  "date": "2026-12-29",
+  "tests": 8,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "network_denied_during_build_and_run": true,
+  "compiler_sign_in_used": false,
+  "public_pom_unchanged": true,
+  "exact_readme_output_lines": 12,
+  "changed_limit_signed_out": "FLX-1022",
+  "test_expectations_changed": false,
+  "audit_file": "recorded-runs/ai-refund-gate-2026-12-29.yaml",
+  "audit_sha256": "198c65ecee642a7b752c2d2ed0d63956675cbf30767db60fac21e500e7d3cb50",
+  "audit_note": "Provided recorded run; local rerun matched decisions, requests and journal. Audit timestamps can differ.",
+  "source_files": {
+    "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "use-cases/ai-refund-gate/.gitignore": "6716e4cbbf4c8cabaceacea1ff55b1295d2c4303c6cd249df9432fed5f6f2214",
+    "use-cases/ai-refund-gate/README.md": "c10bdf2d7a5d153b510f152afe7f6fb7a32dee778eb429334efbb8bd2f26a430",
+    "use-cases/ai-refund-gate/data/events.txt": "153c5dfa92b9f630f8b68d4a75381219e0d1ee8e2751f0caae7d77d84df26f4f",
+    "use-cases/ai-refund-gate/data/expected.txt": "6c640c386fcb432d4aa362e40e5cdc2bc61fb6c4b68499a40e9b1de8f8e0f8cb",
+    "use-cases/ai-refund-gate/pom.xml": "74f0ea43d902158c097c661ca60fc4b69982e6908121c919cfcd7d7b6b5918f2",
+    "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/Approvals.java": "1a2f47f824ace06fd8d3539e280797121c759db22e321a91144cc598b4bb1cac",
+    "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/Events.java": "dfc0650a2ec8be30f7888d3d765f20e645839581849fe558a2cd4bf144296f75",
+    "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/Graph.java": "9fa809107ec58812d99d1706f4a32e2577a8d9f8ac6964ff03a87a4907a0c177",
+    "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/Host.java": "2eb733195eeee7f077829009030cc35380a135a2a956d1bbbfa6b2a4c3de3ffe",
+    "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/Main.java": "a424e5d69f505dca85fe3a1d5b1430c129faa425ba9469107b640ece264e03f5",
+    "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/Outcome.java": "21a35e2557d1f7abd89e983bc67a1d22158b2f5831b2b67166f984fe7379ea83",
+    "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/RefundGate.java": "213976407bfc328c073931db10c074fde8c88dcd1ef1bbe19241e3532ddcc6ba",
+    "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/generated/RefundProcessor.java": "6ad55735c0605d62e65fd97d60e9ff3f45ec037ff2780e8643526cbe9b3ae401",
+    "use-cases/ai-refund-gate/src/main/resources/com/acme/refunds/generated/RefundProcessor.fluxtion-request.json": "69a4cba8b9087ac197a7c991bc9e2716f1b387d89671fe0c5662c36d319cb920",
+    "use-cases/ai-refund-gate/src/main/resources/com/acme/refunds/generated/RefundProcessor.graphml": "caaa809439047088c4977fb7cb12581bf99bf303a3e87625a3f737751a48eb2a",
+    "use-cases/ai-refund-gate/src/test/java/com/acme/refunds/RefundGateTest.java": "8b0c327ebd65822e3214f70de33a9c9abf18bdac053c3cbc8e31b59ac8ef91ae"
+  },
+  "illustrated_dependencies": [
+    [
+      "refundGate",
+      "approvalDesk"
+    ],
+    [
+      "approvalDesk",
+      "outcome"
+    ]
+  ],
+  "illustrated_event_entries": [
+    [
+      "RefundProposed",
+      "refundGate"
+    ],
+    [
+      "ApprovalGiven",
+      "approvalDesk"
+    ],
+    [
+      "PaymentResult",
+      "outcome"
+    ]
+  ],
+  "dependency_cache_prefilled_separately_with_generation_and_tests_skipped": true
+}

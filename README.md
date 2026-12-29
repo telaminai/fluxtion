@@ -8,6 +8,8 @@ You declare what depends on what. Fluxtion works out the calls, and works them o
 
 [See how it works](https://telaminai.github.io/fluxtion/from-words-to-system/) · [Read the execution rules](https://telaminai.github.io/fluxtion/rules/)
 
+[Put a gate in front of an AI agent](https://telaminai.github.io/fluxtion/build/ai-gate/): run six refund cases with fixed limits, human approval and recorded outcomes.
+
 <a id="what-it-replaces"></a>
 <a id="compiled-at-rest-philosophy"></a>
 <a id="ideal-for"></a>

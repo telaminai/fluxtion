@@ -311,5 +311,85 @@
     "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/pom.xml",
     "version": "v1.2.0-docs.1",
     "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "gate-run": {
+    "file": "updates/v1.2.0-docs.2/use-cases/ai-refund-gate/README.md",
+    "language": "sh",
+    "index": 0,
+    "source_sha256": "c10bdf2d7a5d153b510f152afe7f6fb7a32dee778eb429334efbb8bd2f26a430",
+    "code_sha256": "df20014827b44fdda2e86e5f3b0869ad5e391ee289c3d91f4292ec381de6df77",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/use-cases/ai-refund-gate/README.md",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
+  },
+  "gate-output": {
+    "file": "updates/v1.2.0-docs.2/use-cases/ai-refund-gate/README.md",
+    "language": "text",
+    "index": 0,
+    "source_sha256": "c10bdf2d7a5d153b510f152afe7f6fb7a32dee778eb429334efbb8bd2f26a430",
+    "code_sha256": "a099025479b12e0cd2a0e138c93412c6e7882e03e221c19489d8fef007b92a11",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/use-cases/ai-refund-gate/README.md",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
+  },
+  "gate-refusal": {
+    "file": "recorded-runs/ai-refund-gate-2026-12-29.yaml",
+    "language": "yaml",
+    "lines": [
+      87,
+      87
+    ],
+    "source_sha256": "198c65ecee642a7b752c2d2ed0d63956675cbf30767db60fac21e500e7d3cb50",
+    "code_sha256": "6fc2ca2514c838d1c9d73203592313fe2660b621b184546c2114d88f6cee3d4b",
+    "produced_by": "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/Main.java",
+    "recorded_date": "2026-12-29",
+    "source_kind": "Recorded output from the published example, not a file committed in its tag",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
+  },
+  "gate-approval": {
+    "file": "recorded-runs/ai-refund-gate-2026-12-29.yaml",
+    "language": "yaml",
+    "lines": [
+      43,
+      44
+    ],
+    "source_sha256": "198c65ecee642a7b752c2d2ed0d63956675cbf30767db60fac21e500e7d3cb50",
+    "code_sha256": "46cc2c6720f1445d8b86979d7ede66930d4362a75785aa4ae4da59c9415a9a05",
+    "produced_by": "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/Main.java",
+    "recorded_date": "2026-12-29",
+    "source_kind": "Recorded output from the published example, not a file committed in its tag",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
+  },
+  "gate-payment-request": {
+    "file": "recorded-runs/ai-refund-gate-2026-12-29.yaml",
+    "language": "yaml",
+    "lines": [
+      101,
+      101
+    ],
+    "source_sha256": "198c65ecee642a7b752c2d2ed0d63956675cbf30767db60fac21e500e7d3cb50",
+    "code_sha256": "c8ce679ded2dc77361b8aea130148f0aaf1063bba7906c771637a16a72cea758",
+    "produced_by": "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/Main.java",
+    "recorded_date": "2026-12-29",
+    "source_kind": "Recorded output from the published example, not a file committed in its tag",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
+  },
+  "gate-payment-failed": {
+    "file": "recorded-runs/ai-refund-gate-2026-12-29.yaml",
+    "language": "yaml",
+    "lines": [
+      111,
+      111
+    ],
+    "source_sha256": "198c65ecee642a7b752c2d2ed0d63956675cbf30767db60fac21e500e7d3cb50",
+    "code_sha256": "e520893a053186ff0fe464b1b8e3664214336247913e9ae0106e519f8c30bb73",
+    "produced_by": "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/Main.java",
+    "recorded_date": "2026-12-29",
+    "source_kind": "Recorded output from the published example, not a file committed in its tag",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
   }
 }
