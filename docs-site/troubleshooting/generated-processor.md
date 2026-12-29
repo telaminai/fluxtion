@@ -10,7 +10,7 @@ The starter's prepare/scan/compile/promote sequence is deliberate. If adapting a
 
 Generated code needs every node and auditor it instantiates. An optional class placed in a build-only artifact can therefore break construction even when the processor itself needs only the core runtime. Inspect the resolved runtime classpath and generated imports; do not fix this by indiscriminately shipping the whole compiler toolchain.
 
-A public investigation dated **14 September 2026**, on runtimes 1.0.13 and 1.0.15, found this with `YamlReplayRecordWriter` from the builder API. It also found a hosted jar whose manifest did not supply the required JVM access behaviour. Those are historical observations; the supplied material does not close every packaging combination on 1.2.0. Use the project's supported launcher and verify the packaged artifact actually runs.
+A public investigation dated **14 September 2026**, on runtimes 1.0.13 and 1.0.15, found this with `YamlReplayRecordWriter` from the builder API. It also found a hosted jar whose manifest did not supply the required JVM access behaviour. Those are historical observations; the published investigation does not close every packaging combination on 1.2.0. Use the project's supported launcher and verify the packaged artifact actually runs.
 
 ## Check behaviour after it starts
 

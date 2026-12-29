@@ -7,12 +7,22 @@ hide:
 <p class="eyebrow">FLUXTION · JAVA EVENT PROCESSING</p>
 <h1>Deterministic execution.<br>Automated and compiled.</h1>
 <p class="hero-lead">Published rules. Predictable behaviour. Audit records that show what ran.</p>
-<p class="hero-note">Describe your application in ordinary words. AI helps you build it. Compiled Java runs it, by published rules.</p>
+<p class="hero-note">Describe your application in ordinary words. AI helps you build it. Compiled Java runs it, following published rules.</p>
 <div class="hero-actions"><a class="primary-link" href="from-words-to-system/">See how it works <span aria-hidden="true">→</span></a><a class="secondary-link" href="rules/">Explore the thirteen rules <span aria-hidden="true">↗</span></a></div>
 </div>
 
 <div class="journey-strip" aria-label="Describe, assemble, compile, run, understand, correct, then sign off. Repeat the build and checking steps until you agree the result."><span>Describe</span><b aria-hidden="true">→</b><span>Assemble</span><b aria-hidden="true">→</b><span>Compile</span><b aria-hidden="true">→</b><span>Run</span><b aria-hidden="true">→</b><span>Understand</span><b aria-hidden="true">→</b><span>Correct</span><b aria-hidden="true">→</b><strong>Sign off</strong></div>
 <p class="journey-caption">AI helps you design it. It doesn't run it.</p>
+
+<section class="ai-design" aria-labelledby="ai-design-title">
+<h2 id="ai-design-title">Design it with AI. Keep what it builds.</h2>
+<div class="ai-design-grid">
+<a class="start-card" href="from-words-to-system/"><h3>You design with AI.</h3><p>Say what you want in ordinary words, and agree on the examples.</p></a>
+<a class="start-card" href="build/with-ai/"><h3>AI puts the parts together.</h3><p>It writes small Java components and says what depends on what.</p></a>
+<a class="start-card" href="rules/"><h3>Fluxtion writes the coordination.</h3><p>The calls between the parts follow published rules. Less AI-written code to check, and more of your application behaves predictably.</p></a>
+<a class="start-card" href="understand/why-with-ai/"><h3>Change your AI whenever you like.</h3><p>The code, the instructions and the tests are in your own project. Another assistant, or a person, can carry on.</p></a>
+</div>
+</section>
 
 <div class="code-intro"><div><p class="eyebrow">FROM THE STORY TO THE JAVA</p><h2>A small graph.<br>A result you can read.</h2><p>You declare what depends on what. Fluxtion works out the calls, and works them out again after every change.</p><p>Here, risk uses price and position; alert depends on risk. These excerpts and the trace come from the same recorded example.</p></div><div class="graph-panel">
 <p class="eyebrow">YOU DECLARE THE RELATIONSHIPS</p>
@@ -43,20 +53,22 @@ Trade[qty=10]
 Tick[price=10.0]
   → [price]</code></pre></div></div>
 
-The unchanged price produces no further risk calculation. [See the full code and test →](build/index.md)
+The unchanged price produces no further risk calculation. [See the full code and test →](build/risk-example.md)
 
 <div class="benefit-grid benefit-three">
-<a href="understand/benefits/#the-order-is-worked-out-for-you"><strong>The order is worked out for you.</strong><span>Declare relationships; regenerate their coordination after a change.</span></a>
-<a href="understand/benefits/#the-same-events-give-the-same-calls"><strong>The same events give the same calls.</strong><span>Repeat a test and investigate a result under the same conditions.</span></a>
-<a href="understand/benefits/#it-is-compiled-before-it-runs"><strong>It is compiled before it runs.</strong><span>Inspect and test the generated Java you will run.</span></a>
+<a href="understand/benefits/#the-order-is-worked-out-for-you"><strong>The order is worked out for you.</strong><span>Regenerate after a dependency changes.</span></a>
+<a href="understand/benefits/#the-same-events-give-the-same-calls"><strong>The same events give the same calls.</strong><span>Repeat tests under the same conditions.</span></a>
+<a href="understand/benefits/#it-is-compiled-before-it-runs"><strong>It is compiled before it runs.</strong><span>Inspect the Java before deployment.</span></a>
 </div>
 
 <div class="section-intro"><span class="eyebrow">TWO WAYS TO BEGIN</span><h2>Start where you work.</h2></div>
 <div class="start-grid">
 <a class="start-card" href="start/with-claude/"><span class="card-kicker">01 / WITH AN ASSISTANT</span><h3>Claude on a Mac <span>↗</span></h3><p>Describe your business rules. Build a small application. In the Analyser, ask, and your assistant shows you the record.</p><span class="card-meta">Describe · build · investigate</span></a>
-<a class="start-card" href="start/by-hand/"><span class="card-kicker">02 / WITH YOUR OWN TOOLS</span><h3>Java and Maven <span>↗</span></h3><p>Download the starter, build its supplied processor and check six concrete outputs with your own tools.</p><span class="card-meta">Download · build · check</span></a>
+<a class="start-card" href="start/by-hand/"><span class="card-kicker">02 / WITH YOUR OWN TOOLS</span><h3>Java and Maven <span>↗</span></h3><p>Download the starter, build its included processor and check six concrete outputs with your own tools.</p><span class="card-meta">Download · build · check</span></a>
 </div>
 
+
+[Licence, generation credits and runtime use](start/licence-and-cost.md)
 
 ## Why a compiler? Why AI?
 
@@ -66,7 +78,17 @@ An assistant can help write the components while the compiler handles their coor
 
 ## What deterministic means here
 
-The same build, starting state and events in the same order give the same calls, provided the component logic and its environment behave consistently. Clocks, random values and outside services are the application's responsibility. Auditing is switched on by the application; records show what was captured.
+**What you sign off is what keeps running.** An application or software agent built with Fluxtion doesn't learn, rewrite itself or change its structure while it runs. Once you've accepted a build, its logic and the rules for its calls stay fixed until someone deliberately replaces it.
+
+**That's different from an AI agent that decides as it goes.** There, tomorrow's answer to the same question may not be the one you approved today.
+
+**Every change is a new build.** You can compare it with the last one, run the same tests, and sign it off again.
+
+*In precise terms:* the same build, starting state and events in the same order give the same calls, as long as your own components behave consistently. If a component reads the clock, uses a random number or asks an AI model, that answer can vary. So can settings you load while it runs. Make those part of what you test and sign off.
+
+[Sign off the build](from-words-to-system.md#sign-off) · [Execution rules](rules/index.md) · [Failed events](run/events.md)
+
+Auditing is switched on by the application; records show what was captured.
 
 !!! info "Versions and evidence"
-    The graph above ran on runtime **1.2.0** with compiler **1.1.0**. Fluxtion is **tested against more than 300 worked cases on version 1.2.0**; see the [known limits](https://telaminai.github.io/fluxtion/release-notes/upgrade-1.2.0/#known-limits). The Java starter has its own [recorded version and result](start/by-hand.md#versions-and-evidence).
+    The graph above ran on runtime **1.2.0** with compiler **1.1.0**. Fluxtion is **tested against more than 300 worked cases on version 1.2.0**; see the [known limits](reference/limits.md). The Java starter has its own [recorded version and result](start/by-hand.md#versions-and-evidence).

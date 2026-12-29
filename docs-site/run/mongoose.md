@@ -9,7 +9,7 @@ From the built gym project's directory, with Java 21:
 
 ## What you see
 
-The server opens its console at `http://127.0.0.1:8217` in this example. It shows `marketProcessor`, an input file, one processor agent and an output file. Use **Mongoose 1.4.0 with Fluxtion 1.2.0**.
+The server opens its console at `http://127.0.0.1:8217` in this example. It shows `marketProcessor`, an input file, one processor agent and an output file. Use the [current host/runtime pair](../reference/versions.md#current-documentation-baseline).
 
 [![Mongoose console showing the running gym processor and the full local authentication-disabled warning](../assets/gym/8-server-overview.png)](../assets/gym/8-server-overview.png)
 
@@ -82,4 +82,4 @@ The local check closed Chronicle capture and removed the server's registry entry
 - The console has sign-in disabled in this local example; enable authentication before making it available beyond the local setup. See [deployment](../from-words-to-system.md#deploy).
 - The starter's normal port is 8181; this run used 8217 because 8181 was occupied. Keep paths, ports and JVM flags in the project's launcher and configuration.
 - The console's **Replay** displays audit records; application reruns and restart recovery have [different requirements](state-replay.md).
-- Feed/thread ownership, blocking plugins and resource closure are [host responsibilities](../reference/versions.md#host-compatibility). No remote, load or failover trial is claimed by the gym example.
+- Feed/thread ownership, blocking plugins and resource closure are [host responsibilities](../reference/versions.md#host-compatibility). The gym check used one local machine; test remote deployment, load and failover separately.

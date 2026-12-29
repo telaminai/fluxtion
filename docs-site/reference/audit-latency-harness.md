@@ -1,6 +1,6 @@
 # Audit latency harness
 
-The published investigation uses the Analyser repository's `tools/bench/latency-kit`. This page records the reproduction protocol; it does not claim that a harness was run for this site update.
+The published investigation uses the Analyser repository's `tools/bench/latency-kit`. Follow this reproduction protocol to measure your own build; the historical results belong to the versions and machines named in the investigation.
 
 | Script | Purpose |
 |---|---|

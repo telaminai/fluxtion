@@ -7,6 +7,8 @@ This page scopes the runtime **1.2.0 / compiler 1.1.0** baseline. A workaround b
 | Two parent-update methods finding one parent by type: only one is called | Name the parent's field explicitly in each; [extensions](../rules/extensions.md#parent-update-is-a-separate-role) |
 | A join after a sliding window of a custom mutable aggregate emits unchanged values on each full-window roll | Prefer immutable result values or supported JDK collections; [groups](../build/groups.md) |
 | Change filters cannot deep-copy arbitrary mutable objects, custom collections or every JDK wrapper/view | Test the exact value type; use immutable values when changes must be compared |
+| A quiet feed skips two or more tumbling periods: the last closed bucket is empty and the earlier values are not published | Deliver a tick at least once per period on the owning thread; [windows and clocks](../build/windows.md) |
+| A host action in `runInEventCycle` requests `stop()` and then throws | Do not rely on that queued stop; the host must arrange cleanup. Retained stops in R12 concern node failures |
 | Parallel trigger hints run sequentially | Remove the hint to silence FLX-1048; use separate host-owned processors for concurrency |
 | `@NoPropagateFunction` on an interface method differs between generated and interpreted forms | Put it on the implementation; [services](../build/services.md) |
 | Reading dirty state after calculation differs between forms | Read at the documented point or assert an explicit output; [context](../run/context.md) |

@@ -15,7 +15,7 @@ A profile is a generation-time bundle on `EventProcessorConfig`. Set it in the c
 
 `performanceProfile(AUDITED).addAuditedEventLog(LogLevel.INFO)` and `performanceProfile(LOW_LATENCY_AUDIT).addLowLatencyEventLog(LogLevel.INFO, AuditRecordFormat.BINARY)` are configuration expressions, not complete graph programs. The latter requires a binary sink installed before initialisation. [Audit authoring](../observe/audit.md) owns that setup.
 
-Low-latency audit omits `endTime`; zero means not recorded. `EventLogManager.recordEndTime(true)` restores it for the manager's current record; a supplied replacement record keeps its own setting. A profile does not select a clock strategy. Keep the default epoch-millisecond strategy unless the application and reader explicitly support another unit; the supplied Analyser reader refuses nanosecond files.
+Low-latency audit omits `endTime`; zero means not recorded. `EventLogManager.recordEndTime(true)` restores it for the manager's current record; a supplied replacement record keeps its own setting. A profile does not select a clock strategy. Keep the default epoch-millisecond strategy unless the application and reader explicitly support another unit; the Analyser reader described here refuses nanosecond files.
 
 ## Capability refusals protect the build
 

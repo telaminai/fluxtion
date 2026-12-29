@@ -22,11 +22,11 @@ The first start sees one configured value and `null` for the other. After updati
 
 <!-- checked:context-raise -->
 
-Its test checks the string cycle completes first, then the three new event cycles in the raised order. [R11](../rules/index.md#r11) defines that queue.
+Its test checks the string cycle completes first, then the three new event cycles in the raised order. [The event-dispatcher reference](../rules/extensions.md#raise-follow-on-work) relates `processAsNewEventCycle` to the two queue methods in [R11](../rules/index.md#r11), including the initialisation boundary.
 
 ## Good to know
 
-- Updating a parameter is not itself a new business event; context is delivered during [initialisation](lifecycle.md).
+- Updating a parameter is not itself a new business event; the generated processor delivers context in its constructor, before [initialisation](lifecycle.md).
 - Graph names survive generated field renaming; duplicates are refused. See [names and lookup](../rules/extensions.md#runtime-context-reference).
 - Read dirtiness in-cycle or before calculation, not as a portable post-calculation result. See [dirty-state limits](../rules/extensions.md#runtime-context-reference).
 - Context does not make shared mutable state thread-safe; use [registered services](../build/services.md) for host clients and test doubles.

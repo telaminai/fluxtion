@@ -43,7 +43,7 @@ Being notified through this role does not make the node itself “run” for `@A
 
 ### Deliver an event
 
-Call `onEvent` on the thread that owns the processor. The [execution rules](../rules/index.md) define matching, propagation, cleanup, raised events and failure. The generated typed `onEvent` entries and `onEvent(Object)` both finish a waiting batch before their own event, including with re-entrancy support disabled.
+Call `onEvent` on the thread that owns the processor. The [execution rules](../rules/index.md) define matching, propagation, cleanup, raised events and failure. The generated typed `onEvent` entries and `onEvent(Object)` both finish a waiting batch before their own event, including with re-entrancy support disabled. This also applies to an unknown event type: the waiting batch can do work even though that new event itself matches no node. A window’s `FixedRateTrigger` accepts `Object`, so a tick in a graph with that trigger is a known input; see [window ticks](../build/windows.md#time-advances-when-work-is-delivered).
 
 Keep delivery serial within a processor. Concurrency between separately driven processors is a host concern; an API call is not a thread-safety guarantee.
 
@@ -87,7 +87,7 @@ Each lifecycle call, including start completion and batch calls, then invokes th
 
 Construct a generated processor, configure anything that must exist before its first record, then initialise it. In particular, a binary audit sink must be installed before `init()`. `DataFlowBuilder...build()` initialises for you; avoid an accidental second initialisation. The lifecycle methods are not an idempotent start/stop service.
 
-Context is delivered before `@Initialise`; do not dereference it in a node constructor. Look up runtime nodes after initialisation instead of inspecting the instance passed to a generator: generated code can construct new instances. Set a synthetic clock after every `init()`, which restores the wall clock. See [context](../run/context.md) and [clocks](../build/windows.md).
+The generated processor delivers context in its constructor, before `@Initialise`; do not dereference it in a node constructor. Look up runtime nodes after initialisation instead of inspecting the instance passed to a generator: generated code can construct new instances. Set a synthetic clock after every `init()`, which restores the wall clock. See [context](../run/context.md) and [clocks](../build/windows.md).
 
 An infrastructure registration may arrive after initialisation. Arrange [service registration](../build/services.md) explicitly before work that needs it. Graph dependencies constrain lifecycle order too; unrelated nodes have no application-defined sibling order.
 
@@ -104,7 +104,7 @@ The interaction with pending buffered inputs belongs to [deliver and buffer even
 
 | Direction | Declaration | Host API |
 |---|---|---|
-| Host calls graph | A node implements an interface annotated `@ExportService` | `getExportedService()` or `getExportedService(Class)` |
+| Host calls graph | A node declares `implements @ExportService X` (the annotation is on that type use) | `getExportedService()` or `getExportedService(Class)` |
 | Graph uses host | `@ServiceRegistered`, optionally `@ServiceDeregistered` | `registerService` and `deRegisterService` after initialisation |
 
 ### Export a command interface
@@ -117,7 +117,9 @@ A node calling another node directly makes an ordinary Java call. It does not st
 
 ### Register infrastructure after initialisation
 
-A registration callback takes the service type and optionally a second `String` for its name. With no annotation value it matches every service of that type; `@ServiceRegistered("hot")` selects that name. The named callback precedes unfiltered callbacks of that type. Registration calls the callbacks immediately; it does not need an event.
+A one-argument registration callback takes the service type. With no annotation value it receives services registered without an explicit name (the default name is the service class's canonical name); `@ServiceRegistered("hot")` selects that explicit name. Add a second `String` parameter to receive every registration of that type and its actual name. For a two-argument callback, the annotation's name is ignored. The same selection rules apply to `@ServiceDeregistered`.
+
+Callbacks selected by name run before the two-argument callbacks of that type. Registration calls them immediately; it does not need a business event.
 
 Registering another implementation does not deregister the previous one. The node decides what to keep. Use `@ServiceDeregistered` to drop a removed service. This is also the right boundary for supplying a real client in production and a deterministic test double in tests.
 
@@ -130,7 +132,7 @@ An exported call is named `SimpleInterfaceName.method(parameterTypes)` in its au
 ## Use runtime context — reference detail {#runtime-context-reference}
 
 
-`DataFlowContext` gives nodes access to context parameters, the event dispatcher and dirty-state monitoring. A context listener receives it during initialisation; save the reference then, and use services after their documented registration boundary. [Lifecycle](../run/lifecycle.md) owns the order.
+`DataFlowContext` gives nodes access to context parameters, the event dispatcher and dirty-state monitoring. A generated processor delivers it to context listeners in its constructor, before `init()`; save the reference then, and use services after their documented registration boundary. A node constructor runs before that context callback, so it must not dereference the context. [Lifecycle](../run/lifecycle.md) owns the order.
 
 ### Parameters and names
 
@@ -138,9 +140,19 @@ The `ContextParamInput` example adds context parameters before `start()`, then r
 
 `lookupInstanceName(node)` returns the graph name: an explicit name supplied to `addNode`, or a generated one. A node may be called `event` or `typedEvent`; generated Java can rename its field while preserving the graph name. Two nodes with the same graph name are refused with [FLX-1005](../troubleshooting/errors/FLX-1005.md).
 
-### Raise follow-on work
+### Raise follow-on work {#raise-follow-on-work}
 
-`EventDispatcher.processAsNewEventCycle` queues an input for a later cycle. Follow [R11](../rules/index.md#r11): it does not interrupt the callback to run children halfway through the current node. For example, splitting one string into several integer events first finishes the string cycle, then processes the integers in their raised order.
+`EventDispatcher` exposes three single-event entry points:
+
+| Method | Effect |
+|---|---|
+| `processReentrantEvent(event)` | Put the event at the front of queued work; current merge work completes first |
+| `queueReentrantEvent(event)` | Put the event at the back of queued work |
+| `processAsNewEventCycle(event)` | Call the owning processor's `onEvent`: while a cycle is open, the event waits at the back; otherwise it runs immediately |
+
+During ordinary event processing they follow [R11](../rules/index.md#r11): the current cycle finishes before a raised event begins. Splitting one string into several integer events first finishes the string cycle, then processes the integers in their raised order.
+
+`init()` is different: `processAsNewEventCycle` can dispatch immediately from an initialisation callback, before later nodes are initialised. Arrange initial input delivery after the host's `init()` returns; do not assume the event queue makes initialisation safe.
 
 ### Explicit dirtiness is a specialised control
 

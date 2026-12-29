@@ -23,8 +23,10 @@ These are different responsibilities, not a universal ranking. Compare required 
 
 ## Costs to accept
 
+Check [licence and cost](../start/licence-and-cost.md) for runtime licensing, generation credits and the public terms.
+
 Graph generation introduces a build step and the published compiler's [sign-in/data boundary](../build/sign-in.md). Dependency declarations and callback answers must match your intent. Your host still owns serial delivery, concurrency outside a processor, persistence and external effects. You need tests for those boundaries and for your business rules.
 
-Use [performance evidence](../reference/performance.md) for the dated workloads it actually covers, then measure your application. Read [current limits](../reference/limits.md) before choosing a profile or composing processors. Prefer a small representative test over a broad claim about speed, replay or correctness.
+Use [performance evidence](../reference/performance.md) for the dated workloads it actually covers, then measure your application. Read [current limits](../reference/limits.md) before choosing a profile or composing processors. Start with a small representative test of speed, replay and correctness.
 
 [Start with Claude on a Mac →](../start/with-claude.md) · [Start with Java and Maven →](../start/by-hand.md)

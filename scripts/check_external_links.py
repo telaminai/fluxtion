@@ -65,6 +65,12 @@ def problem_level(result, third_party='warn'):
     return 'warning'
 
 
+def redirected_elsewhere(original, final):
+    """Allow a transport upgrade or trailing slash, not a different page/version."""
+    a, b = urlsplit(original), urlsplit(final)
+    return (a.hostname, a.port, unquote(a.path).rstrip('/'), a.query) != (b.hostname, b.port, unquote(b.path).rstrip('/'), b.query)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--site', default='site')
@@ -77,6 +83,8 @@ def main():
     reports.mkdir(exist_ok=True)
     targets = {}
     for page in sorted(site.rglob('*.html')):
+        if page.is_relative_to(site / 'api'):
+            continue  # Published Javadoc is checked separately.
         parsed = Links()
         parsed.feed(page.read_text())
         for link in parsed.links:
@@ -126,6 +134,8 @@ def main():
                 result.update(status='failed', error=process.stderr.strip() or f'HTTP {code}')
                 return result
             result['status'] = 'passed'
+            if redirected_elsewhere(url, result['final_url']):
+                result.update(status='failed', error='Redirect changes the destination; review and update the link')
             data = body.read_bytes()
             if target['kind'] == 'artifact':
                 result['sha256'] = hashlib.sha256(data).hexdigest()

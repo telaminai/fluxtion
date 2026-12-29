@@ -13,13 +13,17 @@ rootpom=(p/lock['source_root']/'pom.xml').read_text()
 assert '<fluxtion.bom.version>1.1.0</fluxtion.bom.version>' in rootpom
 assert '<fluxtion.maven-plugin.version>1.3.5</fluxtion.maven-plugin.version>' in rootpom
 api=(d/'reference/dataflow.md').read_text()
-assert '/fluxtion-builder-api/1.2.0/' in api and '/fluxtion-runtime/1.2.0/' in api
+assert '/api/1.2.0/builder-api/' in api and '/api/1.2.0/runtime/' in api
+javadoc=json.loads((p/'javadoc-lock.json').read_text())
+for entry in javadoc['artifacts']:
+ assert entry['version']==pins[entry['artifact']]
 signin=(d/'build/sign-in.md').read_text();assert 'fluxtion-maven-plugin:1.3.5:login' in signin
 for folder in ['start','build','run','observe','test']:
  for file in (d/folder).rglob('*.md'):
   assert 'fluxtion-maven-plugin:1.3.4:login' not in file.read_text(),file
 manual=(d/'start/by-hand.md').read_text();assert '**1.1.4**' in manual and '**1.0.92**' in manual and '29 December 2026' in manual
-assert '1.4.0' in (d/'run/mongoose.md').read_text()
+assert '| Mongoose | **1.4.0**' in versions
+assert '../reference/versions.md#current-documentation-baseline' in (d/'run/mongoose.md').read_text()
 assert '1.42.3' in versions
 perf=(d/'reference/performance.md').read_text();assert '9 September 2026' in perf and 'Apple M4' in perf and 'not measurements of the current runtime 1.2.0' in perf
 spring=(d/'build/spring.md').read_text();assert '**1.0.74**' in spring

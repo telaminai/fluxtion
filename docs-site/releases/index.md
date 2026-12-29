@@ -15,8 +15,7 @@ What changed in each Fluxtion release, what you need to do, and what is still kn
 Runtime 1.2.0 and compiler 1.1.0 belong together: BOM 1.1.0 selects both. BOM 1.0.94 selects runtime 1.1.6,
 compiler 1.0.93 and Mongoose 1.3.1.
 
-**Mongoose users:** stay on BOM 1.0.94 until a Mongoose release tested with runtime 1.2.0. On BOM 1.0.94, take [Mongoose 1.3.1](https://telaminai.github.io/mongoose/release/release-notes-1.3.1/) before
-runtime 1.1.6, or in the same change. See the first section of the [runtime 1.1.6 note](runtime-1.1.6.md).
+**Mongoose users:** the compatible host is now released: use the [current version table](../reference/versions.md#current-documentation-baseline). Older release notes below retain their historical combinations.
 
 Earlier releases are described on the project's
 [GitHub releases page](https://github.com/telaminai/fluxtion/releases).

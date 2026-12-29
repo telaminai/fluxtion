@@ -30,6 +30,14 @@ The inputs total 17. The example prints both the keyed sums and the reduced sum 
 
 <!-- example:groupby-run -->
 
+## Sum each key over a time window
+
+Use `groupByTumbling(key, value, aggregateFactory, bucketSizeMillis)`. The published `TumblingGroupBySample` sums `amountTraded` for each `symbol` in 250 ms buckets:
+
+<!-- checked:tumbling-group -->
+
+For five-second buckets, set the last argument to `5_000`. The example's checked run uses 250 ms and a controlled clock; adjust the clock inputs when testing a different period. [Windows and clocks](windows.md#grouped-windows) explains clock advancement, ticks and quiet-feed limits.
+
 ## Good to know
 
 - Reset publishes the empty map in this example; other operators have their own [trigger/reset behaviour](trigger-controls.md).

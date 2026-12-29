@@ -24,8 +24,7 @@ Notes on time/clock
 - To control the time, for example in a test, set a clock with `setClockStrategy`. Set it after `init()`: a clock
   set before `init()` is not used. Call `start()` after setting it if the deltas should count from the new clock.
 - For an event with no time of its own, `%e` and `%p` are the wall clock time when the event arrived.
-- In unit tests that extend Fluxtion’s test utilities, prefer the provided methods to control time deterministically:
-  `setTime(...)`, `advanceTime(...)`, `tick()`.
+- In tests, use an `AtomicLong` with `setClockStrategy(time::get)`, then set the value and deliver an event, as below. There is no internal timer thread.
 
 Recommended usage
 

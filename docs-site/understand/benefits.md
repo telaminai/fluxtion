@@ -6,8 +6,6 @@
 
 Declare which components depend on which. When that graph changes, regenerate the processor and the compiler works out its coordination again under the [execution rules](../rules/index.md). You still choose the relationships and write the business logic.
 
-<div class="example-pending"><strong>A dependency added, before and after</strong><p>Example to come: the price/risk graph with one added dependency, both generated dispatches and their recorded results.</p></div>
-
 ### Less code to look after
 
 The left side declares the recorded price/position/risk/alert graph. The right side is its generated tick-handler excerpt, with audit and cleanup code outside the excerpt. You maintain components and declarations; the compiler writes their coordination.
@@ -35,6 +33,8 @@ Different people, or an assistant, can work on components with explicit dependen
 
 ## The same events give the same calls
 
+What you tested is what runs, under the [same conditions](../index.md#what-deterministic-means-here).
+
 ### A test you can repeat {#easy-to-test}
 
 The recorded risk test creates a processor, sends events and checks results without a server. `run` collects the application's trace; `fwd` leaves out cleanup calls:
@@ -51,9 +51,9 @@ var c = run(df, new Trade(10));
 assertEquals(List.of("position", "risk", "alert 150.0"), fwd(c));
 ```
 
-This supplied test passed on runtime **1.2.0 / compiler 1.1.0**. It can be repeated under the [conditions for deterministic calls](../index.md#what-deterministic-means-here). [Full example context](../build/index.md).
+This test passed on runtime **1.2.0 / compiler 1.1.0**. It can be repeated under the [conditions for deterministic calls](../index.md#what-deterministic-means-here). [Full example context](../build/index.md).
 
-Running recorded events again can help investigate a problem. Replay needs captured inputs, not just an audit summary, and must account for starting state and external effects. A changed build may deliberately produce different results. Use the [public replay comparison and its limits](https://telaminai.github.io/fluxtionauditlog-analyser/evidence-bundles/reference/#-replay-compare-comparing-a-replayed-log); [State, restart and replay](../run/state-replay.md) will collect the application responsibilities here.
+Running recorded events again can help investigate a problem. Replay needs captured inputs, not just an audit summary, and must account for starting state and external effects. A changed build may deliberately produce different results. Use the [public replay comparison and its limits](https://telaminai.github.io/fluxtionauditlog-analyser/evidence-bundles/reference/#-replay-compare-comparing-a-replayed-log); [State, restart and replay](../run/state-replay.md) explains the application responsibilities.
 
 ### Find out why
 
@@ -72,7 +72,7 @@ In the recorded gym example, paid member Ben is refused as full after Ana is cou
 
 ### One event at a time, inside one processor
 
-With the host delivering events serially, a processor completes one event before taking the next. Its components are called in that event's order rather than racing on separate processing threads. The processor is not thread-safe for concurrent `onEvent` calls; surrounding threads, shared resources and work a component starts elsewhere remain the host's and application's responsibility. [Published threading scope](https://telaminai.github.io/fluxtion/home/execution-model/#thread-safety-and-concurrency).
+With the host delivering events serially, a processor completes one event before taking the next. Its components are called in that event's order rather than racing on separate processing threads. The processor is not thread-safe for concurrent `onEvent` calls; surrounding threads, shared resources and work a component starts elsewhere remain the host's and application's responsibility. [Published threading scope](../rules/extensions.md#delivery-reference).
 
 ## It is compiled before it runs
 
@@ -84,14 +84,14 @@ These are concrete published diagnostics, rather than a promise to catch every m
 
 | Diagnostic | What the compiler rejects |
 |---|---|
-| [FLX-1001](https://telaminai.github.io/fluxtion/troubleshooting/errors/FLX-1001/) | A node whose mapped fields have no matching constructor. The published example supplies a price dependency but its constructor also needs an unmapped value. |
-| [FLX-1064](https://telaminai.github.io/fluxtion/troubleshooting/errors/FLX-1064/) | A filtered handler taking a primitive or wrapper event that cannot carry the required filter. The published diagnostic uses `onPrice(double)` with a filter. |
+| [FLX-1001](../troubleshooting/errors/FLX-1001.md) | A node whose mapped fields have no matching constructor. The published example supplies a price dependency but its constructor also needs an unmapped value. |
+| [FLX-1064](../troubleshooting/errors/FLX-1064.md) | A filtered handler taking a primitive or wrapper event that cannot carry the required filter. The published diagnostic uses `onPrice(double)` with a filter. |
 
 ### Ordinary Java you can inspect and run
 
 The [generated excerpt above](#less-code-to-look-after) is source you can read, debug, review and keep in version control. Its event dispatch uses direct method calls, which the JVM can optimise; no speed figure is implied.
 
-For an already generated processor, the Fluxtion dependency at execution time is `com.telamin.fluxtion:fluxtion-runtime`. You also include your component libraries and any chosen host, such as Mongoose. Running that AOT processor needs no Fluxtion compiler, compiler sign-in or dependency-injection container. [Build-time and runtime dependencies](https://telaminai.github.io/fluxtion/home/quickstart-maven/#key-concepts).
+For an already generated processor, the Fluxtion dependency at execution time is `com.telamin.fluxtion:fluxtion-runtime`. You also include your component libraries and any chosen host, such as Mongoose. Running that AOT processor needs no Fluxtion compiler, compiler sign-in or dependency-injection container. [Build-time and runtime dependencies](../build/compile.md).
 
 Keep the generated class you accepted: [test the exact build you will run](../from-words-to-system.md#sign-off). You can embed it in your own Java application or host it with [Mongoose](../run/mongoose.md); production data, load and surroundings still need testing.
 

@@ -2,7 +2,7 @@
 
 <p class="lead">Keep application messages and structured event-audit records as distinct outputs.</p>
 
-The runtime uses Java Util Logging for ordinary framework messages. The published `LogConfigDemoRunner` demonstrates bridging JUL to Log4j2 and using a selected configuration file. Its versioned source and run command are in the [examples catalogue](../test/examples.md).
+Ordinary framework messages can use Java Util Logging. The default event-audit sink writes to `System.out`, and changing a level with `setAuditLogLevel` also prints a configuration message there; a JUL bridge does not redirect either one. Install an audit sink explicitly when its destination matters. The published `LogConfigDemoRunner` demonstrates bridging JUL to Log4j2 and using a selected configuration file. Its versioned source and run command are in the [examples catalogue](../test/examples.md).
 
 ## Configure before classes initialise
 

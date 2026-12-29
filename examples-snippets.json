@@ -196,5 +196,22 @@
     ],
     "full": true,
     "case": "functional.FilterSample"
+  },
+  "tumbling-group": {
+    "example": "TumblingGroupBySample",
+    "lines": [
+      13,
+      15
+    ],
+    "full": true,
+    "case": "tumbling-symbol"
+  },
+  "tumbling-clock": {
+    "example": "TumblingGroupBySample",
+    "lines": [
+      17,
+      27
+    ],
+    "full": false
   }
 }

@@ -2,7 +2,7 @@
 
 <p class="lead">Describe your business rules. Build a small application. Investigate its results together.</p>
 
-Claude can help turn your rules into components while Fluxtion compiles their coordination. The Analyser puts the graph and recorded decisions on your screen: ask Claude to highlight the record behind a claim, change one rule and compare a fresh run with the same input, or hand the run to someone else in an evidence bundle.
+Claude can help turn your rules into components while Fluxtion compiles their coordination. The Analyser puts the graph and recorded decisions on your screen: ask Claude to highlight the record behind an explanation, change one rule and compare a fresh run with the same input, or hand the run to someone else in an evidence bundle.
 
 This is the first small step in [From words to a system](../from-words-to-system.md), the full build-and-check loop.
 
@@ -50,7 +50,7 @@ The starter documents these commands, from the project directory:
 bash tools/fixture.sh data/input.txt data/example-expected.txt
 ```
 
-The small example counts words. Ask Claude to show the six expected and actual outputs. The [recorded manual trial](by-hand.md#3-check-the-six-outputs) shows what a successful first check looks like; it used installed Maven instead of bootstrapping the wrapper.
+The small example counts words. Ask Claude to show the six expected and actual outputs. The [manual check](by-hand.md#3-check-the-six-outputs) shows what a successful first check looks like; it used installed Maven instead of bootstrapping the wrapper.
 
 ## 4. Describe the first useful slice
 
@@ -71,4 +71,4 @@ The application needs to record payment status, occupancy, visits and refusal re
 [Read the execution rules](../rules/index.md), [understand why AI fits](../understand/why-with-ai.md), then [test your own application](../test/own-application.md). For subsequent changes, use [Author with AI](../build/with-ai.md).
 
 !!! info "Versions and evidence"
-    The public plugin checked on 29 December 2026 is **0.1.9**, with setup for Analyser **1.42.3**. The public catalogue and downloaded Java starter agree on the five skills above. The [starter trial](by-hand.md#versions-and-evidence) records its own versions; The full installation and compiler sign-in journey were not repeated in that check. Use the [plugin's setup and recovery guide](https://github.com/telaminai/claude-plugins/tree/main/fluxtion-analyser) for connection problems and current releases.
+    The public plugin checked on 29 December 2026 is **0.1.9**, with setup for Analyser **1.42.3**. The public catalogue and downloaded Java starter agree on the five skills above. The [starter check](by-hand.md#versions-and-evidence) records its own versions; the full installation and compiler sign-in journey were not repeated in that check. Use the [plugin's setup and recovery guide](https://github.com/telaminai/claude-plugins/tree/main/fluxtion-analyser) for connection problems and current releases.

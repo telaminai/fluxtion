@@ -5,7 +5,7 @@ import json, re, hashlib, runpy, sys
 
 root=Path(__file__).resolve().parents[1]
 public_candidate='--preview' not in sys.argv
-site=root/next((a.split('=',1)[1] for a in sys.argv if a.startswith('--site=')),'site' if public_candidate else 'site-preview')
+site=(root/next((a.split('=',1)[1] for a in sys.argv if a.startswith('--site=')),'site' if public_candidate else 'site-preview')).resolve()
 class Page(HTMLParser):
     def __init__(self):
         super().__init__(); self.ids=set(); self.refs=[]; self.assets=[]
@@ -19,6 +19,7 @@ class Page(HTMLParser):
 
 parsed={}
 for p in site.rglob('*.html'):
+    if p.is_relative_to(site/'api'):continue
     obj=Page();obj.feed(p.read_text());parsed[p.resolve()]=obj
 broken=[];external=[];count=0
 for p,obj in parsed.items():
@@ -27,11 +28,12 @@ for p,obj in parsed.items():
     for ref in obj.refs:
         u=urlsplit(ref)
         if u.scheme or u.netloc:continue
-        count+=1
         local_path=unquote(u.path)
         if public_candidate and local_path.startswith('/fluxtion/'):
             local_path='/'+local_path.removeprefix('/fluxtion/')
         target=((site/local_path.lstrip('/')) if local_path.startswith('/') else p.parent/local_path).resolve() if local_path else p
+        if target.is_relative_to(site/'api'):continue  # Checked by check_javadoc.py.
+        count+=1
         if target.is_dir():target=target/'index.html'
         if not target.is_relative_to(site):raise RuntimeError('Link escaped rendered site: '+ref)
         if not target.exists():broken.append([str(p.relative_to(site)),ref,'missing file'])
@@ -46,7 +48,8 @@ def leaves(value):
     elif isinstance(value,dict):
         for v in value.values():yield from leaves(v)
 paths=list(leaves(nav))
-assert len(paths)==len(set(paths))==98
+assert paths and len(paths)==len(set(paths))
+assert set(paths)=={p.relative_to(root/'docs-site').as_posix() for p in (root/'docs-site').rglob('*.md')}
 written=[];placeholders=[]
 for path in paths:
     md=(root/'docs-site'/path).read_text()

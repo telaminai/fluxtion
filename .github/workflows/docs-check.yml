@@ -55,10 +55,14 @@ jobs:
           python scripts/check_versions.py
           python scripts/check_example_gate.py
           python scripts/check_link_policy.py
+          python scripts/check_javadoc_validation.py
 
       - name: Build and check public site
         run: |
           mkdocs build --strict
+          python scripts/install_javadoc.py --site=site
+          python scripts/sync_api_index.py
+          python scripts/check_javadoc.py --site=site
           python scripts/check_site.py --site=site
           node scripts/check_search.mjs --site=site
           python scripts/sync_legacy_claude.py --check

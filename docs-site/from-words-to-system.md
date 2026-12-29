@@ -16,7 +16,7 @@ Claude lit these three places itself, using the Analyser's own tools. Nobody dre
 
 Every audit record on this page was pulled from a running Mongoose server on one Mac, not from a test harness.
 
-<p class="story-versions">Built from the public Java starter with runtime 1.2.0, compiler 1.1.0 and Mongoose 1.4.0, generated with a local copy of the compiler; a user's first build of this gym graph needs a sign-in. The original Analyser pictures were captured with version 1.42.3. Record numbers count from 0; the Analyser's status bar counts from 1.</p>
+<p class="story-versions">Built from the public Java starter with runtime 1.2.0, compiler 1.1.0 and Mongoose 1.4.0, generated with the same compiler, run by us; a user's first build of this gym graph needs a sign-in. The original Analyser pictures use version 1.42.3. Record numbers count from 0; the Analyser's status bar counts from 1.</p>
 
 
 Describe the application and its tests in ordinary words. Work with an assistant to assemble components, compile them, run locally and inspect the evidence. Repeat until you agree the result, then test and run that exact build. Its events run as compiled Java; no model, prompt or tokens are needed unless the application itself calls an AI service.
@@ -253,7 +253,7 @@ Occupancy now keeps who is inside, not just a count. Door checks “already insi
 
 Every join and payment kept the same recorded values, as did Cleo's refusals, Ana's first entry and departure, and Cleo's final admission. From record 11 onward, equal counts conceal different people: version 1 counted Ana twice; version 2 counted Ana and Ben. The record does not list those names.
 
-The component graph and generated processor source were unchanged; the component logic changed. This correction is evidence about a business rule, not an example of adding a dependency. [The benefits page marks that separate example as still to come](understand/benefits.md#the-order-is-worked-out-for-you).
+The component graph and generated processor source were unchanged; the component logic changed. This correction is evidence about a business rule, not an example of adding a dependency. [How calling order is worked out](understand/benefits.md#the-order-is-worked-out-for-you).
 
 This shows the change with evidence for these inputs. [Test your own application](test/own-application.md).
 
@@ -265,7 +265,7 @@ The server console's **Replay** plays the recorded audit back on the graph; it d
 
 **You** decide whether the results meet your criteria. Keep the accepted source, generated processor, dependency versions, tests and report together. Test the exact build you will run. Sign-off here is a person's decision.
 
-The supplied run notes record these results for **each** gym version:
+The recorded run notes record these results for **each** gym version:
 
 | Check | Recorded result |
 |---|---|
@@ -278,14 +278,14 @@ The saved report puts the requested rule, the two changed records and the unchan
 
 <figure class="story-shot evidence-shot" id="report-for-sign-off"><p class="shot-hint">Original screenshot · open full size for detail; swipe sideways on phones</p><div class="shot-scroll" tabindex="0" role="region" aria-label="Evidence for your sign-off: asked, changed, same, not tested. Scroll to inspect the full screenshot."><img src="../assets/gym/7-report.png" width="1400" height="575" style="--shot-width:1400px" loading="lazy" alt="The saved version 2 report has four narrative boxes labelled the author’s account, not log evidence; links to records 9 and 10; and the recorded-count table. It states the request, changes, unchanged results and untested non-member and leave cases."></div><figcaption><strong>Evidence for your sign-off: asked, changed, same, not tested.</strong><br>Inspect the original: <a href="../assets/gym/7-report.png">open it at full size</a>.</figcaption></figure>
 
-The tests do **not** cover a non-member at the door or someone leaving when they are not inside. Both versions passed their written expectations; those passes alone did not decide which business rule was right. The supplied conversation records the correction, but no final human acceptance. **Your sign-off is still to come.** [Check your criteria](test/own-application.md).
+The tests do **not** cover a non-member at the door or someone leaving when they are not inside. Both versions passed their written expectations; those passes alone did not decide which business rule was right. The conversation records the correction, but no final human acceptance. **Decide whether this build meets your acceptance criteria.** [Check your criteria](test/own-application.md).
 
 
 ## 8. Deploy {#deploy}
 
 The accepted jar and the same configuration file are what you take to another machine, together with `config/`, the starter's launcher/export/stop scripts, the required input files and a Java 21 runtime. Keep the jar unchanged. Adjust machine-specific paths and the port, and configure **console sign-in**, which is off in this example. Check output and audit destinations and the services the application needs.
 
-From that project directory, the supplied commands are:
+From that project directory, the commands are:
 
 <div class="run-choices"><section><h3>Do it yourself</h3><pre><code>./run-server.sh
 ./export-audit.sh
@@ -294,7 +294,7 @@ From that project directory, the supplied commands are:
 The assistant follows your project’s hosting instructions. Add your own—for example, how your company deploys—and declare their pointers in the project. The assistant finds them in the same way, through `analyser_context`, then reads and runs them with its own tools and your permissions.
 
 
-On the recorded local run, export wrote `logs/audit-marketProcessor.yaml` with fourteen records while the server kept running. Stop closed Chronicle capture and removed the registry entry. These scripts belong to the supplied starter; use its runbook for the selected deployment. [Host with Mongoose](run/mongoose.md) links to the hosting documentation.
+On the recorded local run, export wrote `logs/audit-marketProcessor.yaml` with fourteen records while the server kept running. Stop closed Chronicle capture and removed the registry entry. These scripts belong to the starter; use its runbook for the selected deployment. [Host with Mongoose](run/mongoose.md) links to the hosting documentation.
 
 **This was one local machine. No remote machine, load or failover was tried here.** Moving the accepted artifacts is the deployment path; it is not evidence that another environment has already passed its checks.
 

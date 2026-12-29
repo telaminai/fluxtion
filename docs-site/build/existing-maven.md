@@ -1,37 +1,17 @@
 # Add Fluxtion to an existing Maven project
 
-<p class="lead">Use the example project's complete Maven build as a working base, then move its generation stages into your project.</p>
+<p class="lead">Keep your application's build and add the stages that generate, compile and test its processor.</p>
 
-From the public `fluxtion-examples` **v1.2.0** checkout, with JDK 21 and Maven 3.9+:
+For a first working project, run the [complete price/risk example](risk-example.md). For a staged build with checked reuse and regeneration, use the public `fluxtion-examples` **v1.2.0** [root POM](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0/pom.xml) and [AOT module POM](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0/compiler/aot-compiler/pom.xml) together. [Generate and reuse](compile.md) gives its commands and recorded checks.
 
-```sh
-mvn -pl compiler/aot-compiler -am clean package
-```
+## What changes in an existing project
 
-## What you see
+1. Add the public repository and the [matching dependency set](../reference/versions.md#current-documentation-baseline). Keep builder/compiler dependencies in the build; the generated application needs the runtime and your component dependencies.
+2. Put node classes and a `FluxtionGraphBuilder` in named packages. Select your own generated package and processor class name.
+3. Transfer the AOT example's complete stage order: clear staging, compile model classes, check reuse or generate into staging, compile generated code and hosts, then promote the generated artifacts. Change package, builder and host names consistently. A lone `scan` goal is not this pipeline.
+4. Keep the generated source, graph resources and matching request stamp together. The unchanged ensure build reuses them; a changed graph or forced generation needs [compiler sign-in](sign-in.md).
+5. Test an unchanged build, one graph change and a failed test before relying on your adaptation. Promotion precedes tests, so inspect or restore generated changes after a failure. Clean after class or package renames.
 
-The build reuses the committed `PriceLadderProcessor`, compiles it and its Java host, then runs four `PriceExampleTest` checks. The ordinary build needs no compiler sign-in. A fresh Maven cache downloads dependencies.
+The examples use `-Pregen`; the downloadable Java starter uses `-Pgenerate-fluxtion`. Keep the profile name and configuration from the project you chose. `-DskipFluxtion` bypasses generation checking and cannot make an old processor implement a changed graph.
 
-Use both the [root POM](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0/pom.xml) and the [AOT module POM](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0/compiler/aot-compiler/pom.xml). The root owns repository URLs, BOM **1.1.0**, plugin **1.3.5** and shared plugin versions. The module owns staged compilation, generation and promotion. Copy those units together; change the generated package, builder and host names for your application.
-
-## Run the generated application
-
-<!-- checked-run:embed -->
-
-It prints two price ladders: the output applies a skew of 10 and keeps four levels. [Embedding](../run/embedding.md) shows the host code.
-
-## Regenerate after a graph change
-
-[Sign in to the compiler](sign-in.md), then use this example's regeneration profile:
-
-```sh
-mvn -pl compiler/aot-compiler -am -Pregen clean package
-```
-
-The example's profile is called `regen`. The downloadable Java starter calls its equivalent `generate-fluxtion`; use the profile from the project you chose.
-
-## Good to know
-
-- A lone `scan` goal is not the build pipeline: compile the model, stage generation, compile generated code and hosts, then promote. See [stage order](../maintainers/docs.md#maven-stage-order).
-- Promotion precedes tests: inspect or restore changed generated source after a test failure. Clean after class/package renames to remove stale artifacts.
-- Keep the request stamp and matching generated resources together when relying on [reuse](compile.md); test both an unchanged build and a graph change in your adapted project.
+The [Maven stage reference](../maintainers/docs.md#maven-stage-order) explains why the order matters. [Embedding](../run/embedding.md) shows how the application creates and drives a generated processor.

@@ -21,12 +21,12 @@ The workload cycles 10,000 fixed-seed price ladders, with four nodes calculating
 
 **Development defaults.** The two low-latency audit rows used that day's projected millisecond clock and omitted the end-time read. The later shipped defaults restored an accurate wall-clock strategy while the low-latency audit profile still omitted end time. These two rows must not be read as timings for current shipped defaults.
 
-Three independent native builds gave 4.299/4.292/4.301 ns for the hand-written arm and 4.511/4.507/4.404 ns for generated code. Their ranges are **0.009 ns** and **0.107 ns** respectively. The earlier public sentence claiming every arm's range was under 0.02 ns is inconsistent with those values and is not repeated here.
+Three independent native builds gave 4.299/4.292/4.301 ns for the hand-written arm and 4.511/4.507/4.404 ns for generated code. Their ranges are **0.009 ns** and **0.107 ns** respectively. These ranges are not both below 0.02 ns.
 
 ## What these results establish
 
 They compare these configurations on one small workload and machine. A checksum checks agreement on the measured inputs; it does not prove arbitrary program equivalence. Profile settings, logging density, application work, allocation, input distribution and the host can change the result. Native compilation and JVM JIT optimisation are separate from Fluxtion's graph generation.
 
-The supplied source does not provide a complete immutable run bundle with every artifact digest and raw batch result. Retain these numbers as attributed history, not as a current release acceptance result or a universal speed claim. New release measurements and graphs await their versioned benchmark evidence.
+The published benchmark source does not provide a complete immutable run bundle with every artifact digest and raw batch result. These historical numbers apply to the named versions and conditions. Reproduce the workload on your selected release before using them for capacity planning.
 
 The Analyser owns its [dated audit-cost investigation](https://telaminai.github.io/fluxtionauditlog-analyser/audit-cost/), with its own graph, versions and exclusions. Do not combine figures across the two workloads. [Choose a profile](performance-profiles.md), [measure your application](performance-tuning.md), and use the [harness protocol](audit-latency-harness.md) when reproducing a result.

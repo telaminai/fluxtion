@@ -28,4 +28,4 @@ This produces `[C]`, then `[C, F]`: an update trigger uses the latest input, not
 
 - `publishTrigger` adds publication; `publishTriggerOverride` replaces ordinary publication. See the [control table](../reference/dataflow.md#trigger-control-reference).
 - Coincident reset/publish/update computes and publishes before resetting; reset alone and filter reset differ. Read the [reset and filter contracts](../reference/dataflow.md#trigger-control-reference).
-- `merge`, `flatMap` and subscription entries reject unsupported overrides; `peek` and `auditLog` support only publish triggers. Follow the [diagnostic](../reference/diagnostics.md).
+- All four trigger setters are refused on unsupported merge, join, flat-map and subscription steps. `peek` and `auditLog` support only publish triggers. This is an `IllegalArgumentException`, without an FLX code; see the [message and supported placement](../reference/dataflow.md#unsupported-placements).

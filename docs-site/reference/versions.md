@@ -4,7 +4,7 @@
 
 ## Current documentation baseline
 
-The supplied public release snapshot identifies these as the paired release. The version numbers belong to different artifacts; comparing them numerically across artifacts is not a compatibility check.
+Use these current versions together. The version numbers belong to different artifacts; comparing them numerically across artifacts is not a compatibility check.
 
 | Artifact | Version | Purpose |
 |---|---|---|
@@ -14,6 +14,7 @@ The supplied public release snapshot identifies these as the paired release. The
 | Fluxtion compiler | **1.1.0** | Matching generated behaviour |
 | `com.telamin.fluxtion:fluxtion-bom` | **1.1.0** | Matching dependency management |
 | `com.telamin.fluxtion:fluxtion-maven-plugin` | **1.3.5** | Maven generation and sign-in integration |
+| Mongoose | **1.4.0** | Host released and tested with runtime 1.2.0; [release notes](https://telaminai.github.io/mongoose/release/release-notes-1.4.0/) |
 
 The Fluxtion public repository is `https://repo.repsy.io/mvn/fluxtion/fluxtion-public`; the Maven plugin is published on Maven Central. Use the [Maven integration](../build/existing-maven.md) rather than combining old snippet versions. A builder/runtime mismatch lacking the current event-cycle API is refused by [FLX-1061](../troubleshooting/errors/FLX-1061.md).
 
@@ -21,16 +22,16 @@ The Fluxtion public repository is `https://repo.repsy.io/mvn/fluxtion/fluxtion-p
 
 | Evidence | Combination | What it establishes |
 |---|---|---|
-| [Java starter trial](../start/by-hand.md) | Runtime/Mongoose 1.1.4; builder/BOM 1.0.92; plugin 1.3.5 | Unchanged reuse, one test and six fixture lines on the recorded Mac |
+| [Java starter](../start/by-hand.md#versions-and-evidence) | Keep the versions included in the download together | Unchanged reuse, one test and six fixture lines on macOS |
 | [Gym recording](../from-words-to-system.md) | Runtime 1.2.0; compiler 1.1.0; Mongoose 1.4.0 | That application's recorded builds, tests, fixture and server trace |
 | [Execution rules](../rules/index.md) | Runtime 1.2.0; compiler 1.1.0 | Published worked-case execution evidence, with [known limits](limits.md) |
 | Binary reader warning | Runtime 1.2.0 / Analyser 1.42.3 | Known exception-tag and consecutive-call display limitations |
 
-The capture follow-up identifies the original Analyser pictures as version 1.42.3; the server-console pictures are Mongoose 1.4.0. No blanket Mongoose or Analyser compatibility conclusion follows from these cases.
+The original Analyser pictures use version 1.42.3; the server-console pictures use Mongoose 1.4.0. Check reader compatibility separately from processor and host compatibility.
 
 ## Java and upgrades
 
-The supported starting recipe asks for JDK 21 or later; the recorded starter trial used Java 24. The supplied source uses Java 21 at the root and a lower source/target setting in the runtime module; that alone does not establish that all resolved runtime dependencies work on an older JVM. Select and test the JDK for the complete application. Old JBang examples that request Java 25 are labelled examples, not a revised minimum for every artifact.
+Use JDK 21 or later; the [starter check](../start/by-hand.md#versions-and-evidence) records its tested platform. The versioned source uses Java 21 at the root and a lower source/target setting in the runtime module; that alone does not establish that all resolved runtime dependencies work on an older JVM. Select and test the JDK for the complete application. Old JBang examples that request Java 25 are labelled examples, not a revised minimum for every artifact.
 
 Read [upgrading to 1.2.0](../releases/upgrade-1.2.0.md) before regenerating. Merely replacing the runtime jar does not rewrite previously generated Java. Keep historical [release notes](../releases/index.md) on their original versions, and validate dependencies and behaviour after a deliberate upgrade.
 
@@ -50,7 +51,7 @@ Fluxtion coordinates calls inside a processor. Mongoose delivers inputs, connect
 | Expected business outputs and effect/recovery policy | The application and its tests |
 
 
-Use Mongoose **1.4.0** with runtime **1.2.0**. The original manual starter trial used 1.1.4; its version note belongs to [Start by hand](../start/by-hand.md).
+Use the [current version table](#current-documentation-baseline) for a new deployment. The Java download keeps its own version set, listed beside [the starter](../start/by-hand.md#versions-and-evidence).
 
 Plugin calls can block. Separate processors in one JVM do not provide process-level memory or security isolation. A control-processor audit records decisions and requested effects; observe external resources separately to establish that they closed.
 
@@ -81,4 +82,4 @@ This comparison is a generation-input check. It does not prove application corre
 | Request stamp and build configuration | Decide reuse and reproduce the selected generation inputs |
 | Tests, inputs and recorded results | Check the behaviour you intend |
 
-[Integrate the build into Maven](../build/existing-maven.md), [embed it in your application](../run/embedding.md), and use the [matching versions](../reference/versions.md). [R13](../rules/index.md#r13) scopes comparisons between supported processor forms; it is not a claim about arbitrary separately authored graphs.
+[Integrate the build into Maven](../build/existing-maven.md), [embed it in your application](../run/embedding.md), and use the [matching versions](../reference/versions.md). [R13](../rules/index.md#r13) scopes comparisons between supported processor forms; it does not establish equivalence between arbitrary separately authored graphs.

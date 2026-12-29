@@ -205,7 +205,7 @@ Encodings are in §3.3. Two rules a consumer must not get wrong:
 
 | code | meaning |
 |---:|---|
-| `0` | **unspecified.** The writer stated no unit. Older snapshots wrote it as the reserved value — some of them, Java and C++, under nanosecond readings — and the explicit-unit constructor of the current Java writer still accepts it; the default constructor writes `1`. A consumer needing a unit must obtain an explicit declaration (§7.4). |
+| `0` | **unspecified.** The writer stated no unit. Older implementations wrote it as the reserved value — some of them, Java and C++, under nanosecond readings — and the explicit-unit constructor of the current Java writer still accepts it; the default constructor writes `1`. A consumer needing a unit must obtain an explicit declaration (§7.4). |
 | `1` | epoch milliseconds — the Java runtime's default clock. |
 | `2` | epoch nanoseconds — `ClockStrategy.nanoEpochClock()`, the C++ `SystemNanoClock`. |
 
@@ -583,7 +583,7 @@ what is implemented, so that a consumer does not infer the second from the first
 | **Redaction and retention** | a String value lives once, in the dictionary: redacting it is one DICT frame, and every record that referenced it then reads the redacted text. Nothing marks a file as redacted. | — | — |
 | **Replay** | **not a journal.** Values are `toString()` text, not event payloads; a log cannot re-drive a processor. | — | — |
 | **Non-JVM readers** | this page is sufficient to write one; the C++ writer is held to the Java writer by parity tests, not by byte-equality against the corpus (§13). | the corpus ships in the runtime jar, not as a download. | — |
-| **Clock domains** | the unit is stated (§7); a projected strategy's readings do not track wall-clock corrections and the file does not say which strategy wrote it. | documented on the clock strategies. No later strategy is established by this snapshot. | presents milliseconds UTC; refuses other units. No later reader support is established here. |
+| **Clock domains** | the unit is stated (§7); a projected strategy's readings do not track wall-clock corrections and the file does not say which strategy wrote it. | documented on the clock strategies. Later clock strategies require separate compatibility checks. | presents milliseconds UTC; refuses other units. No later reader support is established here. |
 
 Where a cell says unimplemented, that is the statement: the format does not promise it, and a
 consumer must not present it as if it did.

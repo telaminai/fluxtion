@@ -1,5 +1,7 @@
 # Author with Spring
 
+<p>Spring here means wiring the Fluxtion graph in XML. It is not a Spring Boot hosting guide.</p>
+
 <p class="lead">Validate a Spring graph declaration, then generate and run the Java components it connects.</p>
 
 Here is a short wiring excerpt from **Mongoose v1.3.1**. Constructor references declare which components a node depends on:

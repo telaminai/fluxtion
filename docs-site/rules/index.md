@@ -18,7 +18,7 @@ A handler takes subtypes too. Filters select matching inputs; every matching han
 
 An event no node takes runs nothing. A known type whose filters do not match is a different case: do not infer the same cleanup behaviour from an empty handler trace.
 
-[Java and recorded output →](#example-9)
+[Java and recorded output →](#example-9) · [Pending batches and window ticks](extensions.md#delivery-reference)
 
 ## R3. Each method runs at most once in its role {#r3}
 
@@ -72,7 +72,7 @@ After-trigger callbacks run according to their mode, then after-event callbacks 
 
 An event raised by a node runs after the current event, as its own event. processReentrantEvent queues at the front; queueReentrantEvent queues at the back. Buffered events are a separate API: handlers run immediately and triggers wait for triggerCalculation().
 
-[Java and recorded output →](#example-10)
+[Java and recorded output →](#example-10) · [Dispatcher methods and initialisation](extensions.md#raise-follow-on-work)
 
 ## R12. A throw stops the event; it does not undo effects {#r12}
 
@@ -88,7 +88,7 @@ The published examples report the same output in every supported form for runtim
 
 ## Java and recorded outputs
 
-These examples are reproduced from the public [How events run](https://telaminai.github.io/fluxtion/how-events-run/) page, which reports checks on runtime 1.2.0 and compiler 1.1.0. Imports are omitted. Shared types, used by the examples below:
+These examples are reproduced from the public [How events run](https://github.com/telaminai/fluxtion/blob/3441c8aff42c706152cd8c9543d0ac0811c1cc65/docs/how-events-run.md) page, which reports checks on runtime 1.2.0 and compiler 1.1.0. Imports are omitted. Shared types, used by the examples below:
 
 ```java
 public record Src(String name) {
@@ -313,7 +313,7 @@ Myth: it runs after the trigger.
 
 ### Example 9. After-trigger and after-event {#example-9}
 
-`@AfterTrigger` runs on a node that ran, whatever it answered (the default mode; see [callbacks](https://telaminai.github.io/fluxtion/reference/imperative/callbacks/)). `init()` runs `@AfterEvent` too; an event no node takes runs nothing.
+`@AfterTrigger` runs on a node that ran, whatever it answered (the default mode; see [callbacks](../run/lifecycle.md)). `init()` runs `@AfterEvent` too; an event no node takes runs nothing.
 
 ```java
 public record Tidy(String name, Object parent, boolean answer) {
@@ -507,8 +507,8 @@ The caller gets the node's own exception. A `stop()` asked for during the failed
 Myth: one throw breaks the processor.
 
 !!! info "Versions and evidence"
-    Fluxtion is **tested against more than 300 worked cases on version 1.2.0**. See the [known limits](https://telaminai.github.io/fluxtion/release-notes/upgrade-1.2.0/#known-limits). The public examples above report the same output across supported forms for runtime 1.2.0 / compiler 1.1.0; this page reuses those recorded results. Testing these cases does not establish arbitrary application correctness.
+    Fluxtion is **tested against more than 300 worked cases on version 1.2.0**. See the [known limits](../reference/limits.md). The public examples above report the same output across supported forms for runtime 1.2.0 / compiler 1.1.0; this page reuses those recorded results. Testing these cases does not establish arbitrary application correctness.
 
 ## Apply the rules
 
-[Mongoose and the Analyser](../understand/our-products.md) use these ideas in their own components. The [extensions page](extensions.md) will collect filters, parent notifications and service details. Until then, the examples above and the [published failure semantics](https://telaminai.github.io/fluxtion/runtime/failed-event-cycles/) provide the practical reference.
+[Mongoose and the Analyser](../understand/our-products.md) use these ideas in their own components. The [extensions page](extensions.md) explains filters, parent notifications, services, buffered delivery and initialisation boundaries. For failures, read [R12](#r12) and the [host’s responsibilities](../reference/limits.md#embedding-checklist).

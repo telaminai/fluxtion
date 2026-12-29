@@ -108,7 +108,7 @@ eventLogRecord:
     endTime: 1787696934849
 ```
 
-The sink writes a `---` separator for every text record. `record.toString()` does not provide framing. The example sets the audit level before installing the sink, so its own configuration event is not mixed into the two business records. Do not remove records by searching for an arbitrary substring in their text; use structured event identity if filtering is needed.
+The sink writes a `---` separator for every text record. `record.toString()` does not provide framing. Without invocation tracing, changing the level does not itself produce a node entry in this example, so swapping the level and sink calls does not change those two business records. With tracing enabled, configuration calls can produce records too. Do not remove records by searching for an arbitrary substring in their text; use structured event identity if filtering is needed.
 
 ## Read in recorded order and check coverage
 
@@ -129,3 +129,9 @@ Keep the matching graph/source, versions, inputs, starting state and capture con
 
 
 Original example: [Analyser producer page](https://github.com/telaminai/fluxtionauditlog-analyser/blob/594de3ce7766679f3e65dae76e0582792ace5613/docs/site/producing-a-log.md).
+
+## Find the failing call {#find-the-failing-call}
+
+Keep the exception returned to the host and its stack trace. A failed audit record identifies the exception class; it does not necessarily identify the throwing node. With invocation tracing enabled at build time, inspect the last admitted method entry and the matching generated source, then confirm it against the exception stack. A callback may write nothing, and a sink, failure hook or close operation can fail too. An incomplete or untraced log cannot establish the last callback by absence alone.
+
+Retain the original record and use a reader compatible with its runtime version. The [failure rule](../rules/index.md#r12) explains which work and cleanup are skipped; the [limits](../reference/limits.md) include reader and host-action exceptions.

@@ -27,7 +27,7 @@ DataFlow flow = DataFlowBuilder
 
 The `trades` sink sees values before mapping; `netPosition` sees the grouped map. The host attaches consumers with `addSink` and submits inputs with `onEvent`. A sink name alone does not write to a file or a network.
 
-The tutorial creates its own scheduled executor to send sample events. That thread belongs to the application. Its console totals depend on the included sequence; this page does not claim a new run of the tutorial. For the shorter checked entry points, start with `HelloFluxtion` in the [catalogue](../test/examples.md).
+The tutorial creates its own scheduled executor to send sample events. That thread belongs to the application. Its console totals depend on the included sequence. For the shorter checked entry points, start with `HelloFluxtion` in the [catalogue](../test/examples.md).
 
 ## Choose the next operation
 

@@ -28,7 +28,7 @@ public class WrapNode {
 }
 ```
 
-Its application output is `received:TEST`. The return value participates in [R6](../rules/index.md#r6); it is not a claim about whether the Java object actually mutated.
+Its application output is `received:TEST`. The return value participates in [R6](../rules/index.md#r6); it does not report whether the Java object actually mutated.
 
 ## Declare what a node reads
 
