@@ -1,0 +1,42 @@
+{
+  "spring-validate": {
+    "file": "spring-authoring-getting-started.md",
+    "language": "bash",
+    "index": 1,
+    "source_sha256": "54c57631098633937d84a288926eac9c9d8083b617a0af0b9b935ff1afc30e81",
+    "code_sha256": "775ee6e544db0907696f6f7450c9d6abec577ef5ce9eed1bc49bc3ae3203e104"
+  },
+  "spring-generate": {
+    "file": "spring-authoring-getting-started.md",
+    "language": "bash",
+    "index": 2,
+    "source_sha256": "54c57631098633937d84a288926eac9c9d8083b617a0af0b9b935ff1afc30e81",
+    "code_sha256": "0fe49b12aa4a7b9ff849bf0a8712b8a68fb29e169c0718c047513a889ccd7182"
+  },
+  "vendor-wiring": {
+    "file": "integrating-a-vendor-component.md",
+    "language": "xml",
+    "index": 0,
+    "source_sha256": "8d5b55b5622840def02a57cebf552c89cbd211a03d5f5bd4ef1eb66b7e8f73ef",
+    "code_sha256": "aba9873d60b849ffb1250e409091b70b84dbbf84194163e3e92804c456e608c5"
+  },
+  "vendor-config": {
+    "file": "integrating-a-vendor-component.md",
+    "language": "java",
+    "index": 0,
+    "source_sha256": "8d5b55b5622840def02a57cebf552c89cbd211a03d5f5bd4ef1eb66b7e8f73ef",
+    "code_sha256": "7772416263a26169ea38f89afb47f3afe91319dd9b543807f7a21d17902c14e0"
+  },
+  "spring-wiring": {
+    "file": "mongoose-control-processor.xml",
+    "language": "xml",
+    "lines": [
+      18,
+      24
+    ],
+    "source_sha256": "5ac1f069ff2dce0235ca2e7e747e22ad5745ab77dc37b9eebe1a254caf6a7e69",
+    "code_sha256": "b271ff7e277389dcd6f8e73ada45659474076e2f075d317c9dd7e042406924ca",
+    "source_url": "https://github.com/telaminai/mongoose/blob/ce6b20c9eee62b19a63897303fd53bf3a47a2b63/src/main/fluxtion/control/control-processor.xml",
+    "version": "Mongoose v1.3.1"
+  }
+}

@@ -1,0 +1,11 @@
+Checked example inclusion workflow
+
+1. Select a source region and its test from the approved examples release.
+2. Update examples-lock.json with runtime, immutable release commit, release tag, source paths, marker names and test receipt.
+3. Keep the receipt bound to all source and test inputs. The named test must pass with no failures, errors or skips.
+4. Put inclusion markers in the Markdown page. The build reads the source and the complete literal assertion; never maintain a second handwritten output.
+5. Run python3 scripts/check_example_gate.py and python3 scripts/example_content.py --repository PATH. The default gate validates the release tag and marks. A missing tag or mismatch is a failure, not a reason to fall back to main.
+6. Build with mkdocs build --strict; inspect the rendered region, full-source view, output, source/test links and one Run it yourself command.
+7. Review the catalogue metadata whenever its source-path set changes.
+
+Private snapshot checks may use --preview and must carry an explicit review label. They do not establish release readiness.

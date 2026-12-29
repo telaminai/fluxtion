@@ -4,6 +4,7 @@ on:
   push:
     paths-ignore:
       - docs/**
+      - docs-site/**
       - _sass/**
       - README.md
       - mkdocs.yml

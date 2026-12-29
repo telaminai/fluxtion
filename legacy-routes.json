@@ -1,0 +1,752 @@
+[
+  {
+    "path": "docs/index.md",
+    "decision": "rewrite",
+    "destination": "index",
+    "note": "Rules-first story and two entry points; remove unqualified speed/allocation claims"
+  },
+  {
+    "path": "docs/home/event-oriented-programming.md",
+    "decision": "merge",
+    "destination": "understand/what-fluxtion-does",
+    "note": "One explanation of components, declared dependencies and compiled order"
+  },
+  {
+    "path": "docs/home/execution-model.md",
+    "decision": "merge",
+    "destination": "rules/index",
+    "note": "Move normative behaviour to R1–R13; no competing model"
+  },
+  {
+    "path": "docs/home/why-fluxtion.md",
+    "decision": "rewrite",
+    "destination": "understand/what-fluxtion-does",
+    "note": "Scope determinism and retain domain responsibilities"
+  },
+  {
+    "path": "docs/home/fluxtion-with-mongoose.md",
+    "decision": "merge",
+    "destination": "run/mongoose",
+    "note": "Host responsibility and compatibility; link to server docs"
+  },
+  {
+    "path": "docs/home/quickstart-1-minute.md",
+    "decision": "merge",
+    "destination": "start/by-hand",
+    "note": "Replace competing stopwatch promise; retain useful DSL example under build/dataflow"
+  },
+  {
+    "path": "docs/home/quickstart.md",
+    "decision": "merge",
+    "destination": "start/by-hand",
+    "note": "No separate interpreted first route; interpretation belongs in build/compile"
+  },
+  {
+    "path": "docs/home/quickstart-aot.md",
+    "decision": "merge",
+    "destination": "start/by-hand",
+    "note": "Keep legacy login anchors and move login detail to build/sign-in"
+  },
+  {
+    "path": "docs/home/quickstart-maven.md",
+    "decision": "rewrite",
+    "destination": "build/existing-maven",
+    "note": "Replace broken scan recipe with starter-derived integration tested for a clean first compile and a second unchanged reuse; not a third start"
+  },
+  {
+    "path": "docs/how-events-run.md",
+    "decision": "rewrite",
+    "destination": "rules/index",
+    "note": "Preserve each published example anchor; assign new R IDs without confusing old example numbers"
+  },
+  {
+    "path": "docs/getting-started/run-fluxtion-in-mongoose.md",
+    "decision": "merge",
+    "destination": "run/mongoose",
+    "note": "No third quickstart; link the two canonical starts"
+  },
+  {
+    "path": "docs/getting-started/tutorial-part-1.md",
+    "decision": "merge",
+    "destination": "build/dataflow",
+    "note": "Retain one versioned example, remove setup and duplicated rules"
+  },
+  {
+    "path": "docs/getting-started/tutorial-part-2.md",
+    "decision": "merge",
+    "destination": "build/groups",
+    "note": "Move time/window sections to build/windows via old-anchor map"
+  },
+  {
+    "path": "docs/getting-started/tutorial-part-3.md",
+    "decision": "merge",
+    "destination": "build/combine",
+    "note": "Use one bridge example"
+  },
+  {
+    "path": "docs/getting-started/tutorial-part-4.md",
+    "decision": "merge",
+    "destination": "run/embedding",
+    "note": "Remove repeated build setup and unsupported deployment guarantees"
+  },
+  {
+    "path": "docs/getting-started/tutorial-part-5.md",
+    "decision": "merge",
+    "destination": "run/mongoose",
+    "note": "Delegate feeds/sinks to Mongoose docs; keep Fluxtion boundary"
+  },
+  {
+    "path": "docs/reference/deterministic-coordination.md",
+    "decision": "merge",
+    "destination": "rules/index",
+    "note": "Correct reset claims; map reset/window anchors to build/trigger-controls and build/windows"
+  },
+  {
+    "path": "docs/reference/event-processor-model.md",
+    "decision": "merge",
+    "destination": "rules/index",
+    "note": "Canonical execution semantics, no duplicate conceptual essay"
+  },
+  {
+    "path": "docs/reference/alternative-comparisons.md",
+    "decision": "rewrite",
+    "destination": "understand/fit",
+    "note": "Compare requirements, not unsupported blanket claims"
+  },
+  {
+    "path": "docs/reference/faq.md",
+    "decision": "rewrite",
+    "destination": "reference/faq",
+    "note": "Question links only; owners carry answers"
+  },
+  {
+    "path": "docs/reference/glossary.md",
+    "decision": "rewrite",
+    "destination": "reference/glossary",
+    "note": "Brief definitions and owner links"
+  },
+  {
+    "path": "docs/reference/reference-documentation.md",
+    "decision": "merge",
+    "destination": "reference/dataflow",
+    "note": "API lookup; link annotation index separately"
+  },
+  {
+    "path": "docs/reference/connecting-dsl-imperative.md",
+    "decision": "move",
+    "destination": "build/combine",
+    "note": "One canonical bridge guide"
+  },
+  {
+    "path": "docs/reference/functional/aggregating.md",
+    "decision": "merge",
+    "destination": "build/groups",
+    "note": "One group/aggregation semantics page with tested examples"
+  },
+  {
+    "path": "docs/reference/functional/dataflow-functional-dsl.md",
+    "decision": "rewrite",
+    "destination": "reference/dataflow",
+    "note": "Operator reference; full explanation owned by build pages"
+  },
+  {
+    "path": "docs/reference/functional/dataflow-functional-groupby-dsl.md",
+    "decision": "merge",
+    "destination": "reference/dataflow",
+    "note": "One operator index; group semantics link to build/groups"
+  },
+  {
+    "path": "docs/reference/functional/groupby-functional-support.md",
+    "decision": "merge",
+    "destination": "build/groups",
+    "note": "Merge duplicate aggregation and map/reduce prose"
+  },
+  {
+    "path": "docs/reference/functional/joining.md",
+    "decision": "merge",
+    "destination": "build/groups",
+    "note": "Own joins and supported change comparisons; retain known limits"
+  },
+  {
+    "path": "docs/reference/functional/overview-functional.md",
+    "decision": "merge",
+    "destination": "build/dataflow",
+    "note": "One functional introduction"
+  },
+  {
+    "path": "docs/reference/functional/trigger-control.md",
+    "decision": "rewrite",
+    "destination": "build/trigger-controls",
+    "note": "Reset behaviour depends on operator; run empty/reset examples"
+  },
+  {
+    "path": "docs/reference/functional/windowed-groupby.md",
+    "decision": "merge",
+    "destination": "build/windows",
+    "note": "Group/window example; link group definitions"
+  },
+  {
+    "path": "docs/reference/functional/windowing.md",
+    "decision": "merge",
+    "destination": "build/windows",
+    "note": "One time-window owner"
+  },
+  {
+    "path": "docs/reference/imperative/advanced.md",
+    "decision": "merge",
+    "destination": "build/nodes",
+    "note": "Public graph membership/injection, links for other topics"
+  },
+  {
+    "path": "docs/reference/imperative/basics.md",
+    "decision": "rewrite",
+    "destination": "build/nodes",
+    "note": "Node declarations and references, not a second execution model"
+  },
+  {
+    "path": "docs/reference/imperative/callbacks.md",
+    "decision": "merge",
+    "destination": "rules/extensions",
+    "note": "Own parent updates; link raised-event R11"
+  },
+  {
+    "path": "docs/reference/imperative/filtering.md",
+    "decision": "merge",
+    "destination": "rules/extensions",
+    "note": "One filter contract including type-match/filter-miss cleanup"
+  },
+  {
+    "path": "docs/reference/imperative/lifecycle-callbacks.md",
+    "decision": "merge",
+    "destination": "run/lifecycle",
+    "note": "Lifecycle API use links cleanup R10"
+  },
+  {
+    "path": "docs/reference/imperative/overview-imperative.md",
+    "decision": "merge",
+    "destination": "build/nodes",
+    "note": "One Java authoring introduction"
+  },
+  {
+    "path": "docs/reference/imperative/trigger-reference.md",
+    "decision": "merge",
+    "destination": "rules/extensions",
+    "note": "Reference controls and propagation conditions; links to R4/R8"
+  },
+  {
+    "path": "docs/reference/imperative/triggering.md",
+    "decision": "merge",
+    "destination": "rules/index",
+    "note": "Normal trigger definition at R8; inverted trigger in extensions"
+  },
+  {
+    "path": "docs/reference/sep-lifecycle.md",
+    "decision": "merge",
+    "destination": "run/lifecycle",
+    "note": "One lifecycle owner"
+  },
+  {
+    "path": "docs/reference/service/introduction.md",
+    "decision": "merge",
+    "destination": "build/services",
+    "note": "Unify service overview/export/registration"
+  },
+  {
+    "path": "docs/reference/service/service-export.md",
+    "decision": "merge",
+    "destination": "build/services",
+    "note": "Own public service entry and dual-role example"
+  },
+  {
+    "path": "docs/reference/service/service-registered.md",
+    "decision": "merge",
+    "destination": "build/services",
+    "note": "Own registration callbacks and service replacement"
+  },
+  {
+    "path": "docs/reference/console-sink-format.md",
+    "decision": "move",
+    "destination": "reference/console",
+    "note": "Preserve exact token anchors"
+  },
+  {
+    "path": "docs/reference/performance.md",
+    "decision": "rewrite",
+    "destination": "reference/performance",
+    "note": "Date every result; resolve 0.107 ns versus <0.02 ns spread contradiction"
+  },
+  {
+    "path": "docs/reference/performance-profiles.md",
+    "decision": "rewrite",
+    "destination": "reference/performance-profiles",
+    "note": "Profile consequences and precise version defaults"
+  },
+  {
+    "path": "docs/reference/performance-tuning.md",
+    "decision": "rewrite",
+    "destination": "reference/performance-tuning",
+    "note": "Measure first; no blanket latency promise"
+  },
+  {
+    "path": "docs/reference/audit-latency-harness.md",
+    "decision": "move",
+    "destination": "reference/audit-latency-harness",
+    "note": "Reference, not positioning; provenance required"
+  },
+  {
+    "path": "docs/reference/flxa-format.md",
+    "decision": "keep",
+    "destination": "reference/flxa-format",
+    "note": "Version the schema and readers"
+  },
+  {
+    "path": "docs/reference/release-note-binary-audit-dictionary.md",
+    "decision": "move",
+    "destination": "releases/binary-audit-dictionary",
+    "note": "Dated release behaviour; preserve incoming links"
+  },
+  {
+    "path": "docs/runtime/buffer-and-trigger.md",
+    "decision": "merge",
+    "destination": "run/events",
+    "note": "Practical buffering linked to core/extension rules"
+  },
+  {
+    "path": "docs/runtime/clocks-and-time.md",
+    "decision": "merge",
+    "destination": "build/windows",
+    "note": "One clock/time semantics owner; context injection link"
+  },
+  {
+    "path": "docs/runtime/dataflow-context.md",
+    "decision": "move",
+    "destination": "run/context",
+    "note": "Runtime service/context API"
+  },
+  {
+    "path": "docs/runtime/failed-event-cycles.md",
+    "decision": "merge",
+    "destination": "rules/index",
+    "note": "R12 owns failures including stop exceptions and no rollback"
+  },
+  {
+    "path": "docs/runtime/processors-as-nodes.md",
+    "decision": "move",
+    "destination": "build/processors-as-nodes",
+    "note": "Public API only; avoid general composition equivalence"
+  },
+  {
+    "path": "docs/runtime/run-in-event-cycle.md",
+    "decision": "merge",
+    "destination": "run/events",
+    "note": "Host-action exception distinct from node exception"
+  },
+  {
+    "path": "docs/runtime/runtime-overview.md",
+    "decision": "merge",
+    "destination": "run/embedding",
+    "note": "Host boundary with links, not another conceptual model"
+  },
+  {
+    "path": "docs/how-to/audit-logging-dataflow.md",
+    "decision": "merge",
+    "destination": "observe/audit",
+    "note": "One capture/reading journey"
+  },
+  {
+    "path": "docs/how-to/binary-audit-logging.md",
+    "decision": "merge",
+    "destination": "observe/audit",
+    "note": "Format choice and performance caveats in one place"
+  },
+  {
+    "path": "docs/how-to/read-a-binary-audit-log.md",
+    "decision": "merge",
+    "destination": "observe/audit",
+    "note": "Reading procedure with reader version warning"
+  },
+  {
+    "path": "docs/how-to/monitoring-dataflow-runtime.md",
+    "decision": "merge",
+    "destination": "observe/audit",
+    "note": "Auditor configuration/limits; no verification claim"
+  },
+  {
+    "path": "docs/how-to/error-handling.md",
+    "decision": "merge",
+    "destination": "rules/index",
+    "note": "R12 plus links to diagnostics; no competing recovery contract"
+  },
+  {
+    "path": "docs/how-to/logging-setup.md",
+    "decision": "move",
+    "destination": "observe/logging",
+    "note": "Application logging separate from audit evidence"
+  },
+  {
+    "path": "docs/how-to/ml-inference-how-to.md",
+    "decision": "move",
+    "destination": "test/examples",
+    "note": "Retain versioned ML example; no determinism claim about models"
+  },
+  {
+    "path": "docs/how-to/replay-functionality.md",
+    "decision": "merge",
+    "destination": "run/state-replay",
+    "note": "Pin input/state/effect assumptions; no exact replay promise"
+  },
+  {
+    "path": "docs/how-to/state-and-recovery.md",
+    "decision": "rewrite",
+    "destination": "run/state-replay",
+    "note": "Remove stateless-graphs-by-design claim and qualify recovery"
+  },
+  {
+    "path": "docs/how-to/unit-testing-dataflow.md",
+    "decision": "rewrite",
+    "destination": "test/own-application",
+    "note": "Expected values independent of generated output"
+  },
+  {
+    "path": "docs/integration/dataflow-connector.md",
+    "decision": "merge",
+    "destination": "run/mongoose",
+    "note": "Boundary plus versioned external connector reference"
+  },
+  {
+    "path": "docs/example/event-feed-agent.md",
+    "decision": "merge",
+    "destination": "run/mongoose",
+    "note": "Feed implementation belongs to Mongoose; preserve deep-link route"
+  },
+  {
+    "path": "docs/example/examples.md",
+    "decision": "rewrite",
+    "destination": "test/examples",
+    "note": "Runnable catalogue, not duplicate prose"
+  },
+  {
+    "path": "docs/sample-apps/embedding-dataflow-file-feed-sink-demo.md",
+    "decision": "merge",
+    "destination": "run/embedding",
+    "note": "Embedding responsibilities; link server operations"
+  },
+  {
+    "path": "docs/spring-authoring.md",
+    "decision": "move",
+    "destination": "build/spring",
+    "note": "Keep an intentional pointer"
+  },
+  {
+    "path": "docs/design/generated-processor-runtime-gaps.md",
+    "decision": "rewrite",
+    "destination": "troubleshooting/generated-processor",
+    "note": "Keep user-visible symptom/fix only; no new implementation disclosure"
+  },
+  {
+    "path": "docs/run_local_guide.md",
+    "decision": "move",
+    "destination": "maintainers/docs",
+    "note": "Maintainer-only nav"
+  },
+  {
+    "path": "docs/not-used/examples/dataflow_pnl.md",
+    "decision": "remove",
+    "destination": "test/examples",
+    "note": "Retire stale duplicate; retain repository history"
+  },
+  {
+    "path": "docs/not-used/getting-started/10_minute_tutorial.md",
+    "decision": "remove",
+    "destination": "start/by-hand",
+    "note": "Retire competing first journey; redirect useful entry"
+  },
+  {
+    "path": "docs/not-used/overview/agentic_dataflows.md",
+    "decision": "remove",
+    "destination": "understand/fit",
+    "note": "Do not carry speculative or broad agent claims"
+  },
+  {
+    "path": "docs/not-used/overview/usecases.md",
+    "decision": "remove",
+    "destination": "understand/fit",
+    "note": "Retire duplicate positioning"
+  },
+  {
+    "path": "docs/not-used/reference/replay.md",
+    "decision": "remove",
+    "destination": "run/state-replay",
+    "note": "Retire duplicate replay contract"
+  },
+  {
+    "path": "docs/not-used/reference/runtime_library.md",
+    "decision": "remove",
+    "destination": "run/context",
+    "note": "Retire duplicate runtime reference"
+  },
+  {
+    "path": "docs/troubleshooting/compiler-diagnostics.md",
+    "decision": "merge",
+    "destination": "reference/diagnostics",
+    "note": "Single code index with individual code pages"
+  },
+  {
+    "path": "docs/troubleshooting/errors/index.md",
+    "decision": "merge",
+    "destination": "reference/diagnostics",
+    "note": "Unify duplicate diagnostic indexes"
+  },
+  {
+    "path": "docs/troubleshooting/troubleshooting_index.md",
+    "decision": "rewrite",
+    "destination": "troubleshooting/index",
+    "note": "Symptom routing only"
+  },
+  {
+    "path": "docs/release-notes/bom-1.0.94.md",
+    "decision": "move",
+    "destination": "releases/bom-1.0.94",
+    "note": "Preserve dated version history, not floating current macros"
+  },
+  {
+    "path": "docs/release-notes/compiler-1.0.93.md",
+    "decision": "move",
+    "destination": "releases/compiler-1.0.93",
+    "note": "Preserve dated version history, not floating current macros"
+  },
+  {
+    "path": "docs/release-notes/dsl-correctness.md",
+    "decision": "move",
+    "destination": "releases/dsl-correctness",
+    "note": "Preserve dated version history, not floating current macros"
+  },
+  {
+    "path": "docs/release-notes/index.md",
+    "decision": "move",
+    "destination": "releases/index",
+    "note": "Preserve dated version history, not floating current macros"
+  },
+  {
+    "path": "docs/release-notes/merge-and-flatmap.md",
+    "decision": "move",
+    "destination": "releases/merge-and-flatmap",
+    "note": "Preserve dated version history, not floating current macros"
+  },
+  {
+    "path": "docs/release-notes/runtime-1.1.6.md",
+    "decision": "move",
+    "destination": "releases/runtime-1.1.6",
+    "note": "Preserve dated version history, not floating current macros"
+  },
+  {
+    "path": "docs/release-notes/upgrade-1.2.0.md",
+    "decision": "move",
+    "destination": "releases/upgrade-1.2.0",
+    "note": "Preserve upgrade history; correct stale latest-BOM wording and link compatibility"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1001.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1001",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1002.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1002",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1005.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1005",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1007.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1007",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1008.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1008",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1009.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1009",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1021.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1021",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1022.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1022",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1023.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1023",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1024.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1024",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1030.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1030",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1031.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1031",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1032.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1032",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1048.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1048",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1050.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1050",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1051.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1051",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1053.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1053",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1054.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1054",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1055.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1055",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1056.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1056",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1057.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1057",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1058.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1058",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1059.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1059",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1060.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1060",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1061.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1061",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1062.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1062",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1063.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1063",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/FLX-1064.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/FLX-1064",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/SPRING_BEAN_NOT_SELECTED.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/SPRING_BEAN_NOT_SELECTED",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/SPRING_CONFIG_LOG_LEVEL_CONFLICT.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/SPRING_CONFIG_LOG_LEVEL_CONFLICT",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/SPRING_HANDLER_MISMATCH.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/SPRING_HANDLER_MISMATCH",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/SPRING_RECONCILE_CONFLICT.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/SPRING_RECONCILE_CONFLICT",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/SPRING_RECONCILE_WRONG_CONSTRUCT.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/SPRING_RECONCILE_WRONG_CONSTRUCT",
+    "note": "Keep code URL and anchor; verify against stated release"
+  },
+  {
+    "path": "docs/troubleshooting/errors/SPRING_UNDECLARED_SERVICE_CALLBACK.md",
+    "decision": "keep",
+    "destination": "troubleshooting/errors/SPRING_UNDECLARED_SERVICE_CALLBACK",
+    "note": "Keep code URL and anchor; verify against stated release"
+  }
+]

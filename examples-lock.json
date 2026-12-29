@@ -1,0 +1,32 @@
+{
+  "repository": "telaminai/fluxtion-examples",
+  "tag": "v1.2.0",
+  "runtime": "1.2.0",
+  "snapshot_commit": "b534cc639852c48d8db2e573740897a5bdae53a3",
+  "release_commit": "b534cc639852c48d8db2e573740897a5bdae53a3",
+  "mode": "release",
+  "source_root": "example-inputs/source",
+  "receipt": "example-inputs/test-receipt.json",
+  "repository_checkout": ".docs-examples",
+  "downloads": {
+    "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupBySample.java": "GroupBySample.java",
+    "reference/src/test/java/com/telamin/fluxtion/example/reference/GroupingExamplesTest.java": "GroupingExamplesTest.java",
+    "README.md": "README.txt",
+    "EXAMPLES.md": "EXAMPLES.txt"
+  },
+  "worked_example": {
+    "name": "GroupBySample",
+    "source": "reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/GroupBySample.java",
+    "test": "reference/src/test/java/com/telamin/fluxtion/example/reference/GroupingExamplesTest.java",
+    "method": "countResetsEachKey",
+    "source_region": "example-group-by-sample",
+    "command": "mvn -pl reference exec:java -Dexec.mainClass=com.telamin.fluxtion.example.reference.groupby.GroupBySample",
+    "test_command": "mvn -Pcheck-interpreted -pl reference -Dtest=GroupingExamplesTest#countResetsEachKey test",
+    "source_excerpt": [
+      5,
+      17
+    ]
+  },
+  "tag_local": true,
+  "tag_publication_verified": true
+}

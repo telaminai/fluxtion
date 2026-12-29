@@ -1,0 +1,8 @@
+# Optional local preview; plain mkdocs build uses the public configuration.
+INHERIT: mkdocs.yml
+site_url: http://127.0.0.1:8123/
+site_dir: site-preview
+extra:
+  generator: false
+  private_preview: true
+copyright: Private preview · Draft, not published

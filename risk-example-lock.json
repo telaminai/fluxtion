@@ -1,0 +1,43 @@
+{
+  "recorded_at": "2026-12-29T08:59:22Z",
+  "runtime": "1.2.0",
+  "compiler": "1.1.0",
+  "tests": 1,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "test": "demo.RiskTest#rules",
+  "files": {
+    "pom.xml": "071b436bf01de2df42d6b196ad25f6979d7ae8a87a58e83fa00dcce814df0205",
+    "src/main/java/demo/Price.java": "a86224b1315d00b187dafb98a4f19cb3cb4a0f43499c56fbd1dd9bd0edc4f1ad",
+    "src/main/java/demo/Position.java": "42bfae7988d63937443bfd8ed9edc084f89eb2475831fb71515ab9281d763c23",
+    "src/main/java/demo/Risk.java": "1c5c0b50c5f7c33f7f908616336a9c000043ff33b542299160a6a5a96a54781f",
+    "src/main/java/demo/Alert.java": "9b7535e595d9fc5e844afe7cefd5810f9d2d8a37b5ce7aa4c08174bed211f50a",
+    "src/main/java/demo/Tick.java": "bb7572d2334b30e2c1daaf4e58f8363e01542bd879ad2d6bf8cc5968cc403c88",
+    "src/main/java/demo/Trade.java": "a51c6504a60863fb2cbfbd379e385cfca844fe16f0740d3fd6544b67ca30e446",
+    "src/main/java/demo/Graph.java": "a53c93d95b2d603b2e446b6c57f309caa47b33fedee06bd9a652c9871be40f07",
+    "src/main/java/demo/Log.java": "1a58d689837cceeb6910ba883875bf986b2790f25d83bc29d105c087562e0724",
+    "src/test/java/demo/RiskTest.java": "6e22d8267c77b7dbd41e871827f3626d2f0c7d5673f38861d8812cf1acbfb163",
+    "src/main/java/demo/generated/RiskProcessor.java": "c860bc22545df726b79b4b0806a5110c08041671366db42a24a9ad350052d3f9",
+    "src/main/resources/demo/generated/RiskProcessor.graphml": "220890f24db5223c8ab36b7d22fa7d262feb59282400f33a08c0bddb2eb94c2c",
+    "src/main/resources/demo/generated/RiskProcessor.png": "e7742f3b45aa298a6d9d22173e9579a3e6e4dae48acbb8107b9c3a2570763f28"
+  },
+  "archive": "docs-site/assets/examples/risk-project.zip",
+  "archive_sha256": "68d51c0fc6d332487414973a348560f3c95a461a2f40dc1173b1ab4e8b8c0e0d",
+  "verification": {
+    "date": "2026-12-29",
+    "java": "21",
+    "command": "mvn -DskipFluxtion clean test",
+    "generation": "skipped",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "traces": [
+    "TRACE Tick[price=10.0] -> [price, risk, risk.after]",
+    "TRACE Trade[qty=5] -> [position, risk, risk.after]",
+    "TRACE Trade[qty=10] -> [position, risk, alert 150.0, risk.yes, risk.after]",
+    "TRACE Tick[price=10.0] -> [price]"
+  ]
+}

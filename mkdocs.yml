@@ -1,224 +1,46 @@
-site_name: Fluxtion continuous decisions
-site_description: continuous decisions library for Java
+site_name: Fluxtion
+site_description: Declare dependencies. Compile the calling order. Check the result.
 site_url: https://telaminai.github.io/fluxtion/
-repo_url: https://github.com/telaminai/fluxtion
-repo_name: telaminai/fluxtion
-edit_uri: edit/main/docs/
-
+docs_dir: docs-site
+site_dir: site
+use_directory_urls: true
 theme:
   name: material
+  custom_dir: overrides
+  logo: assets/mark.svg
+  favicon: assets/mark.svg
+  font: false
+  palette:
+    scheme: default
+    primary: custom
+    accent: custom
   features:
-    - navigation.instant
-    - navigation.tracking
-    - navigation.indexes
+    - navigation.tabs
     - navigation.sections
+    - navigation.top
+    - navigation.footer
     - content.code.copy
-    - content.action.edit
-    - content.tabs.link
     - search.suggest
     - search.highlight
-  palette:
-    - scheme: slate
-      primary: blue
-      accent: indigo
-
 markdown_extensions:
-  - pymdownx.superfences
-  - pymdownx.tabbed:
-      alternate_style: true
-  - admonition
-  - codehilite
-  - toc:
-      permalink: true
-  - pymdownx.superfences:
-      custom_fences:
-        - name: mermaid
-          class: mermaid
-          format: !!python/name:pymdownx.superfences.fence_code_format
-  - pymdownx.details
-  - pymdownx.tabbed
-  - pymdownx.critic
-  - pymdownx.snippets
-  - pymdownx.tasklist:
-      custom_checkbox: true
-  - pymdownx.highlight
-  - pymdownx.inlinehilite
-  - pymdownx.tilde
   - attr_list
   - tables
-
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - toc:
+      permalink: true
+hooks:
+  - scripts/example_hook.py
+  - scripts/redirect_hook.py
 plugins:
   - search
-  - mermaid2
-  - awesome-pages
-  - macros
-
+extra_css:
+  - assets/site.css
 extra:
-  social:
-    - icon: fontawesome/brands/github
-      link: https://github.com/telaminai
-  # Define variables here
-  fluxtion_src_runtime: https://github.com/telaminai/fluxtion/tree/main/fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime
-  # The builder API is public and lives in this repository; the compiler that consumes it is not,
-  # which is why there is no fluxtion_src_compiler - the six links that used it pointed nowhere.
-  fluxtion_src_builder: https://github.com/telaminai/fluxtion/tree/main/fluxtion-builder-api/src/main/java/com/telamin/fluxtion/builder
-  fluxtion_example_src: https://github.com/telaminai/fluxtion-examples/tree/main
-  # Single source of truth for the Fluxtion versions and notes shown in the docs and READMEs. Pages
-  # use the macros; README.md files and docs/claude.txt carry literal versions and generated note
-  # blocks stamped by `python3 scripts/check-doc-versions.py --write`. CI runs it without --write,
-  # so drift fails the build. Keep single-line values on one line (the script parses this block).
-  fluxtion_runtime_version: 1.2.0   # fluxtion-runtime, fluxtion-builder-api
-  fluxtion_builder_version: 1.1.0   # fluxtion-builder, fluxtion-starter-core
-  fluxtion_bom_version: 1.1.0      # fluxtion-bom
-  fluxtion_maven_plugin_version: 1.3.5   # com.telamin.fluxtion:fluxtion-maven-plugin (Maven Central)
-  fluxtion_repository: https://repo.repsy.io/mvn/fluxtion/fluxtion-public
-  # The managed compiler's public address: the default for sign-in and builds, so the docs name it only where a
-  # different compiler is discussed. Pages use the macro; README.md files and claude.txt carry it literally, and
-  # check-doc-versions.py fails on any other compiler.* address.
-  fluxtion_compiler_url: https://compiler.fluxtion-playground.dev
-  # Where a reader learns to sign in. The quickstart page also keeps the retired anchor
-  # #1-getting-an-api-key, because released builders print it; check-doc-versions.py checks both.
-  fluxtion_sign_in_how_to: https://telaminai.github.io/fluxtion/home/quickstart-aot/#1-sign-in-to-the-compiler
-  fluxtion_sign_in_line: >-
-    How to sign in: [Sign in to the compiler](https://telaminai.github.io/fluxtion/home/quickstart-aot/#1-sign-in-to-the-compiler).
-  # The two notes below are the same text the playground site shows (there without backticks);
-  # `check-doc-versions.py --online` compares them with the deployed llms.txt.
-  fluxtion_repository_note: >-
-    Current runtime, builder-api, builder, BOM and starter releases are published to the Fluxtion
-    public repository, https://repo.repsy.io/mvn/fluxtion/fluxtion-public - declare it. Maven Central
-    has only an outdated 1.0.9 runtime and builder and no BOM; the `fluxtion-maven-plugin` is
-    published to Maven Central.
-  # Verbatim the playground's REMOTE_BUILD_NOTE (fluxtion-web scripts/fluxtion-coordinates.mjs): plain text, no
-  # backticks, so the two sites stay identical. check-doc-versions.py --online compares them.
-  fluxtion_remote_build_note: >-
-    Building a graph (DataFlowBuilder...build(), interpret(), Fluxtion.compile* / compileAot or the
-    fluxtion-maven-plugin) uses the hosted Fluxtion compiler under your own compiler sign-in; the published
-    builder has no local generator. It sends the graph model, including node configuration values, but not your
-    source files or event data. Sign in once with mvn com.telamin.fluxtion:fluxtion-maven-plugin:login and approve
-    in your browser; Maven, Gradle, JBang and a plain main then find the saved sign-in. In CI, set
-    FLUXTION_API_TOKEN. Without a sign-in, a build that must generate stops before sending anything (FLX-1023).
-    A generated processor runs with fluxtion-runtime alone and makes no network call.
-  # Verbatim the playground's firstBuildNote (fluxtion-web scripts/fluxtion-coordinates.mjs): what the Java-authoring
-  # starter's first build and a graph change need, as plain third-person facts (no backticks). The login version is
-  # the starters' plugin pin, which is fluxtion_maven_plugin_version here; change both sites together.
-  fluxtion_first_build_note: >-
-    The Java-authoring starter ships the processor generated from its example graph, so a download builds and runs
-    without sign-in. Changing the graph regenerates the processor on the hosted Fluxtion compiler, which needs a
-    one-time compiler sign-in that the user approves in a browser: mvn
-    com.telamin.fluxtion:fluxtion-maven-plugin:1.3.5:login prints a link and a code to approve, then waits. Without a
-    sign-in that build stops before sending anything, with FLX-1022 (FLX-1023 for a direct DataFlowBuilder build).
-    Other templates and -DskipFluxtion do not avoid this: every Fluxtion graph is generated on the hosted compiler at
-    least once, the embedded starter builds its graph there at every start, and -DskipFluxtion skips generation,
-    leaving no processor for a changed graph.
-  fluxtion_javadoc: https://javadoc.io/doc/com.telamin.fluxtion/fluxtion-runtime/latest/index.html
-  release_date: "2026-06-16"
-
-not_in_nav: |
-  claude.txt
-
-
-nav:
-  - Home:
-      - Index: index.md
-
-
-  - Getting started:
-      - 1 minute quick start: home/quickstart-1-minute.md
-      - Quick start (Interpreted): home/quickstart.md
-      - Quick start (AOT): home/quickstart-aot.md
-      - Quick start (Maven): home/quickstart-maven.md
-      - Run Fluxtion in Mongoose: getting-started/run-fluxtion-in-mongoose.md
-      - Tutorials:
-        - Tutorial filer/map/groupBy: getting-started/tutorial-part-1.md
-        - Tutorial windows, aggregation and outputs: getting-started/tutorial-part-2.md
-        - Tutorial DSL and imperative: getting-started/tutorial-part-3.md
-        - Tutorial embed in microservice: getting-started/tutorial-part-4.md
-        - Tutorial poll feeds: getting-started/tutorial-part-5.md
-
-  - Concepts:
-      - Event-Oriented Programming: home/event-oriented-programming.md
-      - Why Fluxtion exists: home/why-fluxtion.md
-      - How events run: how-events-run.md
-      - Event Processor Model: reference/event-processor-model.md
-      - Execution model: home/execution-model.md
-      - Deterministic coordination: reference/deterministic-coordination.md
-      - Fluxtion with Mongoose: home/fluxtion-with-mongoose.md
-
-  - Fluxtion positioning:
-      - "FAQ: Common questions and tradeoffs": reference/faq.md
-      - Alternative comparisons: reference/alternative-comparisons.md
-      - Performance results: reference/performance.md
-      - Performance profiles: reference/performance-profiles.md
-      - FLXA binary audit format: reference/flxa-format.md
-      - "Release note: binary audit dictionary": reference/release-note-binary-audit-dictionary.md
-      - Tuning for lowest latency: reference/performance-tuning.md
-      - Audit latency harness: reference/audit-latency-harness.md
-
-  - Reference guide:
-      - Quick reference: reference/reference-documentation.md
-      - Glossary: reference/glossary.md
-      - Functional DSL Dataflow:
-          - DSL introduction: reference/functional/overview-functional.md
-          - DSL core: reference/functional/dataflow-functional-dsl.md
-          - DSL trigger control: reference/functional/trigger-control.md
-          - DSL aggregating: reference/functional/aggregating.md
-          - DSL windowing: reference/functional/windowing.md
-          - DSL groupBy: reference/functional/dataflow-functional-groupby-dsl.md
-          - DSL groupBy windowed: reference/functional/windowed-groupby.md
-          - DSL groupBy map/reduce: reference/functional/groupby-functional-support.md
-          - DSL groupBy joining: reference/functional/joining.md
-      - Imperative Dataflow:
-          - Imperative introduction: reference/imperative/overview-imperative.md
-          - Imperative subscribing: reference/imperative/basics.md
-          - Imperative filtering: reference/imperative/filtering.md
-          - Imperative triggering: reference/imperative/triggering.md
-          - Imperative callbacks: reference/imperative/callbacks.md
-          - Imperative trigger override: reference/imperative/trigger-reference.md
-          - Imperative advanced: reference/imperative/advanced.md
-          - Imperative lifecycle callbacks: reference/imperative/lifecycle-callbacks.md
-      - Combine DSL and imperative: reference/connecting-dsl-imperative.md
-      - SEP lifecycle: reference/sep-lifecycle.md
-      - Services:
-          - Service introduction: reference/service/introduction.md
-          - Service import: reference/service/service-registered.md
-          - Service export: reference/service/service-export.md
-      - Dataflow runtime:
-          - Runtime introduction: runtime/runtime-overview.md
-          - DataFlow context: runtime/dataflow-context.md
-          - Clocks and time: runtime/clocks-and-time.md
-          - Buffer and trigger: runtime/buffer-and-trigger.md
-          - Host code in an event cycle: runtime/run-in-event-cycle.md
-          - Failed event cycles: runtime/failed-event-cycles.md
-          - Processors as nodes: runtime/processors-as-nodes.md
-          - Console sink formatting: reference/console-sink-format.md
-      - API javadoc:
-          - Fluxtion-runtime: https://javadoc.io/doc/com.telamin.fluxtion/fluxtion-runtime/latest/index.html
-          - Fluxtion-builder: https://javadoc.io/doc/com.telamin.fluxtion/fluxtion-builder/latest/index.html
-      - Troubleshooting: troubleshooting/troubleshooting_index.md
-      - "Release notes: merge and flatMap": release-notes/merge-and-flatmap.md
-
-  - Examples and how-to:
-      - Example repo: example/examples.md
-      - How-to:
-          - Junit testing: how-to/unit-testing-dataflow.md
-          - Error handling: how-to/error-handling.md
-          - Creating an EventFeedAgent: example/event-feed-agent.md
-          - State and recovery: how-to/state-and-recovery.md
-          - Record and replay: how-to/replay-functionality.md
-          - Embedding ML models: how-to/ml-inference-how-to.md
-          - Monitoring and metrics: how-to/monitoring-dataflow-runtime.md
-          - Audit logging in DataFlow: how-to/audit-logging-dataflow.md
-          - Binary audit logging: how-to/binary-audit-logging.md
-          - Reading a binary audit log: how-to/read-a-binary-audit-log.md
-          - Log4j2 setup: how-to/logging-setup.md
-      - Integrations:
-        - DataFlow connector: integration/dataflow-connector.md
-      - Sample application: sample-apps/embedding-dataflow-file-feed-sink-demo.md
-
-  - Release notes:
-      - Release notes: release-notes/index.md
-      - Runtime 1.2.1: release-notes/runtime-1.2.1.md
-      - Upgrading to 1.2.0: release-notes/upgrade-1.2.0.md
-      - Runtime 1.1.6: release-notes/runtime-1.1.6.md
-      - Compiler 1.0.93: release-notes/compiler-1.0.93.md
-      - BOM 1.0.94: release-notes/bom-1.0.94.md
+  generator: false
+  private_preview: false
+copyright: Fluxtion
+nav: [{"Home": [{"Fluxtion: rules first": "index.md"}]}, {"From words to a system": "from-words-to-system.md"}, {"Start": [{"Start with Claude on a Mac": "start/with-claude.md"}, {"Start with Java and Maven": "start/by-hand.md"}, {"Licence and cost": "start/licence-and-cost.md"}]}, {"Understand": [{"Why Fluxtion": "understand/benefits.md"}, {"What Fluxtion does": "understand/what-fluxtion-does.md"}, {"Why let a compiler do it?": "understand/why-compile.md"}, {"Why AI fits": "understand/why-with-ai.md"}, {"When to use Fluxtion": "understand/fit.md"}, {"We build our own products with it: Mongoose and the Analyser": "understand/our-products.md"}]}, {"Rules": [{"The execution rules": "rules/index.md"}, {"Extensions to the core rules": "rules/extensions.md"}]}, {"Build": [{"Write your graph": [{"Four ways to write a graph": "build/index.md"}, {"Complete price and risk example": "build/risk-example.md"}, {"Author with AI": "build/with-ai.md"}, {"DSL": [{"Build a DataFlow": "build/dataflow.md"}, {"Group and aggregate": "build/groups.md"}, {"Windows and clocks": "build/windows.md"}, {"Trigger controls": "build/trigger-controls.md"}]}, {"Imperative: Java nodes": "build/nodes.md"}, {"Declarative: Spring XML": "build/spring.md"}, {"Mix them": "build/combine.md"}]}, {"Go further": [{"Choose a construct": "build/choose-a-construct.md"}, {"Services": "build/services.md"}, {"Processors as nodes": "build/processors-as-nodes.md"}, {"Supplier components": "build/vendor-components.md"}]}, {"Compile it": [{"Generate and reuse": "build/compile.md"}, {"Existing Maven project": "build/existing-maven.md"}, {"Compiler sign-in": "build/sign-in.md"}]}]}, {"Run": [{"Manage processor lifecycle": "run/lifecycle.md"}, {"Deliver and buffer events": "run/events.md"}, {"Use runtime context": "run/context.md"}, {"Host with Mongoose": "run/mongoose.md"}, {"Embed in an application": "run/embedding.md"}, {"State, restart and replay": "run/state-replay.md"}]}, {"Observe": [{"Write an audit log that people and AI can read": "observe/audit.md"}, {"Inspect a run with the Analyser": "observe/analyser.md"}, {"Configure application logging": "observe/logging.md"}]}, {"Test & learn": [{"Run the examples and tests": "test/examples.md"}, {"Test your own application": "test/own-application.md"}, {"Learn by asking": "learn/asking.md"}]}, {"Reference": [{"Annotation index": "reference/annotations.md"}, {"DataFlow API index": "reference/dataflow.md"}, {"Javadoc 1.2.0": "reference/javadoc.md"}, {"Compiler diagnostics": "reference/diagnostics.md"}, {"Console sink formatting": "reference/console.md"}, {"Glossary": "reference/glossary.md"}, {"Versions and compatibility": "reference/versions.md"}, {"Current limitations": "reference/limits.md"}, {"Find an answer": "reference/faq.md"}, {"Performance evidence": "reference/performance.md"}, {"Choose a performance profile": "reference/performance-profiles.md"}, {"Measure and tune your application": "reference/performance-tuning.md"}, {"Audit latency harness": "reference/audit-latency-harness.md"}, {"Binary audit format": "reference/flxa-format.md"}, {"Troubleshooting": "troubleshooting/index.md"}, {"Generated processor does not build or run": "troubleshooting/generated-processor.md"}, {"Maintain this documentation": "maintainers/docs.md"}, {"Compiler diagnostics": [{"FLX-1001": "troubleshooting/errors/FLX-1001.md"}, {"FLX-1002": "troubleshooting/errors/FLX-1002.md"}, {"FLX-1005": "troubleshooting/errors/FLX-1005.md"}, {"FLX-1007": "troubleshooting/errors/FLX-1007.md"}, {"FLX-1008": "troubleshooting/errors/FLX-1008.md"}, {"FLX-1009": "troubleshooting/errors/FLX-1009.md"}, {"FLX-1021": "troubleshooting/errors/FLX-1021.md"}, {"FLX-1022": "troubleshooting/errors/FLX-1022.md"}, {"FLX-1023": "troubleshooting/errors/FLX-1023.md"}, {"FLX-1024": "troubleshooting/errors/FLX-1024.md"}, {"FLX-1030": "troubleshooting/errors/FLX-1030.md"}, {"FLX-1031": "troubleshooting/errors/FLX-1031.md"}, {"FLX-1032": "troubleshooting/errors/FLX-1032.md"}, {"FLX-1048": "troubleshooting/errors/FLX-1048.md"}, {"FLX-1050": "troubleshooting/errors/FLX-1050.md"}, {"FLX-1051": "troubleshooting/errors/FLX-1051.md"}, {"FLX-1053": "troubleshooting/errors/FLX-1053.md"}, {"FLX-1054": "troubleshooting/errors/FLX-1054.md"}, {"FLX-1055": "troubleshooting/errors/FLX-1055.md"}, {"FLX-1056": "troubleshooting/errors/FLX-1056.md"}, {"FLX-1057": "troubleshooting/errors/FLX-1057.md"}, {"FLX-1058": "troubleshooting/errors/FLX-1058.md"}, {"FLX-1059": "troubleshooting/errors/FLX-1059.md"}, {"FLX-1060": "troubleshooting/errors/FLX-1060.md"}, {"FLX-1061": "troubleshooting/errors/FLX-1061.md"}, {"FLX-1062": "troubleshooting/errors/FLX-1062.md"}, {"FLX-1063": "troubleshooting/errors/FLX-1063.md"}, {"FLX-1064": "troubleshooting/errors/FLX-1064.md"}, {"SPRING_BEAN_NOT_SELECTED": "troubleshooting/errors/SPRING_BEAN_NOT_SELECTED.md"}, {"SPRING_CONFIG_LOG_LEVEL_CONFLICT": "troubleshooting/errors/SPRING_CONFIG_LOG_LEVEL_CONFLICT.md"}, {"SPRING_HANDLER_MISMATCH": "troubleshooting/errors/SPRING_HANDLER_MISMATCH.md"}, {"SPRING_RECONCILE_CONFLICT": "troubleshooting/errors/SPRING_RECONCILE_CONFLICT.md"}, {"SPRING_RECONCILE_WRONG_CONSTRUCT": "troubleshooting/errors/SPRING_RECONCILE_WRONG_CONSTRUCT.md"}, {"SPRING_UNDECLARED_SERVICE_CALLBACK": "troubleshooting/errors/SPRING_UNDECLARED_SERVICE_CALLBACK.md"}]}]}, {"Releases": [{"Release notes": "releases/index.md"}, {"Runtime 1.2.1: browser playground": "releases/runtime-1.2.1.md"}, {"Binary dictionary behaviour change": "releases/binary-audit-dictionary.md"}, {"Fluxtion BOM 1.0.94": "releases/bom-1.0.94.md"}, {"Fluxtion compiler 1.0.93": "releases/compiler-1.0.93.md"}, {"Release notes: DSL correctness fixes": "releases/dsl-correctness.md"}, {"Release notes: merge and flatMap ordering": "releases/merge-and-flatmap.md"}, {"Fluxtion runtime 1.1.6": "releases/runtime-1.1.6.md"}, {"Upgrading to runtime 1.2.0 and compiler 1.1.0": "releases/upgrade-1.2.0.md"}]}]

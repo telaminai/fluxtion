@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "source": {
+    "repository": "https://github.com/telaminai/fluxtion",
+    "ref": "v1.2.0",
+    "commit": "6eb4f2d49c523895f4973b8ccca2b3f37a8e1972",
+    "files": {
+      "fluxtion-builder-api/src/main/java/com/telamin/fluxtion/builder/DataFlowBuilder.java": "c8ef70fe8ce04eeec6272f6da1668b01229fbe65d320d98d3a1f391210201df9",
+      "fluxtion-builder-api/src/main/java/com/telamin/fluxtion/builder/flowfunction/AbstractFlowBuilder.java": "102ab5f46946080f4dfd8a238780027db47f369f88e5d329195efe8baa27d9e3",
+      "fluxtion-builder-api/src/main/java/com/telamin/fluxtion/builder/flowfunction/DoubleFlowBuilder.java": "eb91c5ed115f71b8ba6da433188ea65125a513b5d199a2d365c7088f1b184bb6",
+      "fluxtion-builder-api/src/main/java/com/telamin/fluxtion/builder/flowfunction/FlowBuilder.java": "e811227f6bccb54242e836c0217f9a3287ad49c44dbc4d92d70c01770d5bdc00",
+      "fluxtion-builder-api/src/main/java/com/telamin/fluxtion/builder/flowfunction/FlowDataSupplier.java": "1b54f686be3e0bbb66e154beb548fb624fe2575728df053aea69058efc9bf656",
+      "fluxtion-builder-api/src/main/java/com/telamin/fluxtion/builder/flowfunction/GroupByFlowBuilder.java": "d66bc46c85e3fc17580684cdd40574147fa0a4456f144001c004d58bff887239",
+      "fluxtion-builder-api/src/main/java/com/telamin/fluxtion/builder/flowfunction/IntFlowBuilder.java": "3b319e64139fcaaedbea9af7ec066cff4b7d4876e993f0ae9616806bf0edd875",
+      "fluxtion-builder-api/src/main/java/com/telamin/fluxtion/builder/flowfunction/JoinFlowBuilder.java": "fad65398895739cae3c396aac62d74059c5e2e6fa0699695a71816311754ba87",
+      "fluxtion-builder-api/src/main/java/com/telamin/fluxtion/builder/flowfunction/LongFlowBuilder.java": "84b1b422ef161295281a43b5dad04355bfc214b01a3f1038f83b2b4aff35382f",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/DataFlow.java": "ba0d4d851e42bab27befc0c01269f916e521efab0f9c55d11820791034331c64",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/AfterEvent.java": "c77efa056b67ebe3a4fe34564eb981a4e0bce0826e9116671cb61fc72c68cabe",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/AfterFailedEvent.java": "6fa444439baf4a4ed9988512863ab74aa63770b0aad9910550c1af1d14d6473b",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/AfterTrigger.java": "cba13be4c73d92bc66c9bf3227443243eeb451361f341cd3c7b69574e281b442",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/ExportService.java": "65fad944fd3c32bffb230690d4703a552d65e0407c66784108bfd453115b53df",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/FilterId.java": "2d6470b39c52af67f7d1080aa55cc1937c6dc770d8a70c82cc90adb077874286",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/FilterType.java": "3b4ec57ff30675e272ef147ade12d8f2566734085a824e7048c4980be2befbe7",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/FluxtionDataOnly.java": "923501669df162944e2fa1867c60f98d165bbaa9ad0c3895d8d423c95f560c4a",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/Initialise.java": "c9564a4b966301a530a537429c8bf059ddd1890f8d1561b4fb5b14e0fe326df1",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/NoPropagateFunction.java": "ca42f200dbddd5d7af0feb200793364438fdd58155bceffa20de8b5f69978255",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/NoTriggerReference.java": "ec6f8ca0dacb1aee844af6032dca3306f8770c37f50f2b299ef81612376f59fb",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/OnBatchEnd.java": "dc99ff71d98a155961efd46e78cc9f9a0e5c0c0a45c4d23f00374686079bd28d",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/OnBatchPause.java": "8b6846627a8e17602031010e33d9d8af77bc59fb92c3d228a11ab52cf62f94e6",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/OnEventHandler.java": "b7b9a9e390b2e9edfc6f71bc27febf43370bef246977e5c360b690ab642b8799",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/OnParentUpdate.java": "cce756d2fccc70f02fc443b8fee955c8e045aa9fb9b27bf72e746434f80a0fca",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/OnTrigger.java": "8308d24400be71034561be95585b102960d18f1ffe8a011b89565ae79ed309c5",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/PushReference.java": "f6692884c502a1610bed55eb551d48413911dc2e39b1bdf117daa44f7d19d519",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/Start.java": "1b895be71da2022e893d94f172df4747ea5cae2fad8f85c382a03158816d4155",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/StartComplete.java": "3b7dffbab4a73ffc8ed0def4be2f2283d99935188e8c373a4eeadd7be5750c37",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/Stop.java": "105aea4d2cd7b470267a3a1cc5daf3e27446447e0e2fb96aed2545a0c9625718",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/TearDown.java": "9c3ccf5e028bb39ba9dfb18b66972659a17c3ca53756495657a2e397fc068f86",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/TriggerEventOverride.java": "6dcb864b2baf4f3a9637f8776cfde5d8545ad9be4ba724cbfeda9cb97a37b9a1",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/builder/AssignToField.java": "bb8c2d1b1d4742f005edb0e836c965cc4bd721cf5ea5afc8ee947892fc55829e",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/builder/Config.java": "b574021bdff8cf07a7ed69427b1e13a11ececd28239e8928123e7bee1b47a4bd",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/builder/ConfigList.java": "da9ad5eaf8ef48087fb1e99ea0e7734be1ba118eefdc054adc05e3e20af47aa0",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/builder/ConfigVariable.java": "0a9ce38e751cc529cc595def3b06a0769c32edfc55b9268c81d0cce46f82405b",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/builder/ConfigVariableList.java": "1bfe0733842681325e4107968c92bbe068f10afcf241773b0ce9e67f281b4bb5",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/builder/ConstructorArg.java": "23a24241e40349cce1024fc6a551eb256d0931d057ccf7545cb73eb4aa03e022",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/builder/Disabled.java": "d359217964dbdb0375a531f94f731f3425bf4afbf6e3acd6d8beeb478535270c",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/builder/ExcludeNode.java": "9347b22fb8c4b6688fdcce27ead6582b1671e4dd63e894bbbc13430666acd8e8",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/builder/FluxtionIgnore.java": "1b27159fa60b369516e82633aad96ce7e9d8df13365ea185378f5893a787e2d7",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/builder/Inject.java": "ca908be26b466b5e13568e386766a2c04a54dd9a2cd9d361db938d4e2c370058",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/builder/SepNode.java": "4389a278bf41d1e52eeba20af0629a288de7bc20af5bd54a8d51fee651fa9747",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/feature/Experimental.java": "5f735ebd6199d92654168b1b184951be948865b353eb05f05e6a8b737770ec79",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/feature/Preview.java": "81581f2255e4f4a1f8c1fa026bec85262c83f7bbce9b845fc96c9fa8b8e5ec38",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/runtime/ServiceDeregistered.java": "f57da336bca9d03aa7d2164db835e440f4db6e5ef383e3bc061f44a6452bc4d9",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/annotations/runtime/ServiceRegistered.java": "778d6b37b07cd2befa19fee6c61629704f73c1a28eaee9b115a859a5488fb95f",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/flowfunction/helpers/Aggregates.java": "b6d24399135b936d288b35ccb5a90139eb1539a3bf8a90b184bebd87b3018e47",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/flowfunction/helpers/Collectors.java": "f979b4eabd1c3279c85b2a350e8857b722f4b67621d66bb66f46d681eded5a87",
+      "fluxtion-runtime/src/main/java/com/telamin/fluxtion/runtime/flowfunction/helpers/Predicates.java": "9829514cafdbb9db4189ee747fde817775ccabe1a40f22aab472a2bdd72ecfb4"
+    }
+  },
+  "artifacts": [
+    {
+      "artifact": "fluxtion-runtime",
+      "version": "1.2.0",
+      "url": "https://repo.repsy.io/mvn/fluxtion/fluxtion-public/com/telamin/fluxtion/fluxtion-runtime/1.2.0/fluxtion-runtime-1.2.0-javadoc.jar",
+      "sha256": "88300d09b83cdb2e2b1587646164b7be1d46648b6223ee93d5290b0241764f34",
+      "destination": "api/1.2.0/runtime",
+      "samples": [
+        "index.html",
+        "allclasses-index.html",
+        "com/telamin/fluxtion/runtime/DataFlow.html"
+      ]
+    },
+    {
+      "artifact": "fluxtion-builder-api",
+      "version": "1.2.0",
+      "url": "https://repo.repsy.io/mvn/fluxtion/fluxtion-public/com/telamin/fluxtion/fluxtion-builder-api/1.2.0/fluxtion-builder-api-1.2.0-javadoc.jar",
+      "sha256": "0094c1ed96f2b06bbfd826f92f40eca24abb0ba15311b8202bed67ccdae1f906",
+      "destination": "api/1.2.0/builder-api",
+      "samples": [
+        "index.html",
+        "allclasses-index.html",
+        "com/telamin/fluxtion/builder/DataFlowBuilder.html"
+      ]
+    }
+  ]
+}

@@ -205,10 +205,10 @@ That is the normal build step; no local generator is published. The processor th
 
 *   **Docs site**: [https://telaminai.github.io/fluxtion/](https://telaminai.github.io/fluxtion/)
 *   **Guides**:
-    *   [Why Fluxtion?](docs/home/why-fluxtion.md) - Deep dive into core concepts.
-    *   [Event Processor Model](docs/reference/event-processor-model.md) - Understanding the execution engine.
-    *   [Reference Guide](docs/reference/reference-documentation.md) - Complete DSL documentation.
-*   **Examples**: Check the `docs/example` folder for specific feature deep dives.
+    *   [Why Fluxtion?](docs-site/understand/benefits.md) - Deep dive into core concepts.
+    *   [Event Processor Model](docs-site/rules/index.md) - Understanding the execution engine.
+    *   [Reference Guide](docs-site/reference/dataflow.md) - Complete DSL documentation.
+*   **Examples**: See [the examples catalogue](docs-site/test/examples.md) for runnable examples and checks.
 *   **Build an application**: the [Java-authoring starter](https://fluxtion-playground.dev/start/scaffold?template=java-authoring)
     is the blank Java project: a Maven project with an empty graph to author in plain Java, whose processor runs in
     [Mongoose](https://github.com/telaminai/mongoose), the event server that supplies feeds, sinks, threads and admin
