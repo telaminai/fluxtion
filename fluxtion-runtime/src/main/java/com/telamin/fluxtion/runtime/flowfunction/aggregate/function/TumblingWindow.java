@@ -19,11 +19,29 @@ import com.telamin.fluxtion.runtime.flowfunction.function.AbstractFlowFunction;
 import com.telamin.fluxtion.runtime.partition.LambdaReflection.SerializableSupplier;
 import com.telamin.fluxtion.runtime.time.FixedRateTrigger;
 
+/**
+ * Aggregates its input into windows of a fixed duration and publishes each window's result when it closes.
+ *
+ * <p>A roll publishes the content of the window that closed. When the aggregate's result is its own container
+ * ({@link AggregateFlowFunction#resultIsOwnContainer()}), such as the list, set and top-N of {@code Collectors}, the
+ * window aggregates into two instances in turn, so the published object stays unchanged until the window's next roll
+ * publication and is reused for a later window after that. A sample taken by an update trigger is the open window's
+ * container and changes with the next input. Copy a published collection to keep it.
+ *
+ * <p>Any other aggregate is one instance for every window: a roll reads its result and resets it, so state it keeps
+ * across {@code reset()} carries over to the next window.
+ */
 public class TumblingWindow<T, R, S extends FlowFunction<T>, F extends AggregateFlowFunction<T, R, F>>
         extends AbstractFlowFunction<T, R, S> {
 
     private final SerializableSupplier<F> windowFunctionSupplier;
-    protected final transient F windowFunction;
+    /** The open window's aggregate. */
+    protected transient F windowFunction;
+    /**
+     * The aggregate of the window that closed last, for an aggregate whose result is its own container; it holds the
+     * published value until the next roll.
+     */
+    private transient F closedFunction;
     public FixedRateTrigger rollTrigger;
     private R value;
 
@@ -54,20 +72,39 @@ public class TumblingWindow<T, R, S extends FlowFunction<T>, F extends Aggregate
 
     @OnParentUpdate
     public void timeTriggerFired(FixedRateTrigger rollTrigger) {
-        if (rollTrigger.getTriggerCount() == 1) {
-            cacheWindowValue();
+        applyPendingReset();
+        if (!windowFunction.resultIsOwnContainer()) {
+            if (rollTrigger.getTriggerCount() == 1) {
+                cacheWindowValue();
+            }
+            publishOverrideTriggered |= !overridePublishTrigger & !overrideUpdateTrigger;
+            inputStreamTriggered_1 = true;
+            inputStreamTriggered = true;
+            windowFunction.reset();
+            if (rollTrigger.getTriggerCount() != 1) {
+                cacheWindowValue();
+            }
+            return;
         }
-        publishOverrideTriggered = !overridePublishTrigger & !overrideUpdateTrigger;
+        if (rollTrigger.getTriggerCount() != 1) {
+            // more than one period passed: the window that closed last is an empty one
+            windowFunction.reset();
+        }
+        cacheWindowValue();
+        publishOverrideTriggered |= !overridePublishTrigger & !overrideUpdateTrigger;
         inputStreamTriggered_1 = true;
         inputStreamTriggered = true;
+        // the published value may be the closed aggregate's own container, so the next window aggregates into the
+        // other one
+        F closed = windowFunction;
+        windowFunction = closedFunction == null ? windowFunctionSupplier.get() : closedFunction;
         windowFunction.reset();
-        if (rollTrigger.getTriggerCount() != 1) {
-            cacheWindowValue();
-        }
+        closedFunction = closed;
     }
 
     @OnParentUpdate
     public void inputUpdated(S inputEventStream) {
+        applyPendingReset();
         aggregateInputValue(inputEventStream);
         inputStreamTriggered_1 = false;
         inputStreamTriggered = false;
@@ -79,16 +116,34 @@ public class TumblingWindow<T, R, S extends FlowFunction<T>, F extends Aggregate
         cacheWindowValue();
     }
 
+    /**
+     * An update trigger samples the open window once every callback of the cycle has run, so the sample holds the cycle's input
+     * and roll whatever order the callbacks ran in.
+     */
     @OnTrigger
     public boolean triggered() {
+        if (overrideTriggered) {
+            cacheWindowValue();
+        }
         return fireEventUpdateNotification();
     }
 
     @Override
     protected void resetOperation() {
         windowFunction.reset();
-        rollTrigger.init();
         value = null;
+    }
+
+    /** The window's boundaries restart at the reset's time, in the reset's own cycle. */
+    @Override
+    protected void restartTimeGrid() {
+        rollTrigger.init();
+    }
+
+    /** Every input callback of this class applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
     }
 
     @Override
@@ -141,7 +196,7 @@ public class TumblingWindow<T, R, S extends FlowFunction<T>, F extends Aggregate
 
         @Override
         protected void resetOperation() {
-            // super clears windowFunction, rollTrigger and the base's shadowed `value`.
+            // super clears windowFunction and the base's shadowed `value`; the grid restarts in restartTimeGrid().
             super.resetOperation();
             // Back to the CONSTRUCTED state, which is what reset means here. Deliberately not a sentinel:
             // this 0 is the same 0 a freshly built window reports, and whether a primitive window should
@@ -195,7 +250,7 @@ public class TumblingWindow<T, R, S extends FlowFunction<T>, F extends Aggregate
 
         @Override
         protected void resetOperation() {
-            // super clears windowFunction, rollTrigger and the base's shadowed `value`.
+            // super clears windowFunction and the base's shadowed `value`; the grid restarts in restartTimeGrid().
             super.resetOperation();
             // Back to the CONSTRUCTED state, which is what reset means here. Deliberately not a sentinel:
             // this 0 is the same 0 a freshly built window reports, and whether a primitive window should
@@ -249,7 +304,7 @@ public class TumblingWindow<T, R, S extends FlowFunction<T>, F extends Aggregate
 
         @Override
         protected void resetOperation() {
-            // super clears windowFunction, rollTrigger and the base's shadowed `value`.
+            // super clears windowFunction and the base's shadowed `value`; the grid restarts in restartTimeGrid().
             super.resetOperation();
             // Back to the CONSTRUCTED state, which is what reset means here. Deliberately not a sentinel:
             // this 0 is the same 0 a freshly built window reports, and whether a primitive window should

@@ -51,6 +51,19 @@ public class StructuredLogRecord {
         return (String) map.get("event");
     }
 
+    /**
+     * The class name of the cause of the failed call that closed this record, or {@code null} for a record that is
+     * not marked {@code failed: true}.
+     */
+    public String getFailure() {
+        Object failed = map.get("failed");
+        if (!(Boolean.TRUE.equals(failed) || "true".equals(failed))) {
+            return null;
+        }
+        Object failure = map.get("failure");
+        return failure == null ? null : failure.toString();
+    }
+
     public List<Map> nodeLogs() {
         return (List<Map>) map.get("nodeLogs");
     }

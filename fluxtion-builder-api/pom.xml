@@ -5,7 +5,7 @@
     <parent>
         <groupId>com.telamin.fluxtion</groupId>
         <artifactId>fluxtion-parent</artifactId>
-        <version>1.1.7-SNAPSHOT</version>
+        <version>1.2.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>fluxtion-builder-api</artifactId>
@@ -28,6 +28,39 @@
                     <release combine.self="override" />
                 </configuration>
             </plugin>
+            <!--
+              As in fluxtion-runtime: the classes are compiled with -source/-target 1.8 against the build JDK's class
+              library, so a Java 9+ call compiles and then fails on Java 8 with NoSuchMethodError. This check fails
+              the build on any JDK call that is not in the Java 8 API.
+
+              com.sun.source is javac's tree API, used only by the annotation processors, which run inside javac,
+              where it is present (in Java 8, from the JDK's tools.jar); it is not part of the Java 8 SE API signature.
+            -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>animal-sniffer-maven-plugin</artifactId>
+                <version>1.24</version>
+                <executions>
+                    <execution>
+                        <id>check-java8-api</id>
+                        <phase>process-classes</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <signature>
+                                <groupId>org.codehaus.mojo.signature</groupId>
+                                <artifactId>java18</artifactId>
+                                <version>1.0</version>
+                            </signature>
+                            <ignores>
+                                <ignore>java.lang.invoke.MethodHandle</ignore>
+                                <ignore>com.sun.source.*</ignore>
+                            </ignores>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 
@@ -48,6 +81,12 @@
         <dependency>
             <groupId>com.fluxtion.csv-compiler</groupId>
             <artifactId>csv-compiler</artifactId>
+        </dependency>
+        <dependency>
+            <!-- tests read builder warnings from the log -->
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 </project>

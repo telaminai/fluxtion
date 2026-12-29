@@ -9,24 +9,96 @@ the engine does with a failed cycle, and what it deliberately does not do.
 
 When a node, a trigger, an event-end method, a lifecycle method, an exported service or a host action throws:
 
-1. **The exception propagates to the caller.** A generated processor rethrows the node's own exception. The
-   interpreted processor may wrap it, with the node's exception as the cause. If cleaning up the failed cycle also
+1. **The exception propagates to the caller.** A generated processor rethrows the node's own exception, including a
+   checked exception an exported service declares (see below). From compiler 1.1.0 an interpreted processor does
+   too, a checked exception thrown sneakily included; before, it threw the reflection wrapper
+   (`InvocationTargetException`, or `UndeclaredThrowableException` after an exported service call) with the node's
+   exception as the cause. If cleaning up the failed cycle also
    fails, the original exception is still the one thrown, and the cleanup failure is attached to it as a suppressed
    exception.
 2. **The failed cycle is closed.** The in-cycle flag is cleared. Dirty flags and fork tasks are reset. Every auditor
    with event receipt enabled gets `processingComplete`, so the audit record of the failed cycle is closed and the next
    cycle's record is its own.
-3. **What the failed cycle queued is discarded, not dispatched later.** This covers re-entrant events, callbacks, the
+3. **What the failed cycle queued is discarded, not dispatched later**, except the stops asked for (below). This covers
+   re-entrant events, callbacks, the
    remaining elements of a flat-map, and the **payloads** a callback node stored for its queued triggers. A later,
    successful cycle never receives a discarded payload. The discard runs after the close, so work queued while closing
    (for example by an `@AfterEvent` method after a failed `runInEventCycle` action) is discarded too.
-4. **Node state is not rolled back.** Whatever a node changed before the throw stays changed. Clearing the flag is not
+   A flow node's **trigger flags** go with the failed cycle too: an update, publish, publish-override or reset trigger
+   seen in the failed cycle, or a window's own roll in it, does not fire the next cycle. So a window that rolled in a
+   failed cycle never publishes that roll.
+   One thing a failed cycle queued is kept: a `stop()` a node asked for (see below).
+4. **Node state is not rolled back.** Whatever a node changed before the throw stays changed. A value a window
+   aggregated stays aggregated, and a reset owed by an earlier cycle that published stays owed. A reset takes effect
+   in the node's own trigger, so a reset requested in a cycle that failed before the node ran is dropped with the
+   cycle; the caller saw the exception. Clearing the flag is not
    a transaction. The engine only guarantees that the processor is not wedged and that nothing of the failed cycle
    runs later.
 5. **The host decides what happens next.** It can keep sending events, stop the processor, reset nodes, or rebuild
    the processor. The engine does not choose on the host's behalf, and a processor that keeps working after a caught
    exception is not a claim that continuing is safe for your graph. Catch inside the node if a failure must not end
    the cycle.
+
+### A stop asked for in a failed event
+
+Each failure drops the events still waiting, and keeps the stops. A node that calls its processor's `stop()` during an event asks for a stop that runs when the event is complete. If
+that event fails, or an event raised before the stop's turn fails, the stop still happens: the failed event is
+closed (its `@AfterFailedEvent` methods run and its record is closed as failed), the raised events are dropped, and
+the stop runs just as it would without the failure: once for each time it was asked for, each as its own call with
+its own audit record and `@AfterEvent`, and the events it raises are delivered. The order is the one without the
+failure: the queue keeps the stops still waiting, in their turn, and nothing else, so an event a stop raises at the
+back runs after the stops still waiting, and one raised to the front runs before them. Then the caller gets the
+original exception. If a stop throws too, that exception is added to the original one as suppressed, and the stops left still
+run. `start()`,
+`startComplete()` and `tearDown()` asked for in a failed event are dropped with the rest.
+
+```java
+public static class Guard {
+    @Inject
+    public EventDispatcher dispatcher;
+
+    @OnEventHandler
+    public boolean onOrder(Integer quantity) {
+        System.out.println("Guard.onOrder " + quantity);
+        if (quantity > 100) {
+            processor.stop();                                  // the processor this node is in
+            System.out.println("Guard asked for stop");
+            dispatcher.processAsNewEventCycle("raised");       // dropped: the event fails
+            throw new IllegalStateException("limit exceeded: " + quantity);
+        }
+        return true;
+    }
+
+    @OnEventHandler
+    public boolean onText(String text) {
+        System.out.println("Guard.onText " + text);
+        return true;
+    }
+
+    @AfterFailedEvent
+    public void afterFailedEvent() { System.out.println("Guard.afterFailedEvent"); }
+
+    @Stop
+    public void stop() { System.out.println("Guard.stop"); }
+
+    @AfterEvent
+    public void afterEvent() { System.out.println("Guard.afterEvent"); }
+}
+```
+
+After `init()` and `start()` (each runs `@AfterEvent`), `onEvent(500)`, the same in every form:
+
+```console
+Guard.afterEvent
+Guard.afterEvent
+-- onEvent(500)
+Guard.onOrder 500
+Guard asked for stop
+Guard.afterFailedEvent
+Guard.stop
+Guard.afterEvent
+caller caught limit exceeded: 500
+```
 
 ## Boundaries
 
@@ -35,21 +107,192 @@ When a node, a trigger, an event-end method, a lifecycle method, an exported ser
 | `onEvent`, typed `onEvent` entry points | The cycle fails as above. A queued item that throws while the queue drains fails the same cycle, and the rest of the queue is discarded. The clock's shared reading for the drain is restored. |
 | Exported service methods | The service call is a cycle of its own, and it fails as above. |
 | `start`, `startComplete`, `stop`, `batchPause`, `batchEnd` | These fail as above. Their audit prologue is inside the boundary. |
-| `runInEventCycle(auditEvent, action)` | A failed action has its queued work discarded. The cycle is still closed, so its record is complete. A throw while closing or draining after a successful action fails the cycle. The action's exception is the one the caller sees. |
+| `runInEventCycle(auditEvent, action)` | A failed action has its queued work discarded. The cycle is still closed as a completed one, so its record is complete: its `@AfterEvent` methods run and no failure hook does. A throw while closing or draining after a successful action fails the cycle. The action's exception is the one the caller sees. |
 | `bufferEvent` | A buffered handler that throws fails the **whole buffered batch**. Buffering ends, buffered dirty state is reset, the batch's queued work is discarded, and nothing of the batch is calculated later. Later `bufferEvent` / `triggerCalculation` calls start a new batch. The handlers of events buffered earlier in the batch **have already run** and changed node state, which is not rolled back: resubmitting the whole batch applies them twice. |
 | `triggerCalculation` | The calculation is a cycle of its own, and it fails as above. It does not run again on the next event. |
 | A buffered calculation flushed by `onEvent`, a service call or `runInEventCycle` | The flush fails as a `triggerCalculation` does. Its exception propagates from the call that flushed it, and that call's own event, service body or action is **not** run. The caller **cannot tell** this apart from a failure of its own work, so it cannot reliably decide to resubmit. When that matters, end each buffered batch with an explicit `triggerCalculation()`, so a calculation failure surfaces on its own. |
 
-**An exported service called from inside a cycle.** For example, a node calls another node's exported service while
-handling an event. That call is not refused, and it runs inline. Its close clears the in-cycle flag of the cycle it is
-nested in; this behaviour predates 1.1.3. If the nested call throws, it fails as a cycle: it discards the **enclosing**
-cycle's queued work and closes the enclosing record. Its exception then propagates through the calling node and fails
-the enclosing cycle too, unless that node catches it. Prefer raising an event over calling an exported service from
-inside a cycle.
+**An exported service called from inside a cycle (runtime 1.2.0).** For example, a node calls, through the processor,
+another node's exported service while handling an event, or an action passed to `runInEventCycle` calls one. From
+runtime 1.2.0 the call is refused before anything of it runs, in generated and interpreted processors alike. It throws
+`IllegalStateException` with the message "`<Interface>.<method>(<parameter types>)` (for example `Prices.set(int)`) called inside an event cycle of this processor; queue an event
+from the node instead, which runs after the current one, or call the other node directly if you hold a reference to it
+(an ordinary Java call, which does not trigger that node's dependants)". The exception fails the enclosing cycle unless
+the calling node catches it. Do what the message says:
+
+- queue an event from the node, through an injected `EventDispatcher` (see [DataFlow context](dataflow-context.md)); it is dispatched after the current
+  event, as a cycle of its own;
+- or, if the node holds a reference to the node that implements the service, call that method directly. It is an
+  ordinary Java call: it is not audited as a service call, and it does not trigger that node's dependants.
+
+A service of a **different** processor is not refused. Before runtime 1.2.0 such a call was not refused and ran inline;
+its close cleared the in-cycle flag of the cycle it was nested in, and if it threw it discarded the enclosing cycle's
+queued work and closed the enclosing record.
 
 **Proposed follow-up (not in 1.1.3):** wrap a flush failure in a distinguishable exception, for example
 `BufferedCalculationFailedException` with the calculation's exception as the cause, so a caller knows its own event,
 service body or action did not run.
+
+## Failure hooks: `@AfterFailedEvent` (runtime 1.2.0, unreleased)
+
+A node can declare a method that the processor calls when a call into it fails, before the exception leaves the call.
+It is generated only for a runtime that has the nested-processor API (`DataFlow.changedOnLastRun()`,
+`Auditor.processingFailed(Throwable)` and `@AfterFailedEvent`); on any other runtime the source is what it was before.
+
+```java
+public class PendingOrders {
+    private final List<Order> pending = new ArrayList<>();
+
+    @OnEventHandler
+    public boolean order(Order order) {
+        pending.add(order);
+        return true;
+    }
+
+    @AfterFailedEvent
+    public void clearPending(Throwable cause) {
+        pending.clear();   // safe to run more than once for one failure
+    }
+}
+```
+
+1. **Declaration.** A `public`, non-static, `void` method with no parameters or one `java.lang.Throwable` (the cause
+   can be an `Error`). Other shapes are refused at build time (FLX-1055). Several on one node run in a deterministic
+   order.
+2. **When.** A call into the processor fails: an event; an exported service call; `start`, `startComplete`, `stop`,
+   `batchPause`, `batchEnd`; `bufferEvent`, `triggerCalculation`; `runInEventCycle` when its close throws (an action
+   that throws is the host's failure, not a node's: the cycle closes as a completed one and no hook runs). `init()`
+   and `tearDown()` run no hooks.
+3. **Who.** Every declaring node of the processor, whether or not the failing cycle invoked it. A processor used as a
+   node is reached through its generated `afterFailedEvent(Throwable)`, so this includes every declaring node of every
+   nested processor at every depth.
+4. **Order and count.** Each failed call closes once. The processor whose call failed runs its hooks in reverse
+   topological order (dependants first, as `@AfterEvent`); a nested processor is one node of that order. A failure
+   inside a nested processor first fails that processor's call, which runs its hooks, then each enclosing call in turn,
+   each running all its hooks again. **A hook runs once for each failing processor that contains its node**: once for
+   a node of the outermost processor, twice for a node of a nested processor when the failure started there, three
+   times one level deeper. **Every hook must be safe to repeat.**
+5. **Timing.** Hooks; dirty-flag reset; audit close with the failure marker; queued work discarded. A hook of the
+   processor whose call failed sees the flags that cycle left; one reached through a nested processor's
+   `afterFailedEvent` sees that processor's flags as its own call left them. Events a hook raises on the closing
+   processor are discarded and its other entry points throw `IllegalStateException`; a call into another processor is
+   not prevented. Work queued before the failed call (after `init`, `tearDown` or outside any call) is discarded with
+   it, without a signal. The cause leaves the call after every hook returned.
+6. **Exceptions from hooks, traces and auditors** are added to the cause as suppressed (unless they are the cause) and
+   the next one runs; best effort: an exception with suppression disabled records none, and one instance thrown on
+   several failures collects entries from each. Hooks get the user's own exception (unwrapped from reflection envelopes
+   in the interpreter); the caller gets what it got before hooks existed. Publication from a hook is not refused: do
+   not publish.
+7. **A hook may assume** only that state is what the failing cycle left; nothing is undone. **Not covered:** a failure
+   during a commit built on hooks; output already sent; effects outside the graph; a failure inside a hook
+   (suppressed, not retried). If user code catches a nested processor's exception, that processor's hooks ran and the
+   enclosing processor's did not.
+8. **Targets and versions.** Compiled and interpreted alike; WASM as compiled; C++ refuses graphs that declare it
+   (FLX-1056). Use a builder and generator at least as new as the runtime; a builder that receives source lacking the
+   hooks refuses it (FLX-1058).
+
+On such a runtime the auditors close a failed call's record with `processingFailed(cause)`, and the audit record is
+marked failed (see the [audit format](../reference/flxa-format.md)). When the call failed before its event reached
+the event log (an auditor ahead of it threw), the failed record is still written; its `event` is
+`EventNotReceived`. For processors used as nodes of another
+processor, see [Processors as nodes](processors-as-nodes.md).
+
+## Finding where an event failed
+
+A node three levels down throws: `pricer` is a node of the processor `pricing`, which is a node of `book`, which is
+a node of the outer processor. Each processor has its own event audit.
+
+```java
+public static class Pricer {
+    @OnEventHandler
+    public boolean onPrice(Integer price) {
+        if (price < 0) {
+            throw new IllegalArgumentException("negative price " + price);
+        }
+        return true;
+    }
+
+    @AfterFailedEvent
+    public void afterFailedEvent() {
+        System.out.println("Pricer.afterFailedEvent");
+    }
+}
+
+public static class Step {          // a node of each outer level, triggered by the part below it
+    public Object below;
+    public Step() { }
+    public Step(Object below) { this.below = below; }
+
+    @OnTrigger
+    public boolean step() { return true; }
+}
+
+// pricing and book are generated ahead of time (for example by the build plugin), each from its own graph:
+//   pricing: c.addNode(new Pricer(), "pricer");                                  c.addEventAudit();
+//   book:    c.addNode(new Step(pricing), "bookStep"); c.addNode(pricing, "pricing"); c.addEventAudit();
+// and the outer processor holds book:
+config.addNode(new Step(book), "outerStep");
+config.addNode(book, "book");
+config.addEventAudit();
+```
+
+Each processor's audit sink prints the failure lines and node entries of a failed record; then
+`outer.onEvent(-5)`:
+
+```console
+Pricer.afterFailedEvent
+pricing record:
+    failed: true
+    failure: java.lang.IllegalArgumentException
+Pricer.afterFailedEvent
+book record:
+    failed: true
+    failure: java.lang.IllegalArgumentException
+Pricer.afterFailedEvent
+outer record:
+    failed: true
+    failure: java.lang.IllegalArgumentException
+caller caught java.lang.IllegalArgumentException: negative price -5
+```
+
+**What the caller gets.** The node's own exception, from the outermost call, in every generated form and
+interpreted. It is not wrapped, however deep the node is.
+
+**The failed record, tracing off.** Each processor writes its own record for the call it failed: `failed: true` and
+`failure:` with the exception's class. It names no node and no method, and holds no message; entries appear only for
+what nodes logged themselves (`auditLog.info(...)`). Note that `Pricer.afterFailedEvent` runs once per failing
+processor that contains it, three times here (see *Order and count* above).
+
+**With tracing on** (`addEventAudit(LogLevel.INFO)` in each graph), every call is an entry that names the node, the
+method and its annotation, written when the call starts. So **the last entry before the first `AfterFailedEvent`
+entry is the node and method that threw**. In an outer record that entry is the part, called through its `onEvent`:
+read the part's own record next, and so on down.
+
+```console
+Pricer.afterFailedEvent
+pricing record:
+    failed: true
+    failure: java.lang.IllegalArgumentException
+        - pricer: { thread: main, method: onPrice, annotation: OnEventHandler}
+        - pricer: { thread: main, method: afterFailedEvent, annotation: AfterFailedEvent}
+Pricer.afterFailedEvent
+book record:
+    failed: true
+    failure: java.lang.IllegalArgumentException
+        - pricing: { thread: main, method: onEvent, annotation: OnEventHandler}
+        - pricing: { thread: main, method: afterFailedEvent, annotation: AfterFailedEvent}
+Pricer.afterFailedEvent
+outer record:
+    failed: true
+    failure: java.lang.IllegalArgumentException
+        - book: { thread: main, method: onEvent, annotation: OnEventHandler}
+        - book: { thread: main, method: afterFailedEvent, annotation: AfterFailedEvent}
+caller caught java.lang.IllegalArgumentException: negative price -5
+```
+
+Here the outer record points at `book`, the `book` record at `pricing`, and the `pricing` record at `pricer.onPrice`.
+A record does not hold the path from the outer processor to the part; follow the node names from record to record.
+The event is the same in each (`eventToString` in the full record).
 
 ## Runtime floor and upgrading
 
@@ -102,7 +345,8 @@ unregisters from the previous dispatcher, so a node reused by another processor 
   middle of the call.
 - **Interpreted processor, exported services:** a checked exception thrown sneakily from an interpreted service call is
   now wrapped in `java.lang.reflect.UndeclaredThrowableException`, with the original as the cause. Generated processors
-  still rethrow it unwrapped.
+  still rethrow it unwrapped. From compiler 1.1.0 the interpreted processor rethrows it unwrapped too (see the policy
+  above).
 - **Buffering:** a failing `bufferEvent` ends the buffered batch, and a failing `triggerCalculation` is not retried on
   the next event.
 - **Callback payloads:** `CallBackNode` and `AbstractCallbackNode` payloads are discarded with a failed cycle
@@ -173,7 +417,32 @@ To keep an event's entries in one readable record, write them before the record 
 defined continuation format for late text output, with Analyser support, is planned as
 follow-up work.
 
-## Not covered
+## Checked exceptions from exported services (compiler 1.0.93, unreleased)
 
-The C++ target (`fluxtion-generator-cpp`) has its own queue guard and pending work. None of the above applies there
-yet.
+An exported service interface may declare checked exceptions, for example `void write(String line) throws
+IOException`. The generated method declares the same exceptions, and the interpreted processor's service declares them
+too. When the node throws one, the call fails as above and the caller receives the node's exception itself, on every
+target. Earlier compilers generated the method without the `throws` clause, so such a graph did not compile, and the
+interpreted processor wrapped the exception in `UndeclaredThrowableException`.
+
+A `throws` clause that names a type variable of the method, as in `<E extends Exception> void run() throws E`, is
+declared without the type variable: the generated method does not declare `E`, so it cannot name it. Classes in the
+same clause are still declared. A checked exception the node throws through the type variable still fails the call and
+reaches the caller; the interpreted processor wraps it, with the node's exception as the cause, as it does any checked
+exception the interface does not declare.
+
+## The C++ target
+
+The C++ target (`fluxtion-generator-cpp`) has **no failure path**, and nothing on this page applies to it. An exception
+that escapes a node of a C++ processor leaves the processor as the throw found it:
+
+- the in-cycle flag of its callback queue stays set, so work a node hands to the queue outside an event is queued, not
+  run;
+- the dirty flags set before the throw stay set, so the next event can trigger nodes it did not change;
+- the audit record of the failed event is neither closed nor published;
+- work queued during the failed event stays queued and runs when the next event drains the queue.
+
+Discard a C++ processor whose event threw, and create a new one, or catch inside the node so that nothing escapes it.
+Because there is no failure path, the C++ target refuses, with FLX-1056, a graph that declares an `@AfterFailedEvent`
+method or uses a processor as a node, since both depend on one. Generate such a graph for the Java or interpreted
+target.

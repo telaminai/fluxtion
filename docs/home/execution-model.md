@@ -24,8 +24,12 @@ In a spreadsheet, you don't tell the engine *how* to recompute; you just define 
 
 Fluxtion builds a **Specialist Execution Graph (SEG)** by analyzing your object graph at construction time. This pre-calculated dispatch logic provides several guarantees:
 
-- **Topological dispatch**: Nodes are invoked in a strict upstream-to-downstream order.
-- **At-most-once per node per event**: Each node is invoked at most once per event cycle, eliminating duplicate work and glitches.
+- **Topological dispatch**: Nodes are invoked in a strict upstream-to-downstream order. Between nodes that do not
+  depend on each other the build fixes one order and every form follows it; it is not promised and may change with any
+  build, so declare a reference if you need one. See [Order of nodes that do not depend on each other](../reference/imperative/triggering.md#order-of-nodes-that-do-not-depend-on-each-other).
+- **At-most-once per node per event**: Each handler and trigger method of a node is invoked at most once per event
+  cycle, however many parents changed, eliminating duplicate work and glitches. A method that is both an exported
+  method and a trigger runs at most once in each role.
 - **Incremental recomputation**: Only nodes connected to the executing root event handler are triggered. Unaffected subgraphs do not run.
 - **Deterministic order**: Repeated runs over the same graph and event sequence are bit-for-bit identical.
 
@@ -46,6 +50,42 @@ flowchart LR
     B --> C
     C --> D
 ```
+
+## The life of a single event
+
+One call of `onEvent(event)`, in order:
+
+1. **Waiting work first.** If buffered events wait for a calculation, that batch is finished first, as a call of its
+   own. If the processor is already handling an event (the call comes from a node, or from a `runInEventCycle`
+   action), the event is queued instead and step 6 runs it.
+2. **The audit record opens** for the event, and the clock takes the event's time.
+3. **Event-in phase, parents first.** Node by node in the graph's order:
+    - a node's `@OnParentUpdate` methods are told as soon as that parent has finished: guarded ones when the parent's
+      final answer was yes, `guarded = false` ones whenever it ran;
+    - its `@OnEventHandler` methods for the event run;
+    - its `@OnTrigger` methods run if a parent that can trigger it ran and said yes (`dirty = false`: said no).
+    A `true` (or a `void` method) means "I changed"; `false` stops the change there.
+4. **After-event phase, children first.** First each `@AfterTrigger` method that is due on a node that ran (by its
+   mode: `ALWAYS`, `TRIGGERED` or `NO_CHANGE`), then every `@AfterEvent` method. Every decision of the event has been
+   made by now, so this is the place for side effects that need the event's final state.
+5. **The audit record closes**, and the change flags are reset.
+6. **Raised events run.** Events raised during the event, and `stop()`, `start()`, `startComplete()` or `tearDown()`
+   called by a node, run now, one by one, each as an event of its own with its own record and its own after-event
+   phase.
+
+An event of a type no node handles runs nothing, not even `@AfterEvent`. If a node's method throws, the rest of the
+event is skipped, the `@AfterFailedEvent` methods run, the raised events are dropped (a requested `stop()` still runs)
+and the caller gets the node's exception; see [Failed event cycles](../runtime/failed-event-cycles.md).
+
+`init`, `start`, `startComplete`, `stop`, `tearDown`, `batchPause`, `batchEnd` and an exported service call each end
+with the same after-event phase. `@OnBatchEnd` runs only when the host calls `batchEnd()`, so it marks the end of a
+group of events the host chooses.
+
+Each step, with an example and its output:
+[How events run](../how-events-run.md),
+[callbacks](../reference/imperative/callbacks.md),
+[triggering](../reference/imperative/triggering.md),
+[buffering](../runtime/buffer-and-trigger.md).
 
 ## Interpreted vs Compiled graphs
 

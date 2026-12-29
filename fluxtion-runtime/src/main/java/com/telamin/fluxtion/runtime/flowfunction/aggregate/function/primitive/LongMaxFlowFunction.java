@@ -16,6 +16,10 @@ public class LongMaxFlowFunction extends AbstractLongFlowFunction<LongMaxFlowFun
 
     @Override
     public void combine(LongMaxFlowFunction add) {
+        if (add.reset) {
+            //an empty bucket holds no value
+            return;
+        }
         aggregateLong(add.getAsLong());
     }
 

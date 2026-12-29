@@ -17,6 +17,12 @@ import lombok.ToString;
 
 public class PeekFlowFunction<T, S extends FlowFunction<T>> extends AbstractFlowFunction<T, T, S> {
 
+    /** Every input callback this class declares or inherits applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
+    }
+
     @NoTriggerReference
     final SerializableConsumer<? super T> eventStreamConsumer;
     transient final String auditInfo;
@@ -38,15 +44,29 @@ public class PeekFlowFunction<T, S extends FlowFunction<T>> extends AbstractFlow
         auditInfo = methodReferenceInfo.getAuditName();
     }
 
+    /**
+     * Calls the consumer with the input's value and tells the steps after the tap; not before the input has a value,
+     * so a publish trigger that fires first passes nothing on.
+     */
     @OnTrigger
-    public void peek() {
+    public boolean peek() {
         auditLog.info("peekConsumer", auditInfo);
-        eventStreamConsumer.accept(get());
+        if (inputHasValue()) {
+            eventStreamConsumer.accept(get());
+            return true;
+        }
+        return false;
     }
 
     @Override
     public T get() {
         return getInputEventStream().get();
+    }
+
+    /** A tap passes its input on, so it has a value while its input has one. */
+    @Override
+    boolean hasValueNow() {
+        return inputHasValue();
     }
 
     @ToString

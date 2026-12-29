@@ -57,10 +57,11 @@ public class TimedSlidingWindow
 
     @OnParentUpdate
     public void timeTriggerFired(FixedRateTrigger rollTrigger) {
+        applyPendingReset();
         windowFunction.roll(rollTrigger.getTriggerCount());
         if (windowFunction.isAllBucketsFilled()) {
             cacheWindowValue();
-            publishOverrideTriggered = !overridePublishTrigger & !overrideUpdateTrigger;
+            publishOverrideTriggered |= !overridePublishTrigger & !overrideUpdateTrigger;
             inputStreamTriggered_1 = true;
             inputStreamTriggered = true;
         }
@@ -68,6 +69,7 @@ public class TimedSlidingWindow
 
     @OnParentUpdate
     public void inputUpdated(S inputEventStream) {
+        applyPendingReset();
         aggregateInputValue(inputEventStream);
         inputStreamTriggered_1 = false;
         inputStreamTriggered = false;
@@ -81,8 +83,19 @@ public class TimedSlidingWindow
     @Override
     protected void resetOperation() {
         windowFunction.init();
-        rollTrigger.init();
         value = null;
+    }
+
+    /** The window's boundaries restart at the reset's time, in the reset's own cycle. */
+    @Override
+    protected void restartTimeGrid() {
+        rollTrigger.init();
+    }
+
+    /** Every input callback of this class applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
     }
 
     @Override
@@ -118,6 +131,7 @@ public class TimedSlidingWindow
 
         @OnParentUpdate
         public void timeTriggerFired(FixedRateTrigger rollTrigger) {
+            applyPendingReset();
             intSlidingFunction.roll(rollTrigger.getTriggerCount());
             if (intSlidingFunction.isAllBucketsFilled()) {
                 cacheWindowValue();
@@ -135,7 +149,7 @@ public class TimedSlidingWindow
                 // which is why a tumbling window agreed across languages and a sliding one did not.
                 // Found by the C++ audit oracle: the C++ target implements the BASE semantics, so it
                 // published where Java stayed silent.
-                publishOverrideTriggered = !overridePublishTrigger & !overrideUpdateTrigger;
+                publishOverrideTriggered |= !overridePublishTrigger & !overrideUpdateTrigger;
                 inputStreamTriggered_1 = true;
                 inputStreamTriggered = true;
             }
@@ -162,7 +176,6 @@ public class TimedSlidingWindow
         @Override
         protected void resetOperation() {
             intSlidingFunction.init();
-            rollTrigger.init();
             value = 0;
         }
     }
@@ -194,6 +207,7 @@ public class TimedSlidingWindow
 
         @OnParentUpdate
         public void timeTriggerFired(FixedRateTrigger rollTrigger) {
+            applyPendingReset();
             intSlidingFunction.roll(rollTrigger.getTriggerCount());
             if (intSlidingFunction.isAllBucketsFilled()) {
                 cacheWindowValue();
@@ -211,7 +225,7 @@ public class TimedSlidingWindow
                 // which is why a tumbling window agreed across languages and a sliding one did not.
                 // Found by the C++ audit oracle: the C++ target implements the BASE semantics, so it
                 // published where Java stayed silent.
-                publishOverrideTriggered = !overridePublishTrigger & !overrideUpdateTrigger;
+                publishOverrideTriggered |= !overridePublishTrigger & !overrideUpdateTrigger;
                 inputStreamTriggered_1 = true;
                 inputStreamTriggered = true;
             }
@@ -238,7 +252,6 @@ public class TimedSlidingWindow
         @Override
         protected void resetOperation() {
             intSlidingFunction.init();
-            rollTrigger.init();
             value = Double.NaN;
         }
     }
@@ -270,6 +283,7 @@ public class TimedSlidingWindow
 
         @OnParentUpdate
         public void timeTriggerFired(FixedRateTrigger rollTrigger) {
+            applyPendingReset();
             intSlidingFunction.roll(rollTrigger.getTriggerCount());
             if (intSlidingFunction.isAllBucketsFilled()) {
                 cacheWindowValue();
@@ -287,7 +301,7 @@ public class TimedSlidingWindow
                 // which is why a tumbling window agreed across languages and a sliding one did not.
                 // Found by the C++ audit oracle: the C++ target implements the BASE semantics, so it
                 // published where Java stayed silent.
-                publishOverrideTriggered = !overridePublishTrigger & !overrideUpdateTrigger;
+                publishOverrideTriggered |= !overridePublishTrigger & !overrideUpdateTrigger;
                 inputStreamTriggered_1 = true;
                 inputStreamTriggered = true;
             }
@@ -314,7 +328,6 @@ public class TimedSlidingWindow
         @Override
         protected void resetOperation() {
             intSlidingFunction.init();
-            rollTrigger.init();
             value = 0;
         }
     }

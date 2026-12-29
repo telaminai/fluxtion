@@ -48,6 +48,8 @@ public class EventLogManager implements Auditor {
      * failed-cycle cleanup then publishes and clears as the explicit publication would have.
      */
     private boolean explicitPublicationPending;
+    /** Whether the current call's event reached this manager; cleared when the call's record is closed. */
+    private boolean callEventReceived;
     public boolean trace = false;
     public boolean printEventToString = true;
     public boolean printThreadName = true;
@@ -249,6 +251,12 @@ public class EventLogManager implements Auditor {
         }
     }
 
+    /** The direction turns: the record starts a new node entry at the next value written (see {@link Auditor#unwindStarted()}). */
+    @Override
+    public void unwindStarted() {
+        logRecord.unwindStarted();
+    }
+
     @OnEventHandler(propagate = false)
     public void calculationLogConfig(EventLogControlEvent newConfig) {
         if (newConfig.getLogRecordProcessor() != null) {
@@ -338,9 +346,43 @@ public class EventLogManager implements Auditor {
         return logRecord.toString();
     }
 
+    /**
+     * Closes the record of a failed call: the record is marked failed with the cause's class name (text: the
+     * {@code failed} and {@code failure} header lines; binary: a FAILURE entry under {@code _cycle}), then closed as
+     * {@link #processingComplete()} closes it, so it is published even when no node logged at the current level.
+     * Content already published in the call ({@code publishLastRecord}) is not marked afterwards.
+     */
+    @Override
+    public void processingFailed(Throwable cause) {
+        if (!callEventReceived && !logRecord.hasContent()) {
+            // the call failed before its event reached this manager (an auditor ahead of it threw): the record opens
+            // here, with an event that says so, so the failure is still recorded
+            logRecord.triggerObject(EventNotReceived.INSTANCE);
+        }
+        logRecord.failed(cause == null ? null : cause.getClass().getName());
+        processingComplete();
+    }
+
+    /**
+     * The event of a record opened by a failed call whose event never reached the event log: the record's header names
+     * this class.
+     */
+    public static final class EventNotReceived {
+        static final EventNotReceived INSTANCE = new EventNotReceived();
+
+        private EventNotReceived() {
+        }
+
+        @Override
+        public String toString() {
+            return "the call failed before its event reached the event log";
+        }
+    }
+
     @Override
     public void processingComplete() {
         if (cycleComplete && (logRecord.terminated || !logRecord.hasContent())) {
+            callEventReceived = false;
             return;
         }
         // Content written after a publication (publishLastRecord mid-cycle, or a record kept by
@@ -360,6 +402,7 @@ public class EventLogManager implements Auditor {
         // Once published, a later cleanup call must not close/publish the cleared buffer;
         // anything written after publication (publishLastRecord mid-cycle) is still closed here.
         cycleComplete = true;
+        callEventReceived = false;
     }
 
     /**
@@ -390,6 +433,7 @@ public class EventLogManager implements Auditor {
     @Override
     public void init() {
         cycleComplete = false;
+        callEventReceived = false;
         logRecord = binaryRecord ? new BinaryLogRecord(clock) : new LogRecord(clock);
         logRecord.printEventToString(printEventToString);
         logRecord.setPrintThreadName(printThreadName);
@@ -399,17 +443,33 @@ public class EventLogManager implements Auditor {
         clearAfterPublish = true;
     }
 
+    /**
+     * A buffered event arrives while the previous buffered event's record is still open, because the batch completes
+     * only when it is calculated. That record is closed first, so each buffered event gets its own well-formed record
+     * and the calculation is logged in the last one. A record already terminated, by a close or an explicit
+     * publication whose listener failed, is left to the retry rules of {@link #processingComplete()}.
+     */
+    private void closeBufferedRecord() {
+        if (!cycleComplete && !explicitPublicationPending && !logRecord.terminated && logRecord.hasContent()) {
+            processingComplete();
+        }
+    }
+
     @Override
     public void eventReceived(Event triggerEvent) {
+        closeBufferedRecord();
         cycleComplete = false;
         explicitPublicationPending = false;
+        callEventReceived = true;
         logRecord.triggerEvent(triggerEvent);
     }
 
     @Override
     public void eventReceived(Object triggerEvent) {
+        closeBufferedRecord();
         cycleComplete = false;
         explicitPublicationPending = false;
+        callEventReceived = true;
         logRecord.triggerObject(triggerEvent);
     }
 

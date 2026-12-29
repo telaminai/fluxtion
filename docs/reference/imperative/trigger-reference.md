@@ -3,7 +3,11 @@
 
 ## No propagate event handler
 An event handler method can prevent its method triggering a notification by setting the propagate attribute to false 
-on any event handler annotation, `@OnEventHandler(propagate = false)`
+on any event handler annotation, `@OnEventHandler(propagate = false)`. The method still runs and its node counts as
+having run, but its answer is ignored: it triggers no child, tells no `@OnParentUpdate` listener, and counts as neither
+yes nor no for `@AfterTrigger` (a default `ALWAYS` method runs, `TRIGGERED` and `NO_CHANGE` methods do not). An
+exported method marked `@NoPropagateFunction`, or a service exported with `@ExportService(propagate = false)`, behaves
+the same way. See [Guarded and unguarded](triggering.md#guarded-and-unguarded) for an example.
 
 See sample - [NoPropagateHandler.java]({{fluxtion_example_src}}/reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggeroverride/NoPropagateHandler.java)
 
@@ -59,35 +63,39 @@ MyNode::handleIntEvent received:200
 
 ## No trigger reference
 A child can isolate itself from a parent's event notification by marking the reference with a `@NoTriggerReference`
-annotation. This will stop the onTrigger method from firing even when the parent has triggered.
-
-See sample - [NoPropagateHandler.java]({{fluxtion_example_src}}/reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggeroverride/NoPropagateHandler.java)
+annotation. This will stop the onTrigger method from firing even when the parent has triggered. The reference still
+orders the two nodes: the parent runs first.
 
 ```java
-public class NoPropagateHandler {
+public class NoTriggerReference {
     public static class MyNode {
         @OnEventHandler
         public boolean handleStringEvent(String stringToProcess) {
             System.out.println("MyNode::handleStringEvent received:" + stringToProcess);
             return true;
         }
+    }
 
-        @OnEventHandler(propagate = false)
+    public static class MyNode2 {
+        @OnEventHandler
         public boolean handleIntEvent(int intToProcess) {
-            System.out.println("MyNode::handleIntEvent received:" + intToProcess);
+            System.out.println("MyNode2::handleIntEvent received:" + intToProcess);
             return true;
         }
     }
 
     public static class Child {
         private final MyNode myNode;
+        @NoTriggerReference
+        private final MyNode2 myNode2;
 
-        public Child(MyNode myNode) {
+        public Child(MyNode myNode, MyNode2 myNode2) {
             this.myNode = myNode;
+            this.myNode2 = myNode2;
         }
 
         @OnTrigger
-        public boolean triggered(){
+        public boolean triggered() {
             System.out.println("Child:triggered");
             return true;
         }
@@ -95,7 +103,7 @@ public class NoPropagateHandler {
 
     public static void main(String[] args) {
         var processor = DataFlowBuilder
-                .subscribeToNode(new Child(new MyNode()))
+                .subscribeToNode(new Child(new MyNode(), new MyNode2()))
                 .build();
 
         processor.onEvent("test");
@@ -178,7 +186,10 @@ Child:triggered
 
 ## Non-dirty triggering
 The condition that causes a trigger callback to fire can be inverted so that an indication of no change from the parent
-will cause the trigger to fire.
+will cause the trigger to fire. `@OnTrigger(dirty = false)` runs when at least one parent that can trigger the node ran
+and said no. A parent that did not run, or whose method does not propagate, does not count, and a yes from another
+parent neither runs it nor stops it. A node can have both kinds; see
+[Both kinds of trigger on one node](triggering.md#both-kinds-of-trigger-on-one-node).
 
 See sample - [InvertDirtyTrigger.java]({{fluxtion_example_src}}/reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/triggeroverride/InvertDirtyTrigger.java)
 
@@ -224,13 +235,11 @@ public class InvertDirtyTrigger {
 
     public static void main(String[] args) {
         MyNode myNode = new MyNode();
-        DataFlowBuilder.subscribeToNode(new Child(myNode)).build();
+        DataFlowBuilder.subscribeToNode(new Child(myNode));
         var processor = DataFlowBuilder
-                .subscribeToNode( new NonDirtyChild(myNode))
+                .subscribeToNode(new NonDirtyChild(myNode))
                 .build();
 
-        processor.onEvent("test");
-        System.out.println();
         processor.onEvent(200);
         System.out.println();
         processor.onEvent(50);
@@ -303,10 +312,10 @@ public class PushTrigger {
 Output
 ```console
 MyNode::handleStringEvent PUSH - test 1
-PushTarget::onTrigger ->  myValue:'PUSH - test 1'
+PushTarget::onTrigger -> myValue:'PUSH - test 1'
 
 MyNode::handleStringEvent ignore me - XXXXX
 
 MyNode::handleStringEvent PUSH - test 2
-PushTarget::onTrigger ->  myValue:'PUSH - test 2'
+PushTarget::onTrigger -> myValue:'PUSH - test 2'
 ```

@@ -72,7 +72,7 @@ public class FlxaConformanceTest {
                     + "treat the diff as a FORMAT change to be specified, not a file to be refreshed",
                     FlxaConformanceCorpus.generate(name), FlxaConformanceCorpus.committed(name));
         }
-        assertEquals("the set is the published artefact; add a fixture here AND a test below", 26,
+        assertEquals("the set is the published artefact; add a fixture here AND a test below", 27,
                 FlxaConformanceCorpus.names().size());
     }
 
@@ -311,6 +311,20 @@ public class FlxaConformanceTest {
         Recording r = read("f25-no-end-time");
         assertTrue(r.records.get(0), r.records.get(0).contains(" end=0 "));
         assertTrue("logTime is still a reading", r.records.get(0).contains(" log=1700000000000 "));
+    }
+
+    @Test
+    public void f27_failedCycle_theFailureEntryNamesTheClass_andTheNextRecordHasNone() throws IOException {
+        Recording r = read("f27-failed-cycle");
+        assertEquals(2, r.records.size());
+        assertEquals(Arrays.asList(
+                "pricer.price tag=1 1.25",
+                "_cycle.failure tag=10 java.lang.IllegalStateException",
+                "pricer.price tag=1 2.5"), r.entries);
+        assertTrue(r.records.get(0), r.records.get(0).endsWith("n=2"));
+        assertTrue(r.records.get(1), r.records.get(1).endsWith("n=1"));
+        assertEquals(0, result("f27-failed-cycle").unresolvedIds);
+        assertTrue(BinaryRecordDecoder.knownTag(BinaryRecordDecoder.TAG_FAILURE));
     }
 
     @Test

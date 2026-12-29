@@ -82,6 +82,12 @@ public class RankedTopNFlowFunction<T>
         return false;
     }
 
+    /** The result is this aggregate's own list, emptied by {@code reset()}. */
+    @Override
+    public boolean resultIsOwnContainer() {
+        return true;
+    }
+
     @Override
     public List<T> get() {
         return top;

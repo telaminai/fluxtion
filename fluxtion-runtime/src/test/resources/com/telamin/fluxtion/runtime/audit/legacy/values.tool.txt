@@ -1,0 +1,133 @@
+--- stdout
+eventLogRecord: 
+    textEncoding: QUOTED_SCALARS
+    eventTime: 1700000000000
+    logTime: 1700000000000
+    event: java.lang.String
+    nodeLogs: 
+        - boxed: { anInteger: 42}
+        - boxed: { anIntegerMin: -2147483648}
+        - boxed: { aLong: -7}
+        - boxed: { aLongMax: 9223372036854775807}
+        - boxed: { aLongMin: -9223372036854775808}
+        - boxed: { aLongPast2pow53: 9007199254740993}
+        - boxed: { aShort: -5}
+        - boxed: { aByte: 127}
+        - boxed: { aDouble: 3.4}
+        - boxed: { aDoubleNaN: NaN}
+        - boxed: { aDoubleInf: Infinity}
+        - boxed: { aDoubleNegInf: -Infinity}
+        - boxed: { aDoubleNegZero: -0.0}
+        - boxed: { aDoubleMinSub: 4.9E-324}
+        - boxed: { aDoubleBig: 1.0E300}
+        - boxed: { aFloat: 1.1}
+        - boxed: { aFloatNaN: NaN}
+        - boxed: { aFloatMax: 3.4028235E38}
+        - boxed: { aBooleanTrue: true}
+        - boxed: { aBooleanFalse: false}
+        - boxed: { aCharacter: x}
+        - boxed: { aCharacterDigit: 7}
+        - boxed: { aCharacterColon: ":"}
+        - boxed: { aCharacterQuote: "\x22"}
+        - boxed: { aCharacterSpace: " "}
+        - boxed: { aCharacterHighSurrogate: "?"}
+        - boxed: { aCharacterNonAscii: é}
+        - boxed: { anAtomicLong: 5}
+        - boxed: { anAtomicInteger: -3}
+        - boxed: { aBigDecimal: 1.10}
+        - boxed: { aBigInteger: 123456789012345678901234567890}
+        - boxed: { anEnum: SECONDS}
+        - boxed: { anEnumWithToString: "side: buy"}
+        - boxed: { aNull: null}
+    endTime: 1700000000001
+
+eventLogRecord: 
+    textEncoding: QUOTED_SCALARS
+    eventTime: 1700000000002
+    logTime: 1700000000002
+    event: java.lang.String
+    nodeLogs: 
+        - text: { equalValue: same}
+        - text: { equalObject: 2.5}
+        - text: { differentValue: v0}
+        - text: { runtimeKey: 0}
+        - text: { equalValue: same}
+        - text: { equalObject: 2.5}
+        - text: { differentValue: v1}
+        - text: { runtimeKey: 1}
+        - text: { equalValue: same}
+        - text: { equalObject: 2.5}
+        - text: { differentValue: v2}
+        - text: { runtimeKey: 2}
+        - text: { builder: sb1}
+        - text: { empty: ""}
+        - text: { nonAscii: café 😀}
+    endTime: 1700000000003
+
+eventLogRecord: 
+    textEncoding: QUOTED_SCALARS
+    eventTime: 1700000000004
+    logTime: 1700000000004
+    event: java.lang.String
+    nodeLogs: 
+        - boxed: { anInteger: 42}
+        - boxed: { anIntegerMin: -2147483648}
+        - boxed: { aLong: -7}
+        - boxed: { aLongMax: 9223372036854775807}
+        - boxed: { aLongMin: -9223372036854775808}
+        - boxed: { aLongPast2pow53: 9007199254740993}
+        - boxed: { aShort: -5}
+        - boxed: { aByte: 127}
+        - boxed: { aDouble: 3.4}
+        - boxed: { aDoubleNaN: NaN}
+        - boxed: { aDoubleInf: Infinity}
+        - boxed: { aDoubleNegInf: -Infinity}
+        - boxed: { aDoubleNegZero: -0.0}
+        - boxed: { aDoubleMinSub: 4.9E-324}
+        - boxed: { aDoubleBig: 1.0E300}
+        - boxed: { aFloat: 1.1}
+        - boxed: { aFloatNaN: NaN}
+        - boxed: { aFloatMax: 3.4028235E38}
+        - boxed: { aBooleanTrue: true}
+        - boxed: { aBooleanFalse: false}
+        - boxed: { aCharacter: x}
+        - boxed: { aCharacterDigit: 7}
+        - boxed: { aCharacterColon: ":"}
+        - boxed: { aCharacterQuote: "\x22"}
+        - boxed: { aCharacterSpace: " "}
+        - boxed: { aCharacterHighSurrogate: "?"}
+        - boxed: { aCharacterNonAscii: é}
+        - boxed: { anAtomicLong: 5}
+        - boxed: { anAtomicInteger: -3}
+        - boxed: { aBigDecimal: 1.10}
+        - boxed: { aBigInteger: 123456789012345678901234567890}
+        - boxed: { anEnum: SECONDS}
+        - boxed: { anEnumWithToString: "side: buy"}
+        - boxed: { aNull: null}
+    endTime: 1700000000005
+
+eventLogRecord: 
+    textEncoding: QUOTED_SCALARS
+    eventTime: 1700000000006
+    logTime: 1700000000006
+    event: java.lang.String
+    nodeLogs: 
+        - text: { equalValue: same}
+        - text: { equalObject: 2.5}
+        - text: { differentValue: v0}
+        - text: { runtimeKey: 0}
+        - text: { equalValue: same}
+        - text: { equalObject: 2.5}
+        - text: { differentValue: v1}
+        - text: { runtimeKey: 1}
+        - text: { equalValue: same}
+        - text: { equalObject: 2.5}
+        - text: { differentValue: v2}
+        - text: { runtimeKey: 2}
+        - text: { builder: sb1}
+        - text: { empty: ""}
+        - text: { nonAscii: café 😀}
+    endTime: 1700000000007
+
+--- stderr
+--- exit 0

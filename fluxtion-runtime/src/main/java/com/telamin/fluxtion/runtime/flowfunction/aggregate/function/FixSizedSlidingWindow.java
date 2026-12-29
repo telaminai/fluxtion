@@ -36,6 +36,7 @@ public class FixSizedSlidingWindow
         this.windowFunctionSupplier = windowFunctionSupplier;
         this.buckets = buckets;
         this.windowFunction = new BucketedSlidingWindow<>(windowFunctionSupplier, buckets);
+        this.windowFunction.refillAfterInit();
     }
 
     @Override
@@ -52,7 +53,7 @@ public class FixSizedSlidingWindow
         windowFunction.roll();
         if (windowFunction.isAllBucketsFilled()) {
             cacheWindowValue();
-            publishOverrideTriggered = !overridePublishTrigger & !overrideUpdateTrigger;
+            publishOverrideTriggered |= !overridePublishTrigger & !overrideUpdateTrigger;
             inputStreamTriggered_1 = true;
             inputStreamTriggered = true;
         }
@@ -60,6 +61,7 @@ public class FixSizedSlidingWindow
 
     @OnParentUpdate
     public void inputUpdated(S inputEventStream) {
+        applyPendingReset();
         aggregateInputValue(inputEventStream);
         inputStreamTriggered_1 = false;
         inputStreamTriggered = false;
@@ -70,6 +72,22 @@ public class FixSizedSlidingWindow
         return fireEventUpdateNotification();
     }
 
+    /**
+     * A count window that is not full publishes nothing, whatever asks it to: input, a reset, or a publish or
+     * update trigger. It is not full before its first fill and after every reset until it holds as many new values
+     * as its size. The superclass check runs first in every case, so this cycle's trigger flags are consumed even
+     * when the publication is held back, and cannot fire a later cycle.
+     */
+    @Override
+    protected boolean fireEventUpdateNotification() {
+        boolean fire = super.fireEventUpdateNotification();
+        return fire && isWindowFull();
+    }
+
+    boolean isWindowFull() {
+        return windowFunction.isAllBucketsFilled();
+    }
+
     @Override
     protected void resetOperation() {
         windowFunction.init();
@@ -78,6 +96,12 @@ public class FixSizedSlidingWindow
 
     @Override
     public boolean isStatefulFunction() {
+        return true;
+    }
+
+    /** Every input callback of this class applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
         return true;
     }
 
@@ -94,10 +118,12 @@ public class FixSizedSlidingWindow
                 int buckets) {
             super(inputEventStream, windowFunctionSupplier, buckets);
             primitiveSlidingFunction = new BucketedSlidingWindowedIntFunction<>(windowFunctionSupplier, buckets);
+            primitiveSlidingFunction.refillAfterInit();
         }
 
         @OnParentUpdate
         public void inputUpdated(IntFlowFunction inputEventStream) {
+            applyPendingReset();
             aggregateInputValue(inputEventStream);
             inputStreamTriggered_1 = false;
             inputStreamTriggered = false;
@@ -122,7 +148,7 @@ public class FixSizedSlidingWindow
             primitiveSlidingFunction.roll();
             if (primitiveSlidingFunction.isAllBucketsFilled()) {
                 cacheWindowValue();
-                publishOverrideTriggered = !overridePublishTrigger & !overrideUpdateTrigger;
+                publishOverrideTriggered |= !overridePublishTrigger & !overrideUpdateTrigger;
                 inputStreamTriggered_1 = true;
                 inputStreamTriggered = true;
             }
@@ -130,8 +156,13 @@ public class FixSizedSlidingWindow
 
         @Override
         protected void resetOperation() {
-            windowFunction.init();
+            primitiveSlidingFunction.init();
             value = 0;
+        }
+
+        @Override
+        boolean isWindowFull() {
+            return primitiveSlidingFunction.isAllBucketsFilled();
         }
     }
 
@@ -148,10 +179,12 @@ public class FixSizedSlidingWindow
                 int buckets) {
             super(inputEventStream, windowFunctionSupplier, buckets);
             primitiveSlidingFunction = new BucketedSlidingWindowedDoubleFunction<>(windowFunctionSupplier, buckets);
+            primitiveSlidingFunction.refillAfterInit();
         }
 
         @OnParentUpdate
         public void inputUpdated(DoubleFlowFunction inputEventStream) {
+            applyPendingReset();
             aggregateInputValue(inputEventStream);
             inputStreamTriggered_1 = false;
             inputStreamTriggered = false;
@@ -176,7 +209,7 @@ public class FixSizedSlidingWindow
             primitiveSlidingFunction.roll();
             if (primitiveSlidingFunction.isAllBucketsFilled()) {
                 cacheWindowValue();
-                publishOverrideTriggered = !overridePublishTrigger & !overrideUpdateTrigger;
+                publishOverrideTriggered |= !overridePublishTrigger & !overrideUpdateTrigger;
                 inputStreamTriggered_1 = true;
                 inputStreamTriggered = true;
             }
@@ -184,8 +217,13 @@ public class FixSizedSlidingWindow
 
         @Override
         protected void resetOperation() {
-            windowFunction.init();
+            primitiveSlidingFunction.init();
             value = 0;
+        }
+
+        @Override
+        boolean isWindowFull() {
+            return primitiveSlidingFunction.isAllBucketsFilled();
         }
     }
 
@@ -202,10 +240,12 @@ public class FixSizedSlidingWindow
                 int buckets) {
             super(inputEventStream, windowFunctionSupplier, buckets);
             primitiveSlidingFunction = new BucketedSlidingWindow.BucketedSlidingWindowedLongFunction<>(windowFunctionSupplier, buckets);
+            primitiveSlidingFunction.refillAfterInit();
         }
 
         @OnParentUpdate
         public void inputUpdated(LongFlowFunction inputEventStream) {
+            applyPendingReset();
             aggregateInputValue(inputEventStream);
             inputStreamTriggered_1 = false;
             inputStreamTriggered = false;
@@ -230,7 +270,7 @@ public class FixSizedSlidingWindow
             primitiveSlidingFunction.roll();
             if (primitiveSlidingFunction.isAllBucketsFilled()) {
                 cacheWindowValue();
-                publishOverrideTriggered = !overridePublishTrigger & !overrideUpdateTrigger;
+                publishOverrideTriggered |= !overridePublishTrigger & !overrideUpdateTrigger;
                 inputStreamTriggered_1 = true;
                 inputStreamTriggered = true;
             }
@@ -238,8 +278,13 @@ public class FixSizedSlidingWindow
 
         @Override
         protected void resetOperation() {
-            windowFunction.init();
+            primitiveSlidingFunction.init();
             value = 0;
+        }
+
+        @Override
+        boolean isWindowFull() {
+            return primitiveSlidingFunction.isAllBucketsFilled();
         }
     }
 }

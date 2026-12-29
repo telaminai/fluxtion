@@ -10,12 +10,18 @@ public class LongIdentityFlowFunction extends AbstractLongFlowFunction<LongIdent
     @Override
     public long aggregateLong(long input) {
         value = input;
+        reset = false;
         return getAsLong();
     }
 
     @Override
     public void combine(LongIdentityFlowFunction combine) {
+        if (combine.reset) {
+            //an empty bucket holds no value, the latest value is from an earlier bucket
+            return;
+        }
         value = combine.value;
+        reset = false;
     }
 
     @Override

@@ -29,6 +29,12 @@ import static com.telamin.fluxtion.runtime.partition.LambdaReflection.*;
  */
 public abstract class MapFlowFunction<T, R, S extends FlowFunction<T>> extends AbstractFlowFunction<T, R, S> {
 
+    /** Every input callback this class declares or inherits applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
+    }
+
     protected transient String auditInfo;
     protected transient boolean defaultValueSupplier;
     protected transient R result;
@@ -83,6 +89,11 @@ public abstract class MapFlowFunction<T, R, S extends FlowFunction<T>> extends A
     @Override
     public boolean hasDefaultValue() {
         return defaultValue != null | defaultValueSupplier;
+    }
+
+    @Override
+    protected boolean callsWithoutInputValue() {
+        return defaultValueSupplier;
     }
 
     @Override

@@ -16,6 +16,12 @@ import lombok.ToString;
 @ToString
 public class MapOnNotifyFlowFunction<R, T, S extends FlowFunction<R>> extends AbstractFlowFunction<R, T, S> {
 
+    /** Every input callback this class declares or inherits applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
+    }
+
     @PushReference
     private final T target;
     private final transient String auditInfo;

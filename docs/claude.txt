@@ -10,8 +10,8 @@ This file is the canonical author-orientation document maintained by Telamin AI.
 Current runtime, builder-api, builder, BOM and starter releases are published to the Fluxtion public repository, https://repo.repsy.io/mvn/fluxtion/fluxtion-public - declare it. Maven Central has only an outdated 1.0.9 runtime and builder and no BOM; the `fluxtion-maven-plugin` is published to Maven Central.
 <!-- /fluxtion:repository-note -->
 
-- BOM `com.telamin.fluxtion:fluxtion-bom:1.0.91`, builder `com.telamin.fluxtion:fluxtion-builder:1.0.91`, runtime `com.telamin.fluxtion:fluxtion-runtime:1.1.6`.
-- JBang: `//REPOS mavencentral,fluxtion=https://repo.repsy.io/mvn/fluxtion/fluxtion-public` then `//DEPS com.telamin.fluxtion:fluxtion-builder:1.0.91`.
+- BOM `com.telamin.fluxtion:fluxtion-bom:1.0.94`, builder `com.telamin.fluxtion:fluxtion-builder:1.0.93`, runtime `com.telamin.fluxtion:fluxtion-runtime:1.1.6`.
+- JBang: `//REPOS mavencentral,fluxtion=https://repo.repsy.io/mvn/fluxtion/fluxtion-public` then `//DEPS com.telamin.fluxtion:fluxtion-builder:1.0.93`.
 
 <!-- fluxtion:remote-build-note - generated from mkdocs.yml extra: by scripts/check-doc-versions.py --write; edit there -->
 **Generation is remote.** Building a graph (DataFlowBuilder...build(), interpret(), Fluxtion.compile* / compileAot or the fluxtion-maven-plugin) uses the hosted Fluxtion compiler under your own compiler sign-in; the published builder has no local generator. It sends the graph model, including node configuration values, but not your source files or event data. Sign in once with mvn com.telamin.fluxtion:fluxtion-maven-plugin:login and approve in your browser; Maven, Gradle, JBang and a plain main then find the saved sign-in. In CI, set FLUXTION_API_TOKEN. Without a sign-in, a build that must generate stops before sending anything (FLX-1023). A generated processor runs with fluxtion-runtime alone and makes no network call. How to sign in: [Sign in to the compiler](https://telaminai.github.io/fluxtion/home/quickstart-aot/#1-sign-in-to-the-compiler).
@@ -101,6 +101,15 @@ DataFlow flow = Fluxtion.compileDispatcher(c -> c.addNode(myNode));
 
 In tests, default to `compileDispatcher`. In production, default to `compile + addNode(name) + getNodeById` if you need monitoring; `compile + addNode(node)` if you don't.
 
+## Writing audit records from a node
+
+`cfg.addEventAudit(...)` adds the `EventLogManager`, which writes one record per event with an entry for each node
+that logged. A node logs by extending `EventLogNode` (it gets a protected `auditLog` field) or by implementing
+`EventLogSource`, whose `setLogger(EventLogger)` the manager calls at `init()`; before that the logger discards
+writes. Write key/value pairs in handlers and triggers: `auditLog.info("symbol", order.symbol()).debug("calc", "x")`.
+Read the records with `flow.setAuditLogProcessor(record -> ...)`. The full contract, levels and output format are in
+`how-to/audit-logging-dataflow.md`.
+
 ## Build-time generation — `FluxtionGraphBuilder`
 
 The compile shapes above run the compiler *inside your program* (`Fluxtion.compile(...)`). The production / native / deployable shape moves generation to **build time**: implement `FluxtionGraphBuilder`, and a build step (the Maven plugin, or a host's builder phase) emits a processor class you then load **by name**. `Main` stays a thin, deterministic program — no in-process compile.
@@ -142,8 +151,9 @@ These will save you 80% of cold-start iterations.
    - an explicit `reset()` method called after `init()` (clearest in tests).
 3. **Source-gen IS serialisation.** Fluxtion reflects over every node's fields and emits a generated processor that reconstructs them via constructor calls and field assignments. Once you grok this, every gotcha below is obvious — they're all "this field doesn't render as a Java literal" or "this constructor binding is ambiguous."
 4. **Single-threaded by design.** Do not introduce executors, threads, or async APIs inside nodes. Concurrency breaks the determinism guarantee.
-5. **Mutate state through events, not from outside.** External mutation breaks audit/replay. When host code must act on nodes directly (an operator/admin command), wrap it: `processor.runInEventCycle(auditContext, () -> ...)` (runtime 1.1.0+) runs it as one audited event cycle. Events the action raises are queued and dispatched after it as their own cycles, `auditContext` is dispatched to no node, and an `Event` context supplies its own event time. It is not re-entrant (it throws inside a cycle), it runs on the processor's thread, and the interface default throws `UnsupportedOperationException` on processors that predate it. See `runtime/run-in-event-cycle.md`.
-6. **A node that throws does not wedge the processor.** The exception reaches the caller unchanged (the interpreter may wrap it, with the node's exception as the cause); the in-cycle flag is cleared in a `finally` at every boundary (`onEvent`, typed entry points, exported services, lifecycle, `runInEventCycle`), so the next call dispatches normally. The rest of the failed cycle is not completed, and what it queued (re-entrant events, callbacks) is discarded, never dispatched later. Catch inside the node if the cycle must go on. Queued callback payloads are discarded too; node state is not rolled back; buffered batches, `triggerCalculation` and `runInEventCycle` drains follow the same policy. Discarding needs runtime 1.1.3+ for newly generated code, and old generated processors must be regenerated. See `runtime/failed-event-cycles.md`.
+5. **Mutate state through events, not from outside.** External mutation breaks audit/replay. When host code must act on nodes directly (an operator/admin command), wrap it: `processor.runInEventCycle(auditContext, () -> ...)` (runtime 1.1.0+) runs it as one audited event cycle. Events the action raises are queued and dispatched after it as their own cycles, `auditContext` is dispatched to no node, and an `Event` context supplies its own event time. If the action throws, the cycle still closes as a completed one (its `@AfterEvent` methods run, no `@AfterFailedEvent`), what it raised is dropped, and the caller gets the action's exception. It is not re-entrant (it throws inside a cycle), it runs on the processor's thread, and the interface default throws `UnsupportedOperationException` on processors that predate it. See `runtime/run-in-event-cycle.md`.
+6. **A node that throws does not wedge the processor.** The exception reaches the caller unchanged (in interpreted processors too, from compiler 1.1.0; before, the interpreter wrapped it, with the node's exception as the cause); the in-cycle flag is cleared in a `finally` at every boundary (`onEvent`, typed entry points, exported services, lifecycle, `runInEventCycle`), so the next call dispatches normally. The rest of the failed cycle is not completed: `@AfterFailedEvent` methods run instead of `@AfterEvent`, and what it queued (re-entrant events, callbacks) is discarded, never dispatched later. One exception: a `stop()` a node asked for during the failed event still runs, after the failed event is closed and before the caller gets the exception. Catch inside the node if the cycle must go on. Queued callback payloads are discarded too; node state is not rolled back; buffered batches, `triggerCalculation` and `runInEventCycle` drains follow the same policy. Discarding needs runtime 1.1.3+ for newly generated code, and old generated processors must be regenerated. See `runtime/failed-event-cycles.md`.
+7. **How one event runs**, in order, with a run example for each rule (handlers then triggers, parents first; `true`, `false` and `void`; `@OnParentUpdate`; `@AfterTrigger`, which runs on every node that ran, whatever it answered, unless its mode says otherwise; `@AfterEvent`; raised events; exported services; buffered events; a node that throws): see `how-events-run.md`.
 
 ## Source-gen annotation triage
 
@@ -214,7 +224,7 @@ You hand-constructed a `SinkPublisher` (or another DSL-internal output node) as 
 
 ## Conditional dispatch — `@OnTrigger(dirty)`
 
-`@OnTrigger` (default `dirty = true`) fires when an upstream node signalled a change. `@OnTrigger(dirty = false)` fires on the **inverse** — when the upstream event-handler returned `false`. That is the **dirty/else branch**: wire two nodes to the same parent, and the parent's boolean routes the event to exactly one of them — the `true` path runs its (default `dirty=true`) children, the `false` path runs its `dirty=false` child. It expresses an in-graph branch with no hand-written `if`, and the branch is visible in the generated dispatcher (which is what makes it auditable and replayable).
+`@OnTrigger` (default `dirty = true`) fires when an upstream node signalled a change. `@OnTrigger(dirty = false)` fires on the **inverse** — when an upstream node ran and returned `false`. That is the **dirty/else branch**: wire two nodes to the same parent, and the parent's boolean routes the event to exactly one of them — the `true` path runs its (default `dirty=true`) children, the `false` path runs its `dirty=false` child. It expresses an in-graph branch with no hand-written `if`, and the branch is visible in the generated dispatcher (which is what makes it auditable and replayable). One node may hold both kinds: each trigger method follows its own condition, and the node's answer is the OR of the triggers that ran.
 
 ```java
 @OnEventHandler public boolean onPayment(Payment p) { return approved(p); }  // true=approve, false=decline
@@ -224,7 +234,7 @@ You hand-constructed a `SinkPublisher` (or another DSL-internal output node) as 
 
 ## Bridging DSL flows into imperative `@OnTrigger` nodes
 
-A node only propagates change to its dependents if it has at least one trigger annotation (`@OnEventHandler`, `@OnTrigger`, `@AfterEvent`). A plain POJO registered via `cfg.addNode(...)` has no triggering semantics — downstream nodes that depend on it never fire even though the dependency looks structurally correct.
+A node only propagates change to its dependents if it has a method that answers for it: an `@OnEventHandler`, an `@OnTrigger` or an exported service method. `@AfterEvent` does not propagate: a child of a node that has only `@AfterEvent` never runs. A plain POJO registered via `cfg.addNode(...)` has no triggering semantics — downstream nodes that depend on it never fire even though the dependency looks structurally correct.
 
 **Wrong shape** (POJO setter target — silently does nothing useful):
 ```java
@@ -284,25 +294,24 @@ The node imports only the **interface**; production wires a real impl, tests wir
 
 A node implements an interface and marks the `implements` clause with `@ExportService`. The host retrieves the handle and calls it like any Java reference; each call dispatches as an event through the flow.
 
-**Critical constraint: methods on an `@ExportService` interface MUST return `void`.** Fluxtion's source-generator wraps each method with audit-before / audit-after dispatch and discards return values. Non-void methods fail compilation:
+**Constraint: a method on an `@ExportService` interface returns `void` or `boolean`.** A `void` method counts as a change, so the node's dependants run after it; a `boolean` method decides, as a handler does (`false` stops the change). Any other return type is refused at build time (FLX-1002), in every mode:
 
 ```
-error: positionFor(String) cannot implement positionFor(String) in OrderEntry
-       return type void is not compatible with int
+Exported service method '...Counts.count' returns int - an exported method must return void, or boolean to control propagation
 ```
 
-So exported methods are **typed command surfaces** (writes IN), not query surfaces (reads OUT).
+So exported methods are **typed command surfaces** (writes IN), not query surfaces (reads OUT). Calling the processor's own exported service from inside one of its own events is refused at run time (`IllegalStateException`); raise an event from the node instead.
 
 ```java
 public interface OrderEntry {
-    void submitBuy(String symbol, int qty);   // void ✓
-    void submitSell(String symbol, int qty);  // void ✓
-    // int positionFor(String s);             // NON-VOID ✗ — compile error
+    void submitBuy(String symbol, int qty);        // void: a change
+    boolean submitSell(String symbol, int qty);    // boolean: true propagates, false does not
+    // int positionFor(String s);                  // refused at build time (FLX-1002)
 }
 
 public class PositionTracker implements @ExportService OrderEntry {
     @Override public void submitBuy(String symbol, int qty)  { /* mutate state */ }
-    @Override public void submitSell(String symbol, int qty) { /* mutate state */ }
+    @Override public boolean submitSell(String symbol, int qty) { /* mutate state */ return qty > 0; }
 }
 
 // host:
@@ -417,7 +426,7 @@ Imperative / AOT, one file (the supported shape — match it):
 
 ```java
 //REPOS central=https://repo1.maven.org/maven2,fluxtion=https://repo.repsy.io/mvn/fluxtion/fluxtion-public
-//DEPS com.telamin.fluxtion:fluxtion-builder:1.0.91
+//DEPS com.telamin.fluxtion:fluxtion-builder:1.0.93
 //JAVA 21
 package demo;                                          // a NAMED package — required
 import com.telamin.fluxtion.Fluxtion;

@@ -18,6 +18,12 @@ import com.telamin.fluxtion.runtime.partition.MethodReferenceInfo;
 
 public class FilterFlowFunction<T, S extends FlowFunction<T>> extends AbstractFlowFunction<T, T, S> {
 
+    /** Every input callback this class declares or inherits applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
+    }
+
     final SerializableFunction<T, Boolean> filterFunction;
     transient final String auditInfo;
 
@@ -33,10 +39,37 @@ public class FilterFlowFunction<T, S extends FlowFunction<T>> extends AbstractFl
         auditInfo = methodReferenceInfo.getAuditName();
     }
 
+
+    /** The last input that passed, published by a publish trigger and read by children. */
+    private transient T passed;
+
+    /** A filter holds the last value that passed, which a reset clears. */
+    @Override
+    public boolean isStatefulFunction() {
+        return true;
+    }
+
+    @Override
+    protected void resetOperation() {
+        passed = null;
+    }
+
+    /**
+     * Tests the input when the filter computes and the input has a value, keeping it if it passes. Input publishes
+     * only a value that passed; a publish or publish-override trigger publishes the last value that passed.
+     */
     @OnTrigger
     public boolean filter() {
-        boolean filter = isPublishTriggered() || filterFunction.apply(getInputEventStream().get());
-        boolean fireNotification = filter & fireEventUpdateNotification();
+        boolean triggered = publishTriggered | publishOverrideTriggered;
+        boolean filter = false;
+        if (executeUpdate() && inputHasValue()) {
+            T in = getInputEventStream().get();
+            if (filterFunction.apply(in)) {
+                passed = in;
+                filter = true;
+            }
+        }
+        boolean fireNotification = fireEventUpdateNotification() & (filter | triggered);
         auditLog.info("filterFunction", auditInfo);
         auditLog.info("filterPass", filter);
         auditLog.info("publishToChild", fireNotification);
@@ -45,11 +78,17 @@ public class FilterFlowFunction<T, S extends FlowFunction<T>> extends AbstractFl
 
     @Override
     public T get() {
-        return getInputEventStream().get();
+        return passed;
     }
 
 
     public static class IntFilterFlowFunction extends AbstractFlowFunction<Integer, Integer, IntFlowFunction> implements IntFlowFunction {
+
+        /** Every input callback this class declares or inherits applies an owed reset first. */
+        @Override
+        protected boolean defersReset() {
+            return true;
+        }
 
         final SerializableIntFunction<Boolean> filterFunction;
         transient final String auditInfo;
@@ -66,10 +105,42 @@ public class FilterFlowFunction<T, S extends FlowFunction<T>> extends AbstractFl
             auditInfo = methodReferenceInfo.getAuditName();
         }
 
+
+        /** The last input that passed, published by a publish trigger and read by children. */
+        private transient int passed;
+        private transient boolean hasPassed;
+
+        /** A filter has a value only while a value that passed is held; a reset clears it. */
+        @Override
+        boolean hasValueNow() {
+            return hasPassed;
+        }
+
+        /** A filter holds the last value that passed, which a reset clears. */
+        @Override
+        public boolean isStatefulFunction() {
+            return true;
+        }
+
+        @Override
+        protected void resetOperation() {
+            passed = 0;
+            hasPassed = false;
+        }
+
         @OnTrigger
         public boolean filter() {
-            boolean filter = isPublishTriggered() || filterFunction.apply(getInputEventStream().getAsInt());
-            boolean fireNotification = filter & fireEventUpdateNotification();
+            boolean triggered = publishTriggered | publishOverrideTriggered;
+            boolean filter = false;
+            if (executeUpdate() && inputHasValue()) {
+                int in = getInputEventStream().getAsInt();
+                if (filterFunction.apply(in)) {
+                    passed = in;
+                    hasPassed = true;
+                    filter = true;
+                }
+            }
+            boolean fireNotification = fireEventUpdateNotification() & (filter | triggered) & hasPassed;
             auditLog.info("filterFunction", auditInfo);
             auditLog.info("filterPass", filter);
             auditLog.info("publishToChild", fireNotification);
@@ -83,12 +154,18 @@ public class FilterFlowFunction<T, S extends FlowFunction<T>> extends AbstractFl
 
         @Override
         public int getAsInt() {
-            return getInputEventStream().getAsInt();
+            return passed;
         }
     }
 
 
     public static class DoubleFilterFlowFunction extends AbstractFlowFunction<Double, Double, DoubleFlowFunction> implements DoubleFlowFunction {
+
+        /** Every input callback this class declares or inherits applies an owed reset first. */
+        @Override
+        protected boolean defersReset() {
+            return true;
+        }
 
         final SerializableDoubleFunction<Boolean> filterFunction;
         transient final String auditInfo;
@@ -105,10 +182,42 @@ public class FilterFlowFunction<T, S extends FlowFunction<T>> extends AbstractFl
             auditInfo = methodReferenceInfo.getAuditName();
         }
 
+
+        /** The last input that passed, published by a publish trigger and read by children. */
+        private transient double passed;
+        private transient boolean hasPassed;
+
+        /** A filter has a value only while a value that passed is held; a reset clears it. */
+        @Override
+        boolean hasValueNow() {
+            return hasPassed;
+        }
+
+        /** A filter holds the last value that passed, which a reset clears. */
+        @Override
+        public boolean isStatefulFunction() {
+            return true;
+        }
+
+        @Override
+        protected void resetOperation() {
+            passed = 0;
+            hasPassed = false;
+        }
+
         @OnTrigger
         public boolean filter() {
-            boolean filter = isPublishTriggered() || filterFunction.apply(getInputEventStream().getAsDouble());
-            boolean fireNotification = filter & fireEventUpdateNotification();
+            boolean triggered = publishTriggered | publishOverrideTriggered;
+            boolean filter = false;
+            if (executeUpdate() && inputHasValue()) {
+                double in = getInputEventStream().getAsDouble();
+                if (filterFunction.apply(in)) {
+                    passed = in;
+                    hasPassed = true;
+                    filter = true;
+                }
+            }
+            boolean fireNotification = fireEventUpdateNotification() & (filter | triggered) & hasPassed;
             auditLog.info("filterFunction", auditInfo);
             auditLog.info("filterPass", filter);
             auditLog.info("publishToChild", fireNotification);
@@ -122,12 +231,18 @@ public class FilterFlowFunction<T, S extends FlowFunction<T>> extends AbstractFl
 
         @Override
         public double getAsDouble() {
-            return getInputEventStream().getAsDouble();
+            return passed;
         }
     }
 
 
     public static class LongFilterFlowFunction extends AbstractFlowFunction<Long, Long, LongFlowFunction> implements LongFlowFunction {
+
+        /** Every input callback this class declares or inherits applies an owed reset first. */
+        @Override
+        protected boolean defersReset() {
+            return true;
+        }
 
         final SerializableLongFunction<Boolean> filterFunction;
         transient final String auditInfo;
@@ -144,10 +259,42 @@ public class FilterFlowFunction<T, S extends FlowFunction<T>> extends AbstractFl
             auditInfo = methodReferenceInfo.getAuditName();
         }
 
+
+        /** The last input that passed, published by a publish trigger and read by children. */
+        private transient long passed;
+        private transient boolean hasPassed;
+
+        /** A filter has a value only while a value that passed is held; a reset clears it. */
+        @Override
+        boolean hasValueNow() {
+            return hasPassed;
+        }
+
+        /** A filter holds the last value that passed, which a reset clears. */
+        @Override
+        public boolean isStatefulFunction() {
+            return true;
+        }
+
+        @Override
+        protected void resetOperation() {
+            passed = 0;
+            hasPassed = false;
+        }
+
         @OnTrigger
         public boolean filter() {
-            boolean filter = isPublishTriggered() || filterFunction.apply(getInputEventStream().getAsLong());
-            boolean fireNotification = filter & fireEventUpdateNotification();
+            boolean triggered = publishTriggered | publishOverrideTriggered;
+            boolean filter = false;
+            if (executeUpdate() && inputHasValue()) {
+                long in = getInputEventStream().getAsLong();
+                if (filterFunction.apply(in)) {
+                    passed = in;
+                    hasPassed = true;
+                    filter = true;
+                }
+            }
+            boolean fireNotification = fireEventUpdateNotification() & (filter | triggered) & hasPassed;
             auditLog.info("filterFunction", auditInfo);
             auditLog.info("filterPass", filter);
             auditLog.info("publishToChild", fireNotification);
@@ -161,7 +308,7 @@ public class FilterFlowFunction<T, S extends FlowFunction<T>> extends AbstractFl
 
         @Override
         public long getAsLong() {
-            return getInputEventStream().getAsLong();
+            return passed;
         }
     }
 

@@ -13,7 +13,7 @@ Create an aggregate in a DataFlow with the call:
 
 `DataFlow.aggregate(Supplier<AggregateFlowFunction> aggregateSupplier)` 
 
-DataFlow.aggregate takes a Supplier of [AggregateFlowFunction]({{fluxtion_src_runtime}}/dataflow/aggregate/AggregateFlowFunction.java)'s not a 
+DataFlow.aggregate takes a Supplier of [AggregateFlowFunction]({{fluxtion_src_runtime}}/flowfunction/aggregate/AggregateFlowFunction.java)'s not a 
 single AggregateFlowFunction instance. When managing windowing and groupBy operations the event processor creates instances 
 of AggregateFlowFunction to partition function state.
 
@@ -75,8 +75,9 @@ ROLLING list: [XX, YY]
 Users can create aggregate functions that plug into the reset trigger callbacks in a DataFlow. The steps to create a
 user aggregate function:
 
-- Extend [AggregateFlowFunction]({{fluxtion_src_runtime}}/dataflow/aggregate/AggregateFlowFunction.java), the type parameters define the input and output types of the function
-- Implement the reset, get and aggregate methods
+- Implement [AggregateFlowFunction]({{fluxtion_src_runtime}}/flowfunction/aggregate/AggregateFlowFunction.java), the type parameters define the input and output types of the function
+- Implement the reset, get, aggregate and deductSupported methods. `deductSupported()` returns `false` unless the
+  function also implements `deduct`, which a sliding window uses to take a bucket out
 - Return null from the aggregate method to indicate no change to the aggregate output
 
 The example below maintains a date range as a String and resets the range when reset trigger is fired. When the date range
@@ -125,6 +126,11 @@ public class DateRangeAggregate
     @Override
     public String get() {
         return message;
+    }
+
+    @Override
+    public boolean deductSupported() {
+        return false;
     }
 
     @Override

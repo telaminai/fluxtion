@@ -8,6 +8,9 @@ import com.telamin.fluxtion.runtime.audit.BinaryLogFile;
 import com.telamin.fluxtion.runtime.audit.BinaryLogRecord;
 import com.telamin.fluxtion.runtime.audit.BinaryLogWriter;
 import com.telamin.fluxtion.runtime.audit.EventLogControlEvent.LogLevel;
+import com.telamin.fluxtion.runtime.audit.EventLogManager;
+import com.telamin.fluxtion.runtime.audit.EventLogSource;
+import com.telamin.fluxtion.runtime.audit.EventLogger;
 import com.telamin.fluxtion.runtime.time.Clock;
 import com.telamin.fluxtion.runtime.time.ClockStrategy;
 
@@ -92,6 +95,7 @@ public final class FlxaConformanceCorpus {
         FIXTURES.put("f24-trace-bits", FlxaConformanceCorpus::traceBits);
         FIXTURES.put("f25-no-end-time", FlxaConformanceCorpus::noEndTime);
         FIXTURES.put("f26-concatenated", FlxaConformanceCorpus::concatenated);
+        FIXTURES.put("f27-failed-cycle", FlxaConformanceCorpus::failedCycle);
     }
 
     private FlxaConformanceCorpus() {
@@ -515,6 +519,41 @@ public final class FlxaConformanceCorpus {
             r.addRecord("pricer", "price", 1.25d);
             r.terminateRecord();
             w.processLogRecord(r);
+        });
+    }
+
+    /** A node that logs through the logger the event log manager gives it. */
+    static final class Pricer implements EventLogSource {
+        EventLogger logger;
+
+        @Override
+        public void setLogger(EventLogger log) {
+            logger = log;
+        }
+    }
+
+    /**
+     * A record closed by a failed call, then a healthy one, through the event log manager: the failed record ends
+     * with one FAILURE entry under {@code _cycle} naming the cause's class (never its message); the next has none.
+     */
+    static byte[] failedCycle() {
+        Clock clock = countingClock(MILLIS_BASE);
+        return write(BinaryLogFile.TIME_UNIT_EPOCH_MILLIS, w -> {
+            EventLogManager manager = new EventLogManager(w).tracingOff().binaryRecord(true);
+            manager.clock = clock;
+            manager.init();
+            Pricer pricer = new Pricer();
+            manager.nodeRegistered(pricer, "pricer");
+            Tick first = new Tick();
+            clock.eventReceived(first);
+            manager.eventReceived(first);
+            pricer.logger.info("price", 1.25d);
+            manager.processingFailed(new IllegalStateException("not written"));
+            Tick second = new Tick();
+            clock.eventReceived(second);
+            manager.eventReceived(second);
+            pricer.logger.info("price", 2.5d);
+            manager.processingComplete();
         });
     }
 

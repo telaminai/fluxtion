@@ -165,7 +165,7 @@ joins. A tutorial series (Part 1–5) builds concepts step by step.
 
 - Batch support: [BatchSupport.java]({{fluxtion_example_src}}/reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/advanced/BatchSupport.java)
 - Collection support: [CollectionSupport.java]({{fluxtion_example_src}}/reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/advanced/CollectionSupport.java)
-- Fork/join support: [ForkJoinSupport.java]({{fluxtion_example_src}}/reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/advanced/ForkJoinSupport.java)
+- Parallel execution hint, run in sequence ([FLX-1048](../troubleshooting/errors/FLX-1048.md)): [ForkJoinSupport.java]({{fluxtion_example_src}}/reference/src/main/java/com/telamin/fluxtion/example/reference/bindnode/advanced/ForkJoinSupport.java)
 
 ## Event feeds and runners
 

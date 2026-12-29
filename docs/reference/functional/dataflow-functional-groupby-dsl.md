@@ -5,6 +5,10 @@
 Fluxtion dsl offers many groupBy operations that partition based on a key function and then apply and aggregate operation
 to the partition.
 
+`GroupBy.toMap()` lists the keys in the order they were first added. A compound key built from several fields, as
+`groupByFields` and `groupByFieldsAggregate` build it, prints as its field values joined by `_`, such as
+`2013_Female`.
+
 ## GroupBy core functions
 
 ### GroupBy and aggregate
@@ -199,54 +203,54 @@ public class GroupByFieldsSample {
 Running the example code above logs to console
 
 ```console
-Pupil count by year/sex
+Pupil count by year/sex 
 ----
-2015_Female_: 1
-----
-
-Pupil count by year/sex
-----
-2013_Male_: 1
-2015_Female_: 1
+2015_Female: 1
 ----
 
-Pupil count by year/sex
+Pupil count by year/sex 
 ----
-2013_Male_: 2
-2015_Female_: 1
-----
-
-Pupil count by year/sex
-----
-2013_Male_: 2
-2013_Female_: 1
-2015_Female_: 1
+2015_Female: 1
+2013_Male: 1
 ----
 
-Pupil count by year/sex
+Pupil count by year/sex 
 ----
-2013_Male_: 2
-2013_Female_: 2
-2015_Female_: 1
-----
-
-Pupil count by year/sex
-----
-2013_Male_: 2
-2013_Female_: 3
-2015_Female_: 1
+2015_Female: 1
+2013_Male: 2
 ----
 
-Pupil count by year/sex
+Pupil count by year/sex 
 ----
-2013_Male_: 2
-2013_Female_: 3
-2015_Female_: 2
+2015_Female: 1
+2013_Male: 2
+2013_Female: 1
+----
+
+Pupil count by year/sex 
+----
+2015_Female: 1
+2013_Male: 2
+2013_Female: 2
+----
+
+Pupil count by year/sex 
+----
+2015_Female: 1
+2013_Male: 2
+2013_Female: 3
+----
+
+Pupil count by year/sex 
+----
+2015_Female: 2
+2013_Male: 2
+2013_Female: 3
 ----
 ```
 
 ###Delete elements
-Elements can be deleted from a groupBy data structure either by key or by value. When deleting bt value a stateful predicate
+Elements can be deleted from a groupBy data structure either by key or by value. When deleting by value a stateful predicate
 function is used that can be dynamically updated by the client code. Unlike filtering the groupBy data structure is 
 mutated and elements are removed. 
 
@@ -303,20 +307,119 @@ public class GroupByDeleteSample {
 Running the example code above logs to console
 
 ```console
-
 {2025=[Pupil[pupilId=1, year=2025, name=A]]}
 {2025=[Pupil[pupilId=1, year=2025, name=A], Pupil[pupilId=2, year=2025, name=B]]}
-{2022=[Pupil[pupilId=3, year=2022, name=A_2022]], 2025=[Pupil[pupilId=1, year=2025, name=A], Pupil[pupilId=2, year=2025, name=B]]}
-{2021=[Pupil[pupilId=1, year=2021, name=A_2021]], 2022=[Pupil[pupilId=3, year=2022, name=A_2022]], 2025=[Pupil[pupilId=1, year=2025, name=A], Pupil[pupilId=2, year=2025, name=B]]}
+{2025=[Pupil[pupilId=1, year=2025, name=A], Pupil[pupilId=2, year=2025, name=B]], 2022=[Pupil[pupilId=3, year=2022, name=A_2022]]}
+{2025=[Pupil[pupilId=1, year=2025, name=A], Pupil[pupilId=2, year=2025, name=B]], 2022=[Pupil[pupilId=3, year=2022, name=A_2022]], 2021=[Pupil[pupilId=1, year=2021, name=A_2021]]}
 
 graduate 2021
-{2022=[Pupil[pupilId=3, year=2022, name=A_2022]], 2025=[Pupil[pupilId=1, year=2025, name=A], Pupil[pupilId=2, year=2025, name=B]]}
+{2025=[Pupil[pupilId=1, year=2025, name=A], Pupil[pupilId=2, year=2025, name=B]], 2022=[Pupil[pupilId=3, year=2022, name=A_2022]]}
 
 graduate 2022
-{2022=[Pupil[pupilId=3, year=2022, name=A_2022]], 2025=[Pupil[pupilId=1, year=2025, name=A], Pupil[pupilId=2, year=2025, name=B]]}
+{2025=[Pupil[pupilId=1, year=2025, name=A], Pupil[pupilId=2, year=2025, name=B]], 2022=[Pupil[pupilId=3, year=2022, name=A_2022]]}
 
 graduate 2023
 {2025=[Pupil[pupilId=1, year=2025, name=A], Pupil[pupilId=2, year=2025, name=B]]}
+```
+
+### Delete by key
+
+`deleteByKey(ids, remove)` deletes the keys a flow of ids supplies. With `remove` set to `true` the ids are cleared
+at the end of the event, so several grouped flows can delete by the same ids; the collection of ids must be
+modifiable. Two `deleteByKey` steps with the same ids and the same `remove` flag are one node of the graph, shared
+by both grouped flows; each flow still publishes its own map.
+
+The example counts the delete functions with an auditor, which is told of every node.
+
+```java
+import com.telamin.fluxtion.FluxtionInterpreter;
+import com.telamin.fluxtion.builder.DataFlowBuilder;
+import com.telamin.fluxtion.builder.flowfunction.FlowBuilder;
+import com.telamin.fluxtion.builder.generation.config.EventProcessorConfig;
+import com.telamin.fluxtion.runtime.DataFlow;
+import com.telamin.fluxtion.runtime.audit.Auditor;
+import com.telamin.fluxtion.runtime.flowfunction.groupby.GroupBy;
+import com.telamin.fluxtion.runtime.flowfunction.groupby.GroupByDeleteByKeyFlowFunction;
+import com.telamin.fluxtion.runtime.flowfunction.helpers.Aggregates;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+/** Two grouped flows delete by the same ids: the two equal deleteByKey steps are one node. */
+public class SharedDelete {
+
+    public record Trade(String symbol, int quantity) {}
+
+    public record Delete(List<String> symbols) {}
+
+    public static Collection<String> symbols(Delete delete) {
+        return delete.symbols();
+    }
+
+    /** Counts the delete functions registered in the processor: an auditor is told of every node. */
+    public static class DeleteNodeCounter implements Auditor {
+        public int count;
+
+        @Override
+        public void nodeRegistered(Object node, String nodeName) {
+            if (node instanceof GroupByDeleteByKeyFlowFunction) {
+                count++;
+            }
+        }
+    }
+
+    public static void graph(EventProcessorConfig config) {
+        FlowBuilder<Collection<String>> ids = DataFlowBuilder.subscribe(Delete.class).map(SharedDelete::symbols);
+        DataFlowBuilder.subscribe(Trade.class)
+                .groupBy(Trade::symbol, Trade::quantity, Aggregates.intSumFactory())
+                .deleteByKey(ids, true)
+                .map(GroupBy::toMap)
+                .sink("volume");
+        DataFlowBuilder.subscribe(Trade.class)
+                .groupBy(Trade::symbol, Aggregates.countFactory())
+                .deleteByKey(ids, true)
+                .map(GroupBy::toMap)
+                .sink("trades");
+        config.addAuditor(new DeleteNodeCounter(), "deleteNodeCounter");
+    }
+
+    public static void run(DataFlow processor) throws Exception {
+        processor.init();
+        DeleteNodeCounter counter = processor.getNodeById("deleteNodeCounter");
+        System.out.println("delete functions in the graph: " + counter.count);
+        processor.addSink("volume", v -> System.out.println("  volume " + v));
+        processor.addSink("trades", v -> System.out.println("  trades " + v));
+        System.out.println("-- Trade(A, 10)");
+        processor.onEvent(new Trade("A", 10));
+        System.out.println("-- Trade(B, 5)");
+        processor.onEvent(new Trade("B", 5));
+        System.out.println("-- Delete([A])");
+        processor.onEvent(new Delete(new ArrayList<>(List.of("A"))));
+        System.out.println("-- Trade(A, 1)");
+        processor.onEvent(new Trade("A", 1));
+    }
+
+    public static void main(String[] args) throws Exception {
+        run(FluxtionInterpreter.interpret(SharedDelete::graph));
+    }
+}
+```
+
+```console
+delete functions in the graph: 1
+-- Trade(A, 10)
+  volume {A=10}
+  trades {A=1}
+-- Trade(B, 5)
+  volume {A=10, B=5}
+  trades {A=1, B=1}
+-- Delete([A])
+  volume {B=5}
+  trades {B=1}
+-- Trade(A, 1)
+  volume {B=5, A=11}
+  trades {B=1, A=2}
 ```
 
 ### Dataflow shortcut groupBy methods

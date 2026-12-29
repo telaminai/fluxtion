@@ -15,6 +15,8 @@ import lombok.SneakyThrows;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 /**
  * Extend this node to expose instance callback outside the {@link CloneableDataFlow}.
@@ -25,7 +27,8 @@ public class CallBackNode<R>
         Callback<R>,
         EventHandlerNode<InstanceCallbackEvent>,
         DataFlowContextListener,
-        QueuedPayloadOwner {
+        QueuedPayloadOwner,
+        ChildCallback<R> {
 
     private final InstanceCallbackEvent event;
     protected R data;
@@ -35,6 +38,19 @@ public class CallBackNode<R>
     @FluxtionIgnore
     private transient Object payloadRegistry;
     private EventDispatcher dispatcher;
+    /** The item a child batch hands to its next cycle of this node, kept apart from {@link #dataQueue}. */
+    @FluxtionIgnore
+    private transient R childItem;
+    @FluxtionIgnore
+    private transient boolean childItemSet;
+    /** Hands a batch item to this node's next cycle; made once. */
+    @FluxtionIgnore
+    private transient Consumer<Object> childItemSetter;
+    /** This node's wake, kept for {@link #childWakeDispatcher} and queued again for each wake. */
+    @FluxtionIgnore
+    private transient BooleanSupplier childWake;
+    @FluxtionIgnore
+    private transient Object childWakeDispatcher;
 
     public CallBackNode(InstanceCallbackEvent event) {
         this.event = event;
@@ -57,7 +73,13 @@ public class CallBackNode<R>
 
     @Override
     public <E extends InstanceCallbackEvent> boolean onEvent(E e) {
-        data = dataQueue.isEmpty() ? null : dataQueue.remove(0);
+        if (childItemSet) {
+            data = childItem;
+            childItem = null;
+            childItemSet = false;
+        } else {
+            data = dataQueue.isEmpty() ? null : dataQueue.remove(0);
+        }
         return true;
     }
 
@@ -111,6 +133,45 @@ public class CallBackNode<R>
     }
 
     @Override
+    public boolean fireChildBatch(Iterator<R> items, Object completionEvent, boolean fedByMerge, int declaredOrder) {
+        if (!(dispatcher instanceof CallbackDispatcherImpl)) {
+            return false;
+        }
+        registerPayloadOwner();
+        ((CallbackDispatcherImpl) dispatcher).fireChildBatch(items, completionEvent, childItemSetter(), event, fedByMerge,
+                declaredOrder);
+        return true;
+    }
+
+    @Override
+    public boolean fireChildWake() {
+        if (!(dispatcher instanceof CallbackDispatcherImpl)) {
+            return false;
+        }
+        registerPayloadOwner();
+        CallbackDispatcherImpl callbackDispatcher = (CallbackDispatcherImpl) dispatcher;
+        if (childWakeDispatcher != callbackDispatcher) {
+            childWake = callbackDispatcher.childWake(childItemSetter(), event);
+            childWakeDispatcher = callbackDispatcher;
+        }
+        callbackDispatcher.fireChildWake(childWake);
+        return true;
+    }
+
+    private Consumer<Object> childItemSetter() {
+        if (childItemSetter == null) {
+            childItemSetter = this::setChildItem;
+        }
+        return childItemSetter;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void setChildItem(Object item) {
+        childItem = (R) item;
+        childItemSet = true;
+    }
+
+    @Override
     public R get() {
         return data;
     }
@@ -122,6 +183,8 @@ public class CallBackNode<R>
     @Override
     public void discardQueuedPayloads() {
         dataQueue.clear();
+        childItem = null;
+        childItemSet = false;
     }
 
     private void registerPayloadOwner() {

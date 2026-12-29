@@ -9,7 +9,6 @@ import com.telamin.fluxtion.builder.generation.context.GenerationContextHolder;
 import com.telamin.fluxtion.runtime.context.buildtime.GeneratorNodeCollection;
 import com.telamin.fluxtion.runtime.flowfunction.IntFlowFunction;
 import com.telamin.fluxtion.runtime.flowfunction.IntFlowSupplier;
-import com.telamin.fluxtion.runtime.flowfunction.TriggeredFlowFunction;
 import com.telamin.fluxtion.runtime.flowfunction.aggregate.AggregateIntFlowFunction;
 import com.telamin.fluxtion.runtime.flowfunction.aggregate.function.FixSizedSlidingWindow.FixSizedSlidingIntWindow;
 import com.telamin.fluxtion.runtime.flowfunction.aggregate.function.TimedSlidingWindow;
@@ -47,6 +46,14 @@ public class IntFlowBuilder implements FlowDataSupplier<IntFlowSupplier> {
         return eventStream;
     }
 
+    /**
+     * Marks the current node as a candidate for parallel execution. <b>Not honoured in this release:</b> the node
+     * runs in sequence on the event thread, exactly as without this call, and the build warns with FLX-1048 naming
+     * it. To run work at the same time, put it in a separate processor on its own thread and connect the processors
+     * with events.
+     *
+     * @return this builder
+     */
     public IntFlowBuilder parallel() {
         eventStream.parallel();
         return this;
@@ -54,38 +61,22 @@ public class IntFlowBuilder implements FlowDataSupplier<IntFlowSupplier> {
 
     //TRIGGERS - START
     public IntFlowBuilder updateTrigger(Object updateTrigger) {
-        Object source = StreamHelper.getSource(updateTrigger);
-        if (eventStream instanceof TriggeredFlowFunction) {
-            TriggeredFlowFunction triggeredEventStream = (TriggeredFlowFunction) eventStream;
-            triggeredEventStream.setUpdateTriggerNode(source);
-        }
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.UPDATE).setUpdateTriggerNode(StreamHelper.getSource(updateTrigger));
         return this;
     }
 
     public IntFlowBuilder publishTrigger(Object publishTrigger) {
-        Object source = StreamHelper.getSource(publishTrigger);
-        if (eventStream instanceof TriggeredFlowFunction) {
-            TriggeredFlowFunction triggeredEventStream = (TriggeredFlowFunction) eventStream;
-            triggeredEventStream.setPublishTriggerNode(source);
-        }
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.PUBLISH).setPublishTriggerNode(StreamHelper.getSource(publishTrigger));
         return this;
     }
 
     public IntFlowBuilder publishTriggerOverride(Object publishTrigger) {
-        Object source = StreamHelper.getSource(publishTrigger);
-        if (eventStream instanceof TriggeredFlowFunction) {
-            TriggeredFlowFunction triggeredEventStream = (TriggeredFlowFunction) eventStream;
-            triggeredEventStream.setPublishTriggerOverrideNode(source);
-        }
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.PUBLISH_OVERRIDE).setPublishTriggerOverrideNode(StreamHelper.getSource(publishTrigger));
         return this;
     }
 
     public IntFlowBuilder resetTrigger(Object resetTrigger) {
-        Object source = StreamHelper.getSource(resetTrigger);
-        if (eventStream instanceof TriggeredFlowFunction) {
-            TriggeredFlowFunction triggeredEventStream = (TriggeredFlowFunction) eventStream;
-            triggeredEventStream.setResetTriggerNode(source);
-        }
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.RESET).setResetTriggerNode(StreamHelper.getSource(resetTrigger));
         return this;
     }
 
@@ -174,7 +165,8 @@ public class IntFlowBuilder implements FlowDataSupplier<IntFlowSupplier> {
     }
 
     public IntFlowBuilder sink(String sinkId) {
-        return push(new SinkPublisher<>(sinkId)::publishInt);
+        SinkPublisher<?> publisher = GeneratorNodeCollection.service().addOrReuse(new SinkPublisher<>(sinkId));
+        return push(publisher::publishInt);
     }
 
     public final IntFlowBuilder push(SerializableIntConsumer... pushFunctions) {

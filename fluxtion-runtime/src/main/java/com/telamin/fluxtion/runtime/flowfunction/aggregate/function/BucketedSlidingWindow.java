@@ -30,6 +30,7 @@ public class BucketedSlidingWindow<T, R, F extends AggregateFlowFunction<T, R, F
     private int writePointer;
     private boolean allBucketsFilled = false;
     private final boolean deductSupported;
+    private boolean refillAfterInit = false;
 
     public BucketedSlidingWindow(Supplier<F> windowFunctionSupplier, int numberOfBuckets) {
         this.windowFunctionSupplier = windowFunctionSupplier;
@@ -46,6 +47,19 @@ public class BucketedSlidingWindow<T, R, F extends AggregateFlowFunction<T, R, F
         aggregatedFunction.reset();
         currentFunction.reset();
         buckets.forEach(AggregateFlowFunction::reset);
+        if (refillAfterInit) {
+            writePointer = 0;
+            allBucketsFilled = false;
+        }
+    }
+
+    /**
+     * Makes {@link #init()} also clear the fill state, so the window must refill before it reports
+     * {@link #isAllBucketsFilled()} again, exactly as before its first fill. Count windows opt in: an empty
+     * bucket is not an element, and for min/max it would read as 0. Timed windows keep their behaviour.
+     */
+    void refillAfterInit() {
+        refillAfterInit = true;
     }
 
     public final void aggregate(T input) {
@@ -56,7 +70,14 @@ public class BucketedSlidingWindow<T, R, F extends AggregateFlowFunction<T, R, F
         roll(1);
     }
 
+    /**
+     * Closes the current bucket and moves the window on by {@code windowsToRoll} buckets. After the bucket count
+     * plus one rolls every bucket is empty, so a longer gap costs no more than that.
+     *
+     * @param windowsToRoll the number of buckets to move on
+     */
     public void roll(int windowsToRoll) {
+        windowsToRoll = Math.min(windowsToRoll, buckets.size() + 1);
         if (deductSupported) {
             for (int i = 0; i < windowsToRoll; i++) {
                 F oldFunction = buckets.get(writePointer);
@@ -77,7 +98,7 @@ public class BucketedSlidingWindow<T, R, F extends AggregateFlowFunction<T, R, F
             if (isNonFinite(aggregatedFunction.get())) {
                 aggregatedFunction.reset();
                 for (int i = 0; i < buckets.size(); i++) {
-                    aggregatedFunction.combine(buckets.get(i));
+                    aggregatedFunction.combine(buckets.get((writePointer + i) % buckets.size()));
                 }
             }
         } else {
@@ -92,8 +113,9 @@ public class BucketedSlidingWindow<T, R, F extends AggregateFlowFunction<T, R, F
                 allBucketsFilled = allBucketsFilled | writePointer == buckets.size();
                 writePointer = writePointer % buckets.size();
             }
+            //writePointer is the oldest live bucket: combine oldest first so order-sensitive aggregates see arrival order
             for (int i = 0; i < buckets.size(); i++) {
-                aggregatedFunction.combine(buckets.get(i));
+                aggregatedFunction.combine(buckets.get((writePointer + i) % buckets.size()));
             }
         }
     }

@@ -1,0 +1,12 @@
+--- stdout
+
+--- stderr
+records read      : 4
+records matched   : 4
+entries read      : 98
+entries matched   : 98
+time unit         : epoch milliseconds
+dictionary names  : 85
+unresolved ids    : 0
+unreadable bytes  : 0
+--- exit 0

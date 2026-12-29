@@ -80,3 +80,46 @@ Tips:
 - Feed different DateFormat instances (or other formatting logic) as events to control how timestamps are presented.
 - Host code run with `runInEventCycle` follows the same contract: an `Event` audit context supplies its own event
   time, any other object takes the process time. See [Running host code in an event cycle](run-in-event-cycle.md).
+
+## Set the clock strategy after `init()`
+
+`init()` puts the processor's clock back on the wall clock (`System::currentTimeMillis`). A strategy set before
+`init()`, or before a later `init()`, is replaced, so set it after every `init()`. `DataFlowBuilder...build()` calls
+`init()` for you, which is why the example above can set its strategy straight after `build()`.
+
+```java
+public static class TimeReader {
+    @Inject
+    public Clock clock;
+
+    @OnEventHandler
+    public boolean on(String label) {
+        long time = clock.getProcessTime();
+        String shown = time < 1_000_000 ? Long.toString(time) : "wall clock";
+        System.out.println(label + ": processTime " + shown + ", eventTime "
+                + (clock.getEventTime() < 1_000_000 ? Long.toString(clock.getEventTime()) : "wall clock"));
+        return true;
+    }
+}
+
+config.addNode(new TimeReader(), "timeReader");
+
+processor.setClockStrategy(() -> 100L);
+processor.init();
+processor.onEvent("strategy set before init");
+processor.setClockStrategy(() -> 200L);
+processor.onEvent("strategy set after init");
+processor.init();
+processor.onEvent("after a second init");
+```
+
+Output, the same in every form:
+
+```console
+strategy set before init: processTime wall clock, eventTime wall clock
+strategy set after init: processTime 200, eventTime 200
+after a second init: processTime wall clock, eventTime wall clock
+```
+
+A `String` is not an `Event`, so its event time is the process time. For a run whose times repeat exactly, as in a
+test or a replay: build, `init()`, then `setClockStrategy(...)` with a strategy driven by your data, then send events.

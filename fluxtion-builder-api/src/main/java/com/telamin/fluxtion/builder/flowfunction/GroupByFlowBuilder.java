@@ -43,48 +43,57 @@ public class GroupByFlowBuilder<K, V> extends AbstractGroupByBuilder<K, V, com.t
 
     //
     public GroupByFlowBuilder<K, V> updateTrigger(Object updateTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.UPDATE);
         eventStream.setUpdateTriggerNode(StreamHelper.getSource(updateTrigger));
         return identity();
     }
 
     public GroupByFlowBuilder<K, V> updateTrigger(Object... publishTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.UPDATE);
         eventStream.setUpdateTriggerNode(PredicateBuilder.anyTriggered(publishTrigger));
         return identity();
     }
 
     public GroupByFlowBuilder<K, V> publishTrigger(Object publishTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.PUBLISH);
         eventStream.setPublishTriggerNode(StreamHelper.getSource(publishTrigger));
         return identity();
     }
 
     public GroupByFlowBuilder<K, V> publishTrigger(Object... publishTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.PUBLISH);
         eventStream.setPublishTriggerNode(PredicateBuilder.anyTriggered(publishTrigger));
         return identity();
     }
 
     public GroupByFlowBuilder<K, V> publishTriggerOverride(Object publishTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.PUBLISH_OVERRIDE);
         eventStream.setPublishTriggerOverrideNode(StreamHelper.getSource(publishTrigger));
         return identity();
     }
 
     public GroupByFlowBuilder<K, V> publishTriggerOverride(Object... publishTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.PUBLISH_OVERRIDE);
         eventStream.setPublishTriggerOverrideNode(PredicateBuilder.anyTriggered(publishTrigger));
         return identity();
     }
 
     public GroupByFlowBuilder<K, V> resetTrigger(Object resetTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.RESET);
         eventStream.setResetTriggerNode(StreamHelper.getSource(resetTrigger));
         return identity();
     }
 
     public GroupByFlowBuilder<K, V> resetTrigger(Object... publishTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.RESET);
         eventStream.setResetTriggerNode(PredicateBuilder.anyTriggered(publishTrigger));
         return identity();
     }
 
     public GroupByFlowBuilder<K, V> defaultValue(com.telamin.fluxtion.runtime.flowfunction.groupby.GroupBy<K, V> defaultValue) {
-        return new GroupByFlowBuilder<>(new MapRef2RefFlowFunction<>(eventStream,
-                new DefaultValue<>(defaultValue)::getOrDefault));
+        DefaultValue<com.telamin.fluxtion.runtime.flowfunction.groupby.GroupBy<K, V>> value =
+                GeneratorNodeCollection.service().addOrReuse(new DefaultValue<>(defaultValue));
+        return new GroupByFlowBuilder<>(new MapRef2RefFlowFunction<>(eventStream, value::getOrDefault));
     }
 
     public GroupByFlowBuilder<K, V> defaultValue(SerializableSupplier<com.telamin.fluxtion.runtime.flowfunction.groupby.GroupBy<K, V>> defaultValue) {
@@ -179,11 +188,14 @@ public class GroupByFlowBuilder<K, V> extends AbstractGroupByBuilder<K, V, com.t
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public GroupByFlowBuilder<K, V> deleteByKey(FlowBuilder<Collection<K>> supplierOfIdsToDelete, boolean clearDeleteIdsAfterApplying) {
+        // equal steps are one node; the function keeps the map it publishes per grouped flow
+        GroupByDeleteByKeyFlowFunction deleteByKey = GeneratorNodeCollection.service().addOrReuse(
+                new GroupByDeleteByKeyFlowFunction(supplierOfIdsToDelete.flowSupplier(), clearDeleteIdsAfterApplying));
         return new GroupByFlowBuilder<>(
                 new BinaryMapToRefFlowFunction<>(
                         eventStream,
                         supplierOfIdsToDelete.defaultValue(Collections::emptyList).eventStream,
-                        new GroupByDeleteByKeyFlowFunction(supplierOfIdsToDelete.flowSupplier(), clearDeleteIdsAfterApplying)::deleteByKey))
+                        deleteByKey::deleteByKey))
                 .defaultValue(new com.telamin.fluxtion.runtime.flowfunction.groupby.GroupBy.EmptyGroupBy<>());
     }
 

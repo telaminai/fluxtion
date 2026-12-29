@@ -10,15 +10,18 @@ import com.telamin.fluxtion.runtime.annotations.OnParentUpdate;
 import com.telamin.fluxtion.runtime.annotations.OnTrigger;
 import com.telamin.fluxtion.runtime.annotations.builder.Inject;
 import com.telamin.fluxtion.runtime.callback.Callback;
+import com.telamin.fluxtion.runtime.callback.ChildCallback;
 import com.telamin.fluxtion.runtime.callback.DirtyStateMonitor;
-import com.telamin.fluxtion.runtime.context.buildtime.GeneratorNodeCollection;
 import com.telamin.fluxtion.runtime.flowfunction.FlowFunction;
+import com.telamin.fluxtion.runtime.event.Signal;
 import com.telamin.fluxtion.runtime.flowfunction.TriggeredFlowFunction;
 import com.telamin.fluxtion.runtime.node.BaseNode;
 import com.telamin.fluxtion.runtime.partition.LambdaReflection.SerializableFunction;
 import com.telamin.fluxtion.runtime.partition.MethodReferenceInfo;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Iterator;
 
 /**
  * Flatmap stream node
@@ -44,12 +47,28 @@ public class FlatMapFlowFunction<T, R, S extends FlowFunction<T>> extends BaseNo
     @Getter
     @Setter
     private String flatMapCompleteSignal;
+    /**
+     * TRUE when a merge is upstream of this flat map, set when the graph is built; its batches then run before the
+     * merge values waiting in the same cycle. Left null otherwise, so a graph with no merge before a flat map
+     * generates the same source as before.
+     */
+    @Getter
+    @Setter
+    private Boolean fedByMerge;
+    /**
+     * This flat map's position among the graph's flat maps, in declared order, set when the graph is built; its
+     * batches run before those of later flat maps raised in the same cycle. Left null for the first flat map, so a
+     * graph with one flat map generates the same source as before.
+     */
+    @Getter
+    @Setter
+    private Integer declaredOrder;
 
     public FlatMapFlowFunction(S inputEventStream, SerializableFunction<T, Iterable<R>> iterableFunction) {
         this.inputEventStream = inputEventStream;
         this.iterableFunction = iterableFunction;
         if (iterableFunction.captured().length > 0) {
-            streamFunctionInstance = GeneratorNodeCollection.service().addOrReuse(iterableFunction.captured()[0]);
+            streamFunctionInstance = ReceiverRegistration.register(iterableFunction);
         } else {
             streamFunctionInstance = null;
         }
@@ -89,10 +108,28 @@ public class FlatMapFlowFunction<T, R, S extends FlowFunction<T>> extends BaseNo
     public void inputUpdatedAndFlatMap(S inputEventStream) {
         T input = inputEventStream.get();
         Iterable<R> iterable = iterableFunction.apply(input);
+        if (fireBatch(callback, iterable.iterator(), flatMapCompleteSignal, fedByMerge, declaredOrder)) {
+            return;
+        }
         callback.fireCallback(iterable.iterator());
         if (flatMapCompleteSignal != null) {
             getContext().getParentDataFlow().publishSignal(flatMapCompleteSignal, flatMapCompleteSignal);
         }
+    }
+
+    /**
+     * Hand the items to the callback as one batch, taken now, with the end marker straight after them. False when
+     * the callback cannot order a batch; the caller then queues the items and publishes the marker as before.
+     */
+    @SuppressWarnings("unchecked")
+    static <R> boolean fireBatch(Callback<R> callback, Iterator<R> items, String completeSignal, Boolean fedByMerge,
+                                 Integer declaredOrder) {
+        if (!(callback instanceof ChildCallback)) {
+            return false;
+        }
+        return ((ChildCallback<R>) callback).fireChildBatch(items,
+                completeSignal == null ? null : new Signal<>(completeSignal, completeSignal),
+                Boolean.TRUE.equals(fedByMerge), declaredOrder == null ? 0 : declaredOrder);
     }
 
     @OnTrigger

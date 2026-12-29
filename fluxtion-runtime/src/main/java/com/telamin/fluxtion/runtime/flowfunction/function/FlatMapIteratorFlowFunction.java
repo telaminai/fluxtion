@@ -11,7 +11,6 @@ import com.telamin.fluxtion.runtime.annotations.OnTrigger;
 import com.telamin.fluxtion.runtime.annotations.builder.Inject;
 import com.telamin.fluxtion.runtime.callback.Callback;
 import com.telamin.fluxtion.runtime.callback.DirtyStateMonitor;
-import com.telamin.fluxtion.runtime.context.buildtime.GeneratorNodeCollection;
 import com.telamin.fluxtion.runtime.flowfunction.FlowFunction;
 import com.telamin.fluxtion.runtime.flowfunction.TriggeredFlowFunction;
 import com.telamin.fluxtion.runtime.node.BaseNode;
@@ -43,12 +42,28 @@ public class FlatMapIteratorFlowFunction<T, R, S extends FlowFunction<T>> extend
     @Getter
     @Setter
     private String flatMapCompleteSignal;
+    /**
+     * TRUE when a merge is upstream of this flat map, set when the graph is built; its batches then run before the
+     * merge values waiting in the same cycle. Left null otherwise, so a graph with no merge before a flat map
+     * generates the same source as before.
+     */
+    @Getter
+    @Setter
+    private Boolean fedByMerge;
+    /**
+     * This flat map's position among the graph's flat maps, in declared order, set when the graph is built; its
+     * batches run before those of later flat maps raised in the same cycle. Left null for the first flat map, so a
+     * graph with one flat map generates the same source as before.
+     */
+    @Getter
+    @Setter
+    private Integer declaredOrder;
 
     public FlatMapIteratorFlowFunction(S inputEventStream, SerializableFunction<T, Iterator<R>> iterableFunction) {
         this.inputEventStream = inputEventStream;
         this.iterableFunction = iterableFunction;
         if (iterableFunction.captured().length > 0) {
-            streamFunctionInstance = GeneratorNodeCollection.service().addOrReuse(iterableFunction.captured()[0]);
+            streamFunctionInstance = ReceiverRegistration.register(iterableFunction);
         } else {
             streamFunctionInstance = null;
         }
@@ -56,7 +71,11 @@ public class FlatMapIteratorFlowFunction<T, R, S extends FlowFunction<T>> extend
 
     @OnParentUpdate("inputEventStream")
     public void inputUpdatedAndFlatMap(S inputEventStream) {
-        callback.fireCallback(iterableFunction.apply(inputEventStream.get()));
+        Iterator<R> items = iterableFunction.apply(inputEventStream.get());
+        if (FlatMapFlowFunction.fireBatch(callback, items, flatMapCompleteSignal, fedByMerge, declaredOrder)) {
+            return;
+        }
+        callback.fireCallback(items);
         if (flatMapCompleteSignal != null) {
             getContext().getParentDataFlow().publishSignal(flatMapCompleteSignal, flatMapCompleteSignal);
         }

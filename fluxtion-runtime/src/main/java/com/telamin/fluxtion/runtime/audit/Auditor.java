@@ -5,6 +5,7 @@
 package com.telamin.fluxtion.runtime.audit;
 
 import com.telamin.fluxtion.runtime.annotations.AfterEvent;
+import com.telamin.fluxtion.runtime.annotations.AfterTrigger;
 import com.telamin.fluxtion.runtime.event.Event;
 import com.telamin.fluxtion.runtime.lifecycle.Lifecycle;
 
@@ -83,6 +84,36 @@ public interface Auditor extends Lifecycle {
     default void processingComplete() {
     }
 
+    /**
+     * Callback to indicate the call into the processor failed and its cycle is being closed. It is called in place of
+     * {@link #processingComplete()} at the close of a failed cycle, after the processor's failure hooks ran.
+     *
+     * <p>The default calls {@link #processingComplete()}, so an auditor written before this method existed is closed
+     * exactly as before. It does not make such an auditor tell a failure from a success. An auditor that throws here
+     * does not stop the other auditors or the rest of the close: the throwable is added to the cause as suppressed.
+     *
+     * @param cause the throwable that failed the call
+     */
+    default void processingFailed(Throwable cause) {
+        processingComplete();
+    }
+
+    /**
+     * Callback just before the processor starts a run of after-methods: once before the {@link AfterTrigger} methods
+     * of a dispatch, once before the {@link AfterEvent} methods of a cycle, and, when a call fails, once before its
+     * {@link com.telamin.fluxtion.runtime.annotations.AfterFailedEvent} methods, whether or not any of them is then
+     * called. What the processor does next is on the way back from the event, not on its way through the graph.
+     * A processor calls it only when its graph has such methods.
+     *
+     * <p>{@link EventLogManager} starts a new node entry at the next value written, so the values a node writes in
+     * its after-methods never join the entry of its forward pass. The default does nothing.
+     *
+     * <p>Like {@link #processingComplete()} it is on the event path, so a processor calls it only on an auditor whose
+     * {@link #auditEventReceipt()} is true. Processors generated for a runtime that predates it never call it.
+     */
+    default void unwindStarted() {
+    }
+
     @Override
     default void init() {
     }
@@ -128,7 +159,10 @@ public interface Auditor extends Lifecycle {
      * @param methodName The method of the node that is next to be invoked
      * @param annotation The simple name of the dispatching annotation; {@code null} when the call arrived
      *                   through the four-argument form
-     * @param event      The event that is the root of this execution path
+     * @param event      The event that is the root of this execution path. An {@code @AfterEvent} call carries the
+     *                   event its cycle was audited with, also outside an event: a lifecycle call its lifecycle
+     *                   event, an exported call its audit event, a buffered calculation the last buffered event. An
+     *                   {@code @AfterFailedEvent} call carries the failure's cause.
      */
     default void nodeInvoked(Object node, String nodeName, String methodName, String annotation, Object event) {
         nodeInvoked(node, nodeName, methodName, event);

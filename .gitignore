@@ -42,3 +42,7 @@ build/
 /.venv/lib/
 /.idea/
 /design/
+
+### Python ###
+__pycache__/
+*.pyc

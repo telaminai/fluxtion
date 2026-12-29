@@ -24,8 +24,8 @@ import java.lang.annotation.Target;
  * <p>
  * Fluxtion reads the set
  * of entry points and constructs an execution graph at build time. A valid
- * event handler method accepts a single parameter of type
- * {@link Event} and optionally returns a boolean value
+ * event handler method accepts a single parameter, the event, of any type
+ * (an {@link Event} can carry filters) and optionally returns a boolean value
  * or void.
  * The boolean value indicates if a change has occurred during the processing of
  * the event.
@@ -49,6 +49,19 @@ import java.lang.annotation.Target;
  * <li>No change notification will remove this node from the current execution
  * path.
  * </ul>
+ *
+ * <h2>Which events a handler receives</h2>
+ * A handler receives every event that is an instance of its parameter type (or of {@link #ofType()} when set): the
+ * event's class, a superclass, an interface the event implements, or {@code Object}. An event that is an instance of
+ * several handler types is received by every one of those handlers, once each, in one event cycle and in the graph's
+ * order, whether or not a handler takes the event's exact class. A handler of a primitive type and a handler of its
+ * wrapper type ({@code int} and {@code Integer}) both receive the boxed value.
+ *
+ * <h2>Order</h2>
+ * A node's handlers run after the handlers and triggers of every node it depends on, and before its own triggers. The
+ * order between nodes that do not depend on each other, and between several handlers of one node for one event, isn't
+ * promised: the build fixes one order, every generated and interpreted form follows it, and it may change with any
+ * build. Declare a reference when one node must run first. An event that a handler raises while the event runs is queued and runs after it.
  *
  * <h2>Filtering</h2>
  * An EventHandler can optionally provide a filter value and match strategy to
@@ -85,7 +98,9 @@ public @interface OnEventHandler {
      * <li> {@link FilterType#matched} Only matching filters allow event
      * propagation
      * <li> {@link FilterType#defaultCase} Invoked when no filter match is found,
-     * acts as a default case.
+     * acts as a default case. Filters are matched over every handler type the
+     * event is an instance of, so a default case runs only when no filtered
+     * handler of any of those types matched.
      * </ul>
      *
      * @return FilterType matching strategy
@@ -112,7 +127,8 @@ public @interface OnEventHandler {
 
     /**
      * A member of this class that provides a value to override static values in
-     * annotation.
+     * annotation. A {@code long} or {@code Long} member must hold a value that fits an int; another value is refused
+     * when the processor is built (FLX-1063).
      *
      * @return field providing filter override
      */
@@ -144,8 +160,9 @@ public @interface OnEventHandler {
      * <ul>
      * <li>true - use the boolean return value from event handler to determine
      * event propagation.
-     * <li>false - permanently remove the event handler method from the
-     * execution path
+     * <li>false - the method still runs and its node counts as having run, but its
+     * answer is ignored: it triggers no dependant, reports to no {@link OnParentUpdate}
+     * method, and counts as neither a change nor no change for {@link AfterTrigger}
      * </ul>
      *
      * @return invoke dependents on update

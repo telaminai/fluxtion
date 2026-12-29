@@ -11,8 +11,9 @@ import com.telamin.fluxtion.runtime.annotations.OnParentUpdate;
 import com.telamin.fluxtion.runtime.annotations.builder.AssignToField;
 import com.telamin.fluxtion.runtime.annotations.builder.Inject;
 import com.telamin.fluxtion.runtime.audit.EventLogNode;
+import com.telamin.fluxtion.runtime.callback.QueuedPayloadOwner;
+import com.telamin.fluxtion.runtime.callback.QueuedPayloadRegistry;
 import com.telamin.fluxtion.runtime.context.DataFlowContext;
-import com.telamin.fluxtion.runtime.context.buildtime.GeneratorNodeCollection;
 import com.telamin.fluxtion.runtime.flowfunction.FlowFunction;
 import com.telamin.fluxtion.runtime.flowfunction.FlowSupplier;
 import com.telamin.fluxtion.runtime.flowfunction.Stateful;
@@ -22,6 +23,9 @@ import com.telamin.fluxtion.runtime.partition.MethodReferenceInfo;
 import lombok.ToString;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.DoubleSupplier;
+import java.util.function.IntSupplier;
+import java.util.function.LongSupplier;
 
 /**
  * @param <T> Type of input stream
@@ -54,15 +58,35 @@ public abstract class AbstractFlowFunction<T, R, S extends FlowFunction<T>> exte
     private Object resetTriggerNode;
     private BooleanSupplier dirtySupplier;
     private transient boolean parallelCandidate = false;
+    /** Clears this node's cycle flags when the processor discards a failed cycle; created once, at the first init. */
+    private transient QueuedPayloadOwner failedCycleCleanUp;
+    /** The dispatcher {@link #failedCycleCleanUp} is registered with, or null. */
+    private transient Object failedCycleRegistry;
+    /** The input has delivered to this node at least once; a primitive input has a value only from then on. */
+    private transient boolean inputDelivered;
+    /** This node computes through {@link #executeUpdate()}, so it publishes only once it has a value. */
+    private transient boolean computesOnUpdate;
+    /** {@link #executeUpdate()} has let this node compute, or a reset has given it its reset value. */
+    private transient boolean hasComputed;
+    /** An update, publish or publish-override trigger fired this cycle: a reset in it comes after the publication. */
+    private transient boolean publicationTriggered;
+    /** A reset owed by a cycle that published first; applied before this node takes its next input or trigger. */
+    private transient boolean resetPending;
+    /** This node defers its resets; decided once at init, see {@link #defersReset()}. */
+    private transient boolean deferring;
+    /** What kind of value check the input needs, from its type: see {@link #kindOf(Object)}. */
+    @ToString.Exclude
+    private transient byte inputKind;
 
     @SuppressWarnings("unchecked")
     public AbstractFlowFunction(
             @AssignToField("inputEventStream") S inputEventStream,
             MethodReferenceReflection methodReferenceReflection) {
         this.inputEventStream = inputEventStream;
+        this.inputKind = kindOf(inputEventStream);
         streamFunction = methodReferenceReflection;
         if (methodReferenceReflection != null && methodReferenceReflection.captured().length > 0 && !methodReferenceReflection.isDefaultConstructor()) {
-            Object streamFunctionInstance = GeneratorNodeCollection.service().addOrReuse(methodReferenceReflection.captured()[0]);
+            Object streamFunctionInstance = ReceiverRegistration.register(methodReferenceReflection);
             statefulFunction = Stateful.class.isAssignableFrom(streamFunctionInstance.getClass());
             if (statefulFunction) {
                 resetFunction = (Stateful<R>) methodReferenceReflection.captured()[0];
@@ -85,6 +109,7 @@ public abstract class AbstractFlowFunction<T, R, S extends FlowFunction<T>> exte
             MethodReferenceReflection methodReferenceReflection,
             MethodReferenceInfo methodReferenceInfo) {
         this.inputEventStream = inputEventStream;
+        this.inputKind = kindOf(inputEventStream);
         this.streamFunction = methodReferenceReflection;
         this.statefulFunction = methodReferenceInfo.isStateful();
         if (methodReferenceInfo.isStateful()) {
@@ -100,22 +125,230 @@ public abstract class AbstractFlowFunction<T, R, S extends FlowFunction<T>> exte
      *     <li>publish trigger firing</li>
      *     <li>update override firing</li>
      * </ul>
+     * A node publishes through this method. When it {@link #defersReset() defers resets}, a reset in the same cycle as
+     * an update, publish or publish-override trigger is applied after the publication, before the node's next input;
+     * a reset on its own clears the node first, discards the cycle's input and publishes the reset value. A time
+     * window restarts its grid in the reset's own cycle either way.
      *
      * @return flag indicating fire a notification to child nodes for any upstream change
      */
     protected boolean fireEventUpdateNotification() {
+        boolean resetOnly = beginPublication();
         boolean fireNotification = (!overridePublishTrigger && !overrideUpdateTrigger && inputStreamTriggered)
                 | (!overridePublishTrigger && overrideTriggered)
                 | publishOverrideTriggered
                 | publishTriggered
-                | resetTriggered;
-        overrideTriggered = false;
-        publishTriggered = false;
-        publishOverrideTriggered = false;
-        resetTriggered = false;
-        inputStreamTriggered = false;
+                | resetOnly;
+        endPublication(resetOnly);
         auditLog.info("fireNotification", fireNotification);
-        return fireNotification && get() != null;
+        return fireNotification && get() != null && hasValueToPublish();
+    }
+
+    /**
+     * The reset step before a publication is decided: in a reset's cycle a node that defers resets restarts its time
+     * grid and, when no publication trigger fired, applies the reset and discards the cycle's input.
+     *
+     * @return whether the cycle has a reset and no publication trigger, or any reset for a node that resets at once
+     */
+    final boolean beginPublication() {
+        boolean resetOnly = resetTriggered && (!deferring || !publicationTriggered);
+        if (resetTriggered && deferring) {
+            restartTimeGrid();
+            if (resetOnly) {
+                applyReset();
+                inputStreamTriggered = false;
+            }
+        }
+        return resetOnly;
+    }
+
+    /** Clears the cycle's flags once the publication is decided; a reset that came with a publication is owed. */
+    final void endPublication(boolean resetOnly) {
+        resetPending = resetTriggered && !resetOnly;
+        clearCycleFlags();
+    }
+
+    /**
+     * Whether a reset that fires together with an update, publish or publish-override trigger is applied after the
+     * cycle's publication instead of at once. False here: a subclass keeps the immediate reset unless it overrides
+     * this, which is only safe when every input callback it declares calls {@link #applyPendingReset()} first and it
+     * publishes through {@link #fireEventUpdateNotification()}. Every flow function of the runtime returns true. A
+     * class outside the runtime defers only when it, or one of its own superclasses, overrides this: a subclass of a
+     * runtime flow function that does not keeps the immediate reset. Read once, when the node initialises.
+     */
+    protected boolean defersReset() {
+        return false;
+    }
+
+    /**
+     * Applies a reset owed by an earlier cycle that published before resetting. Every input callback of a class that
+     * {@link #defersReset() defers resets} calls this first, so the reset comes before the next input.
+     */
+    protected final void applyPendingReset() {
+        if (resetPending) {
+            resetPending = false;
+            applyReset();
+        }
+    }
+
+    private void applyReset() {
+        inputStreamTriggered_1 = false;
+        if (isStatefulFunction()) {
+            resetOperation();
+            hasComputed = true;
+        }
+    }
+
+    /** Restarts a time window's grid in the cycle of a reset, with the reset itself when the node resets at once. */
+    protected void restartTimeGrid() {
+        //NO-OP
+    }
+
+    /**
+     * Whether this node has a value to publish. A node that computes through {@link #executeUpdate()} has none
+     * until it has computed, holds its reset value or has a default value: a primitive node's 0 before then never
+     * arrived.
+     */
+    final boolean hasValueToPublish() {
+        return !computesOnUpdate || hasComputed || hasDefaultValue();
+    }
+
+    /**
+     * Notes the decision of {@link #executeUpdate()}: the node computes through it, and has a value once it computes.
+     */
+    final boolean noteUpdate(boolean update) {
+        computesOnUpdate = true;
+        hasComputed |= update;
+        return update;
+    }
+
+    /**
+     * Whether the input has a value: a reference input when it is not null, a primitive one once it delivered, and a
+     * flow function of the runtime only while it {@link #hasValueNow() has a value now}. A node that does not
+     * {@link #defersReset() defer resets} may set its input flags in its own input callback, so for it a primitive
+     * input counts as delivered.
+     */
+    final boolean inputHasValue() {
+        return hasValue(inputKind, inputEventStream, inputDelivered || !deferring);
+    }
+
+    final boolean inputDelivered() {
+        return inputDelivered;
+    }
+
+    /** Whether this node defers its resets, as decided at init. */
+    final boolean deferring() {
+        return deferring;
+    }
+
+
+    /** Not yet worked out, as in a node made without a constructor: the check tests the input's type each time. */
+    private static final byte UNKNOWN = 0;
+    private static final byte NO_INPUT = 1;
+    /** A primitive supplier that is no flow function. */
+    private static final byte PRIMITIVE = 2;
+    private static final byte PRIMITIVE_FLOW = 3;
+    private static final byte PRIMITIVE_FLOW_NODE = 4;
+    private static final byte PRIMITIVE_BASE_NODE = 5;
+    private static final byte REFERENCE = 6;
+    private static final byte REFERENCE_FLOW_NODE = 7;
+    private static final byte REFERENCE_BASE_NODE = 8;
+
+    /**
+     * The kind of an input for {@link #hasValue(byte, Object, boolean)}. An input's type never changes, so its kind is
+     * worked out once, when the node is built and again at each init, and an event's check reads only the kind and
+     * the flags. The kinds follow {@link #hasValue(Object, boolean)} test by test: a primitive supplier first, and of
+     * the runtime's flow nodes a flow function before a base node.
+     */
+    static byte kindOf(Object input) {
+        if (input == null) {
+            return NO_INPUT;
+        }
+        if (input instanceof IntSupplier || input instanceof LongSupplier || input instanceof DoubleSupplier) {
+            if (input instanceof AbstractFlowFunction) {
+                return PRIMITIVE_FLOW_NODE;
+            }
+            if (input instanceof BaseFlowNode) {
+                return PRIMITIVE_BASE_NODE;
+            }
+            return input instanceof FlowFunction ? PRIMITIVE_FLOW : PRIMITIVE;
+        }
+        if (input instanceof AbstractFlowFunction) {
+            return REFERENCE_FLOW_NODE;
+        }
+        if (input instanceof BaseFlowNode) {
+            return REFERENCE_BASE_NODE;
+        }
+        return REFERENCE;
+    }
+
+    /** {@link #hasValue(Object, boolean)} for an input of the given {@link #kindOf(Object) kind}. */
+    static boolean hasValue(byte kind, Object input, boolean delivered) {
+        switch (kind) {
+            case NO_INPUT:
+                return true;
+            case PRIMITIVE:
+                return delivered;
+            case PRIMITIVE_FLOW:
+                return delivered || ((FlowFunction<?>) input).hasDefaultValue();
+            case PRIMITIVE_FLOW_NODE: {
+                AbstractFlowFunction<?, ?, ?> node = (AbstractFlowFunction<?, ?, ?>) input;
+                return (delivered || node.hasDefaultValue()) && node.hasValueNow();
+            }
+            case PRIMITIVE_BASE_NODE: {
+                BaseFlowNode<?> node = (BaseFlowNode<?>) input;
+                return (delivered || node.hasDefaultValue()) && node.hasValueNow();
+            }
+            case REFERENCE:
+                return ((java.util.function.Supplier<?>) input).get() != null;
+            case REFERENCE_FLOW_NODE: {
+                AbstractFlowFunction<?, ?, ?> node = (AbstractFlowFunction<?, ?, ?>) input;
+                return node.get() != null && node.hasValueNow();
+            }
+            case REFERENCE_BASE_NODE: {
+                BaseFlowNode<?> node = (BaseFlowNode<?>) input;
+                return node.get() != null && node.hasValueNow();
+            }
+            default:
+                return hasValue(input, delivered);
+        }
+    }
+
+    static boolean hasValue(Object input, boolean delivered) {
+        if (input == null) {
+            return true;
+        }
+        boolean present;
+        if (input instanceof IntSupplier || input instanceof LongSupplier || input instanceof DoubleSupplier) {
+            present = delivered || (input instanceof FlowFunction && ((FlowFunction<?>) input).hasDefaultValue());
+        } else {
+            present = ((java.util.function.Supplier<?>) input).get() != null;
+        }
+        if (present && input instanceof AbstractFlowFunction) {
+            return ((AbstractFlowFunction<?, ?, ?>) input).hasValueNow();
+        }
+        if (present && input instanceof BaseFlowNode) {
+            return ((BaseFlowNode<?>) input).hasValueNow();
+        }
+        return present;
+    }
+
+    /**
+     * Whether this node has a value for a reader now. A node that computes has one once it computed, holds its reset
+     * value or has a default; a filter only while a value that passed is held; a step that passes its input on only
+     * while its input has a value. A reset that clears the value publishes nothing, so a reader asks here instead of
+     * relying on what was last delivered.
+     */
+    boolean hasValueNow() {
+        return hasValueToPublish();
+    }
+
+    /**
+     * Whether the function is called on an update trigger even when the input has no value. True for a function that
+     * supplies a default value, which exists to receive a missing value.
+     */
+    protected boolean callsWithoutInputValue() {
+        return false;
     }
 
     /**
@@ -129,7 +362,23 @@ public abstract class AbstractFlowFunction<T, R, S extends FlowFunction<T>> exte
      * @return flag indicating fire a notification to child nodes for an upstream update change, not publish trigger
      */
     protected boolean executeUpdate() {
-        return (!overrideUpdateTrigger && inputStreamTriggered) | overrideTriggered;
+        if (resetOnlyCycle()) {
+            return noteUpdate(false);
+        }
+        return noteUpdate((!overrideUpdateTrigger && inputStreamTriggered)
+                | (overrideTriggered && (callsWithoutInputValue() || inputHasValue())));
+    }
+
+    /**
+     * Applies an owed reset, and tells whether this cycle has a reset and no publication trigger, in which case the
+     * cycle's input is discarded before anything is computed. Always false for a node that resets at once.
+     */
+    final boolean resetOnlyCycle() {
+        if (!deferring) {
+            return false;
+        }
+        applyPendingReset();
+        return resetTriggered && !publicationTriggered;
     }
 
     protected final boolean reset() {
@@ -153,39 +402,79 @@ public abstract class AbstractFlowFunction<T, R, S extends FlowFunction<T>> exte
 
     @OnParentUpdate("inputEventStream")
     public void inputUpdated(S inputEventStream) {
-        inputStreamTriggered_1 = !resetTriggered;
-        inputStreamTriggered = !resetTriggered;
+        applyPendingReset();
+        inputDelivered = true;
+        boolean record = deferring || !resetTriggered;
+        inputStreamTriggered_1 = record;
+        inputStreamTriggered = record;
     }
 
     @OnParentUpdate("updateTriggerNode")
     public void updateTriggerNodeUpdated(Object triggerNode) {
+        applyPendingReset();
         overrideTriggered = true;
+        publicationTriggered = true;
     }
 
     @OnParentUpdate("publishTriggerNode")
     public final void publishTriggerNodeUpdated(Object triggerNode) {
+        applyPendingReset();
         publishTriggered = true;
+        publicationTriggered = true;
     }
 
     @OnParentUpdate("publishTriggerOverrideNode")
     public final void publishTriggerOverrideNodeUpdated(Object triggerNode) {
+        applyPendingReset();
         publishOverrideTriggered = true;
+        publicationTriggered = true;
     }
 
     @OnParentUpdate("resetTriggerNode")
     public final void resetTriggerNodeUpdated(Object triggerNode) {
+        applyPendingReset();
         resetTriggered = true;
-        inputStreamTriggered = false;
-        inputStreamTriggered_1 = false;
-        if (isStatefulFunction()) resetOperation();
+        if (!deferring) {
+            inputStreamTriggered = false;
+            applyReset();
+            if (isStatefulFunction()) {
+                restartTimeGrid();
+            }
+        }
     }
 
     @Initialise
     public final void initialiseEventStream() {
+        classifyInputs();
         overrideUpdateTrigger = updateTriggerNode != null;
         overridePublishTrigger = publishTriggerOverrideNode != null;
+        deferring = ResetDeferral.defers(this, defersReset());
         dirtySupplier = dataFlowContext.getDirtyStateMonitor().dirtySupplier(this);
+        if (failedCycleCleanUp == null) {
+            failedCycleCleanUp = this::clearCycleFlags;
+        }
+        failedCycleRegistry = QueuedPayloadRegistry.reRegister(
+                failedCycleRegistry, dataFlowContext.getEventDispatcher(), failedCycleCleanUp);
         initialise();
+    }
+
+    /** Works out the kind of each input again, for a node made without its constructor. */
+    void classifyInputs() {
+        inputKind = kindOf(inputEventStream);
+    }
+
+    /**
+     * Clears the flags a cycle sets, when the processor discards a cycle that failed before this node's trigger ran.
+     * A flag of a failed cycle then never fires a later one. The sticky input flags of a two-input node, which say an
+     * input has delivered, are kept, and so is the node's state: nothing else is rolled back.
+     */
+    private void clearCycleFlags() {
+        overrideTriggered = false;
+        publishTriggered = false;
+        publishOverrideTriggered = false;
+        resetTriggered = false;
+        inputStreamTriggered = false;
+        publicationTriggered = false;
     }
 
     protected void initialise() {
@@ -268,6 +557,11 @@ public abstract class AbstractFlowFunction<T, R, S extends FlowFunction<T>> exte
 
         private final U inputEventStream_2;
         protected boolean inputStreamTriggered_2;
+        /** Input 2 has delivered to this node at least once. */
+        private transient boolean input2Delivered;
+        /** What kind of value check input 2 needs, as for input 1. */
+        @ToString.Exclude
+        private transient byte input2Kind;
 
         public AbstractBinaryEventStream(
                 S inputEventStream,
@@ -275,6 +569,7 @@ public abstract class AbstractFlowFunction<T, R, S extends FlowFunction<T>> exte
                 MethodReferenceReflection methodReferenceReflection) {
             super(inputEventStream, methodReferenceReflection);
             this.inputEventStream_2 = inputEventStream_2;
+            this.input2Kind = kindOf(inputEventStream_2);
         }
 
         public AbstractBinaryEventStream(
@@ -284,26 +579,43 @@ public abstract class AbstractFlowFunction<T, R, S extends FlowFunction<T>> exte
                 MethodReferenceInfo methodReferenceInfo) {
             super(inputEventStream, methodReferenceReflection, methodReferenceInfo);
             this.inputEventStream_2 = inputEventStream_2;
+            this.input2Kind = kindOf(inputEventStream_2);
         }
 
         protected boolean executeUpdate() {
-            return (!overrideUpdateTrigger && inputStreamTriggered_1 && inputStreamTriggered_2) | overrideTriggered;
+            if (resetOnlyCycle()) {
+                return noteUpdate(false);
+            }
+            // an input of this cycle drives the compute; the two input flags only say each input has a value
+            return noteUpdate((!overrideUpdateTrigger && inputStreamTriggered && inputStreamTriggered_1
+                    && inputStreamTriggered_2 && inputHasValue() && input2HasValue())
+                    | (overrideTriggered && (callsWithoutInputValue()
+                    || (inputHasValue() && input2HasValue()))));
         }
 
         protected boolean fireEventUpdateNotification() {
+            boolean resetOnly = beginPublication();
+            // an input publishes only a value computed from two inputs that both have one now
             boolean fireNotification = (!overridePublishTrigger && !overrideUpdateTrigger
-                    && inputStreamTriggered_1 && inputStreamTriggered_2)
+                    && inputStreamTriggered_1 && inputStreamTriggered_2 && inputHasValue() && input2HasValue())
                     | (!overridePublishTrigger && overrideTriggered)
                     | publishOverrideTriggered
                     | publishTriggered
-                    | resetTriggered;
-            overrideTriggered = false;
-            publishTriggered = false;
-            publishOverrideTriggered = false;
-            resetTriggered = false;
-            inputStreamTriggered = false;
+                    | resetOnly;
+            endPublication(resetOnly);
             auditLog.info("fireNotification", fireNotification);
-            return fireNotification && get() != null;
+            return fireNotification && get() != null && hasValueToPublish();
+        }
+
+        @Override
+        void classifyInputs() {
+            super.classifyInputs();
+            input2Kind = kindOf(inputEventStream_2);
+        }
+
+        /** Whether input 2 has a value, as {@link #inputHasValue()} tells for input 1. */
+        final boolean input2HasValue() {
+            return hasValue(input2Kind, inputEventStream_2, input2Delivered || !deferring());
         }
 
         public S getInputEventStream_1() {
@@ -316,8 +628,11 @@ public abstract class AbstractFlowFunction<T, R, S extends FlowFunction<T>> exte
 
         @OnParentUpdate("inputEventStream_2")
         public final void input2Updated(Object inputEventStream) {
-            inputStreamTriggered_2 = !resetTriggered;
-            inputStreamTriggered = !resetTriggered;
+            applyPendingReset();
+            input2Delivered = true;
+            boolean record = deferring() || !resetTriggered;
+            inputStreamTriggered_2 = record;
+            inputStreamTriggered = record;
         }
 
         @Override

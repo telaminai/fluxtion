@@ -57,6 +57,8 @@ public class EventProcessorConfig {
     private RootNodeConfig rootNodeConfig;
     private boolean inlineEventHandling = false;
     private boolean supportDirtyFiltering = true;
+    private boolean supportChangeReport = true;
+    private final Set<String> acceptedRepeatedSinkNames = new LinkedHashSet<>();
     private boolean instanceOfDispatch = true;
     @Getter
     @Setter
@@ -137,6 +139,7 @@ public class EventProcessorConfig {
      */
     @SuppressWarnings("unchecked")
     public <T> T addNode(T node) {
+        requireReflexiveEquals(node);
         if (getNodeList() == null) {
             setNodeList(new ArrayList<>());
         }
@@ -167,10 +170,23 @@ public class EventProcessorConfig {
      */
     @SuppressWarnings("unchecked")
     public <T> T addNode(T node, String name) {
-        addNode(node);
+        T added = addNode(node);
         addPublicNode(node, name);
-        return (T) getNodeList().get(getNodeList().indexOf(node));
+        return added;
     }
+
+    /**
+     * Nodes are de-duplicated with {@code equals}/{@code hashCode}, so a node whose {@code equals} is false for
+     * itself can never be found again once added. Refuse it here, naming its class, rather than fail later.
+     */
+    private static void requireReflexiveEquals(Object node) {
+        if (node != null && !node.equals(node)) {
+            throw new IllegalArgumentException(node.getClass().getName()
+                    + " has an equals() that returns false for itself. Fluxtion de-duplicates nodes with"
+                    + " equals/hashCode; make equals reflexive (or remove the override).");
+        }
+    }
+
 
     /**
      * Add a node to the SEP. The node will have public final scope, the
@@ -183,10 +199,21 @@ public class EventProcessorConfig {
      * @param node the node instance to add
      * @param name the variable name of the node
      * @return The de-duplicated added node
+     * @throws IllegalArgumentException when the node was already added under a different name: a node has one name.
+     *                                  A different node that is only equal to one already added is de-duplicated into
+     *                                  it, as before, and takes the later name.
      */
     public <T> T addPublicNode(T node, String name) {
         if (getPublicNodes() == null) {
             setPublicNodes(new HashMap<>());
+        }
+        String previous = getPublicNodes().get(node);
+        if (previous != null && name != null && !previous.equals(name)
+                && getPublicNodes().keySet().stream().anyMatch(added -> added == node)) {
+            String type = node.getClass().getSimpleName().isEmpty()
+                    ? node.getClass().getName() : node.getClass().getSimpleName();
+            throw new IllegalArgumentException("The node " + type + " is added under two names, '" + previous
+                    + "' and '" + name + "'. A node has one name: add it once, or add it again under the same name.");
         }
         getPublicNodes().put(node, name);
         return node;
@@ -861,6 +888,49 @@ public class EventProcessorConfig {
     public EventProcessorConfig setSupportDirtyFiltering(boolean supportDirtyFiltering) {
         this.supportDirtyFiltering = supportDirtyFiltering;
         return this;
+    }
+
+    /**
+     * Whether the generated processor keeps a change report: {@code DataFlow.changedOnLastRun()} answers whether
+     * anything in the processor changed in its most recent call. A processor used as a node of another processor needs
+     * it, so the outer processor runs the part's dependants only when the part changed. Default true. Without it the
+     * processor reports {@code true} after every call, and an outer processor that embeds it warns at build time.
+     * Generated only for a runtime that declares {@code changedOnLastRun()}.
+     */
+    public boolean isSupportChangeReport() {
+        return supportChangeReport;
+    }
+
+    /**
+     * Leaves the change report out of the generated processor when false; see {@link #isSupportChangeReport()}.
+     */
+    public EventProcessorConfig setSupportChangeReport(boolean supportChangeReport) {
+        this.supportChangeReport = supportChangeReport;
+        return this;
+    }
+
+    /**
+     * Accepts that a sink name is exposed by more than one processor of this graph: the outer processor and the
+     * processors used as its nodes, at any depth. The build otherwise refuses such a name, because one
+     * {@code addSink(name, ...)} on the outer processor reaches every sink of that name. Accepted, the repeat is a
+     * build warning, and that fan-out is what the graph does.
+     *
+     * @param name the sink name, not null or empty
+     */
+    public EventProcessorConfig acceptRepeatedSinkName(String name) {
+        Objects.requireNonNull(name, "sink name");
+        if (name.isEmpty()) {
+            throw new IllegalArgumentException("sink name is empty");
+        }
+        acceptedRepeatedSinkNames.add(name);
+        return this;
+    }
+
+    /**
+     * The sink names accepted by {@link #acceptRepeatedSinkName(String)}, read only.
+     */
+    public Set<String> getAcceptedRepeatedSinkNames() {
+        return Collections.unmodifiableSet(acceptedRepeatedSinkNames);
     }
 
     /**

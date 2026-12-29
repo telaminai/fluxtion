@@ -8,7 +8,6 @@ package com.telamin.fluxtion.runtime.flowfunction.function;
 import com.telamin.fluxtion.runtime.annotations.NoTriggerReference;
 import com.telamin.fluxtion.runtime.annotations.PushReference;
 import com.telamin.fluxtion.runtime.annotations.builder.FluxtionIgnore;
-import com.telamin.fluxtion.runtime.context.buildtime.GeneratorNodeCollection;
 import com.telamin.fluxtion.runtime.flowfunction.FlowSupplier;
 import com.telamin.fluxtion.runtime.flowfunction.Stateful;
 import com.telamin.fluxtion.runtime.partition.LambdaReflection;
@@ -19,6 +18,12 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.Objects;
 
 public abstract class MultiArgumentPushFunction<T> extends BaseFlowNode<T> {
+
+    /** Every input callback this class declares or inherits applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
+    }
 
     @PushReference
     protected T pushTarget;
@@ -50,7 +55,7 @@ public abstract class MultiArgumentPushFunction<T> extends BaseFlowNode<T> {
                         + " either add default constructor or pass in a node instance");
             }
         } else {
-            pushTarget = (T) GeneratorNodeCollection.service().addOrReuse(methodReference.captured()[0]);
+            pushTarget = (T) ReceiverRegistration.register(methodReference);
         }
 
         statefulFunction = Stateful.class.isAssignableFrom(pushTarget.getClass());

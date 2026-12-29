@@ -148,7 +148,7 @@ public class MyNode implements DataFlowContextListener {
 
 4. **`@ServiceRegistered` listeners can fire after `@Initialise`.** A `@ServiceRegistered MySink` callback fires when `registerService` delivers the binding, which may be during init OR later, when an external system pushes the service in. Don't assume the dependency is bound during `@Initialise` unless you control the registration path.
 
-5. **`@ExportService` requires void-returning methods.** The codegen drops the export silently if any method on the interface returns a value. For typed query interfaces, expose via `getNodeById` / `getServiceById` instead, or wrap the read in a void-returning callback.
+5. **`@ExportService` methods return `void` or `boolean`.** A `boolean` is the method's answer: it says whether the call marks the node changed. Any other return type is refused with [FLX-1002](../troubleshooting/errors/FLX-1002.md) when the graph is built, in every build, interpreted included. For typed query interfaces, expose via `getNodeById` / `getServiceById` instead, or wrap the read in a void-returning callback.
 
 6. **Auditors live on a different lookup path in compiled SEPs.** Pre-1.0.2 compiled SEPs route auditors through `getAuditorById` (reflection on a public field), not `nodeNameLookup`. Use `dataFlow.getServiceById(id, type)` to abstract over both paths.
 

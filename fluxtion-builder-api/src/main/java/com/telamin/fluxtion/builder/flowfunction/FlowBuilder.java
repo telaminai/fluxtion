@@ -5,6 +5,7 @@
 
 package com.telamin.fluxtion.builder.flowfunction;
 
+import com.telamin.fluxtion.builder.generation.context.GenerationContextHolder;
 import com.telamin.fluxtion.runtime.context.buildtime.GeneratorNodeCollection;
 import com.telamin.fluxtion.runtime.flowfunction.FlowFunction;
 import com.telamin.fluxtion.runtime.flowfunction.FlowSupplier;
@@ -58,7 +59,8 @@ public class FlowBuilder<T> extends AbstractFlowBuilder<T, FlowBuilder<T>> imple
     }
 
     public FlowBuilder<T> defaultValue(T defaultValue) {
-        return map(new DefaultValue<>(defaultValue)::getOrDefault);
+        DefaultValue<T> value = GeneratorNodeCollection.service().addOrReuse(new DefaultValue<>(defaultValue));
+        return map(value::getOrDefault);
     }
 
     public FlowBuilder<T> defaultValue(SerializableSupplier<T> defaultValue) {
@@ -117,7 +119,9 @@ public class FlowBuilder<T> extends AbstractFlowBuilder<T, FlowBuilder<T>> imple
     }
 
     public FlowBuilder<T> merge(FlowBuilder<? extends T> streamToMerge) {
-        return new FlowBuilder<>(new com.telamin.fluxtion.runtime.flowfunction.function.MergeFlowFunction<>(eventStream, streamToMerge.eventStream));
+        MergeFlowFunction<T, ?, ?> merge = new MergeFlowFunction<>(eventStream, streamToMerge.eventStream);
+        MergeUpstream.setHoldBack(merge, Arrays.asList(eventStream, streamToMerge.eventStream));
+        return new FlowBuilder<>(merge);
     }
 
     @SuppressWarnings("unchecked")
@@ -128,37 +132,109 @@ public class FlowBuilder<T> extends AbstractFlowBuilder<T, FlowBuilder<T>> imple
         for (FlowBuilder<? extends T> flowBuilder : streamsToMerge) {
             mergeList.add(flowBuilder.eventStream);
         }
-        return new FlowBuilder<>(new MergeFlowFunction<>(mergeList));
+        MergeFlowFunction<T, ?, ?> merge = new MergeFlowFunction<>(mergeList);
+        MergeUpstream.setHoldBack(merge, mergeList);
+        return new FlowBuilder<>(merge);
     }
 
     public <R> FlowBuilder<R> flatMap(SerializableFunction<T, Iterable<R>> iterableFunction) {
-        return new FlowBuilder<>(new com.telamin.fluxtion.runtime.flowfunction.function.FlatMapFlowFunction<>(eventStream, iterableFunction));
+        com.telamin.fluxtion.runtime.flowfunction.function.FlatMapFlowFunction<T, R, TriggeredFlowFunction<T>> flatMap = new com.telamin.fluxtion.runtime.flowfunction.function.FlatMapFlowFunction<>(eventStream, iterableFunction);
+        flatMap.setFedByMerge(fedByMerge());
+        flatMap.setDeclaredOrder(nextFlatMapPosition());
+        return new FlowBuilder<>(flatMap);
     }
 
+    /**
+     * Flattens each input into its items, and publishes the signal {@code flatMapCompleteSignal} after the last
+     * item of each input.
+     * <p>
+     * The end-of-batch marker is an ordinary {@link com.telamin.fluxtion.runtime.event.Signal} with this name: any
+     * Signal with the same name, published by another flat map or by your own code, has the same effect on its
+     * subscribers. Use a unique name per flat map; building a graph where two flat maps share a name logs a
+     * warning.
+     *
+     * @param flatMapCompleteSignal the name of the end-of-batch marker signal
+     */
     public <R> FlowBuilder<R> flatMap(SerializableFunction<T, Iterable<R>> iterableFunction, String flatMapCompleteSignal) {
+        FlatMapMarkerNames.register(flatMapCompleteSignal);
         com.telamin.fluxtion.runtime.flowfunction.function.FlatMapFlowFunction<T, R, TriggeredFlowFunction<T>> flatMapIteratorFlowFunction = new com.telamin.fluxtion.runtime.flowfunction.function.FlatMapFlowFunction<>(eventStream, iterableFunction);
         flatMapIteratorFlowFunction.setFlatMapCompleteSignal(flatMapCompleteSignal);
+        flatMapIteratorFlowFunction.setFedByMerge(fedByMerge());
+        flatMapIteratorFlowFunction.setDeclaredOrder(nextFlatMapPosition());
         return new FlowBuilder<>(flatMapIteratorFlowFunction);
     }
 
     public <R> FlowBuilder<R> flatMapFromIterator(SerializableFunction<T, Iterator<R>> iterableFunction) {
-        return new FlowBuilder<>(new com.telamin.fluxtion.runtime.flowfunction.function.FlatMapIteratorFlowFunction<>(eventStream, iterableFunction));
+        com.telamin.fluxtion.runtime.flowfunction.function.FlatMapIteratorFlowFunction<T, R, TriggeredFlowFunction<T>> flatMap = new com.telamin.fluxtion.runtime.flowfunction.function.FlatMapIteratorFlowFunction<>(eventStream, iterableFunction);
+        flatMap.setFedByMerge(fedByMerge());
+        flatMap.setDeclaredOrder(nextFlatMapPosition());
+        return new FlowBuilder<>(flatMap);
     }
 
+    /**
+     * Flattens each input into its items, and publishes the signal {@code flatMapCompleteSignal} after the last
+     * item of each input.
+     * <p>
+     * The end-of-batch marker is an ordinary {@link com.telamin.fluxtion.runtime.event.Signal} with this name: any
+     * Signal with the same name, published by another flat map or by your own code, has the same effect on its
+     * subscribers. Use a unique name per flat map; building a graph where two flat maps share a name logs a
+     * warning.
+     *
+     * @param flatMapCompleteSignal the name of the end-of-batch marker signal
+     */
     public <R> FlowBuilder<R> flatMapFromIterator(SerializableFunction<T, Iterator<R>> iterableFunction, String flatMapCompleteSignal) {
+        FlatMapMarkerNames.register(flatMapCompleteSignal);
         com.telamin.fluxtion.runtime.flowfunction.function.FlatMapIteratorFlowFunction<T, R, TriggeredFlowFunction<T>> flatMapIteratorFlowFunction = new com.telamin.fluxtion.runtime.flowfunction.function.FlatMapIteratorFlowFunction<>(eventStream, iterableFunction);
         flatMapIteratorFlowFunction.setFlatMapCompleteSignal(flatMapCompleteSignal);
+        flatMapIteratorFlowFunction.setFedByMerge(fedByMerge());
+        flatMapIteratorFlowFunction.setDeclaredOrder(nextFlatMapPosition());
         return new FlowBuilder<>(flatMapIteratorFlowFunction);
     }
 
     public <R> FlowBuilder<R> flatMapFromArray(SerializableFunction<T, R[]> iterableFunction) {
-        return new FlowBuilder<>(new com.telamin.fluxtion.runtime.flowfunction.function.FlatMapArrayFlowFunction<>(eventStream, iterableFunction));
+        com.telamin.fluxtion.runtime.flowfunction.function.FlatMapArrayFlowFunction<T, R, TriggeredFlowFunction<T>> flatMap = new com.telamin.fluxtion.runtime.flowfunction.function.FlatMapArrayFlowFunction<>(eventStream, iterableFunction);
+        flatMap.setFedByMerge(fedByMerge());
+        flatMap.setDeclaredOrder(nextFlatMapPosition());
+        return new FlowBuilder<>(flatMap);
     }
 
+    /**
+     * Flattens each input into its items, and publishes the signal {@code flatMapCompleteSignal} after the last
+     * item of each input.
+     * <p>
+     * The end-of-batch marker is an ordinary {@link com.telamin.fluxtion.runtime.event.Signal} with this name: any
+     * Signal with the same name, published by another flat map or by your own code, has the same effect on its
+     * subscribers. Use a unique name per flat map; building a graph where two flat maps share a name logs a
+     * warning.
+     *
+     * @param flatMapCompleteSignal the name of the end-of-batch marker signal
+     */
     public <R> FlowBuilder<R> flatMapFromArray(SerializableFunction<T, R[]> iterableFunction, String flatMapCompleteSignal) {
+        FlatMapMarkerNames.register(flatMapCompleteSignal);
         com.telamin.fluxtion.runtime.flowfunction.function.FlatMapArrayFlowFunction<T, R, TriggeredFlowFunction<T>> flatMapIteratorFlowFunction = new com.telamin.fluxtion.runtime.flowfunction.function.FlatMapArrayFlowFunction<>(eventStream, iterableFunction);
         flatMapIteratorFlowFunction.setFlatMapCompleteSignal(flatMapCompleteSignal);
+        flatMapIteratorFlowFunction.setFedByMerge(fedByMerge());
+        flatMapIteratorFlowFunction.setDeclaredOrder(nextFlatMapPosition());
         return new FlowBuilder<>(flatMapIteratorFlowFunction);
+    }
+
+    /**
+     * TRUE when a merge is upstream of this flow, so a flat map on it runs each merged value's items before the next
+     * waiting merge value; otherwise null, which leaves the flat map's generated source as it was.
+     */
+    private Boolean fedByMerge() {
+        return MergeUpstream.isFedByMerge(eventStream) ? Boolean.TRUE : null;
+    }
+
+    /**
+     * The position of the next flat map among the flat maps of the graph being built, in declared order, so that
+     * flat maps fed by one event deliver in that order; null for the first, which leaves a graph with one flat map
+     * generating the source it did before.
+     */
+    private static Integer nextFlatMapPosition() {
+        Map<String, Integer> count = GenerationContextHolder.ensureInlineContext().getCache(FlowBuilder.class);
+        int position = count.merge("flatMaps", 1, Integer::sum) - 1;
+        return position == 0 ? null : position;
     }
 
     public <R, F extends AggregateFlowFunction<T, R, F>> FlowBuilder<R>
@@ -463,7 +539,8 @@ public class FlowBuilder<T> extends AbstractFlowBuilder<T, FlowBuilder<T>> imple
      * @return a new FlowBuilder that produces values from the supplier
      */
     public <R> FlowBuilder<R> mapFromSupplier(SerializableSupplier<R> nodeSupplier){
-        return map(new SupplierNode<>(nodeSupplier)::get);
+        SupplierNode<R> supplier = GeneratorNodeCollection.service().addOrReuse(new SupplierNode<>(nodeSupplier));
+        return map(supplier::get);
     }
 
     /*

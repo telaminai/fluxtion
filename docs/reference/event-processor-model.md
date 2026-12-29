@@ -47,13 +47,24 @@ This guarantees glitch-free propagation: each node observes a fully resolved ups
 Event propagation follows these rules:
 
 - Top-level event handlers are invoked with the input event
-- A handler returns a boolean indicating whether propagation should continue
+- A handler returns a boolean indicating whether propagation should continue; a `void` handler or trigger counts as a
+  change
 - Dependent nodes are notified only after all parent nodes complete
-- Each node is invoked at most once per event cycle
-- Execution follows strict topological order
+- Each handler and trigger method of a node is invoked at most once per event cycle; a method that is both an
+  exported method and a trigger, at most once in each role
+- Execution follows strict topological order; between nodes that do not depend on each other the build fixes one
+  order that every form follows; it is not promised and may change with any build, so declare a reference if you need one
 - Nodes not connected to the active event path are not invoked
 - Propagation continues recursively through dependent nodes
 - Dependencies may be direct or indirect (via reference chains)
+- After the event-in phase, the after-event phase runs children first: `@AfterTrigger` on nodes that ran, then
+  `@AfterEvent` on every node
+- An event a node raises during an event waits until the event is complete, then runs as an event of its own
+
+The graph's references must not form a cycle. That does not limit what a design can express: a node that needs to see
+the result of a node below it raises an event, and the result arrives in the next event. See
+[Events raised during an event](imperative/triggering.md#events-raised-during-an-event) and
+[The life of a single event](../home/execution-model.md#the-life-of-a-single-event).
 
 ## Construction model
 

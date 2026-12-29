@@ -18,7 +18,7 @@ The binding tells Fluxtion to dispatch this event to this node. Fluxtion resolve
 
 ## How to fix it
 
-Either add an @OnEventHandler method on deafBean taking com.example.PriceUpdate, or remove the binding if the event was meant for a different bean. If the handler exists but takes a supertype, name that type in the binding instead.
+Either add an @OnEventHandler (import com.telamin.fluxtion.runtime.annotations.OnEventHandler) method on deafBean taking com.example.PriceUpdate, or remove the binding if the event was meant for a different bean. If the handler exists but takes a supertype, name that type in the binding instead.
 
 ## Example
 

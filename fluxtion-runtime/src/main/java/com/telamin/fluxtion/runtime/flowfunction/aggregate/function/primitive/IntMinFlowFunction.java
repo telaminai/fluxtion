@@ -16,6 +16,10 @@ public class IntMinFlowFunction extends AbstractIntFlowFunction<IntMinFlowFuncti
 
     @Override
     public void combine(IntMinFlowFunction add) {
+        if (add.reset) {
+            //an empty bucket holds no value
+            return;
+        }
         aggregateInt(add.getAsInt());
     }
 

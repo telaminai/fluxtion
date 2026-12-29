@@ -31,6 +31,16 @@ public final class BinaryRecordDecoder {
      * property that lets a reader skip an entry without decoding it.
      */
     public static final int TAG_TRACE = 8;
+    /**
+     * The record was closed by a failed call. Written once, under the node {@code _cycle}; the value slot holds the
+     * dictionary id of the cause's class name ({@code Class.getName()}), never its message. Not 9, which the
+     * conformance corpus pins as an unknown tag.
+     */
+    public static final int TAG_FAILURE = 10;
+    /** The node name a {@link #TAG_FAILURE} entry is written under. */
+    public static final String FAILURE_NODE = "_cycle";
+    /** The key a {@link #TAG_FAILURE} entry is written under. */
+    public static final String FAILURE_KEY = "failure";
 
     /** Receives each decoded entry. Primitives only — nothing is allocated to report an entry. */
     public interface Visitor {
@@ -58,12 +68,17 @@ public final class BinaryRecordDecoder {
      * string scalar. A null CharSequence/Object (id 0) renders as the YAML null and is not text.
      */
     public static boolean isTextValue(int tag, long rawBits) {
-        return tag == TAG_CHAR || ((tag == TAG_CHARSEQ || tag == TAG_OBJECT) && rawBits != 0);
+        return tag == TAG_CHAR || ((tag == TAG_CHARSEQ || tag == TAG_OBJECT || tag == TAG_FAILURE) && rawBits != 0);
+    }
+
+    /** {@code true} if the value slot holds a dictionary id: CHARSEQ, OBJECT and FAILURE. */
+    public static boolean isDictionaryValue(int tag) {
+        return tag == TAG_CHARSEQ || tag == TAG_OBJECT || tag == TAG_FAILURE;
     }
 
     /** {@code true} if the tag is one this decoder understands. */
     public static boolean knownTag(int tag) {
-        return tag >= TAG_DOUBLE && tag <= TAG_TRACE;
+        return (tag >= TAG_DOUBLE && tag <= TAG_TRACE) || tag == TAG_FAILURE;
     }
 
     /**
@@ -106,7 +121,8 @@ public final class BinaryRecordDecoder {
     public static String renderValue(int tag, long rawBits, java.util.function.IntFunction<String> nameById) {
         switch (tag) {
             case TAG_CHARSEQ:
-            case TAG_OBJECT: {
+            case TAG_OBJECT:
+            case TAG_FAILURE: {
                 // Id 0 is "no dictionary entry", which for these tags is how a null value is encoded.
                 // It used to fall through to "#0" - the spelling that means an UNRESOLVED id
                 // everywhere else - so a logged null was indistinguishable from a corrupt reference,

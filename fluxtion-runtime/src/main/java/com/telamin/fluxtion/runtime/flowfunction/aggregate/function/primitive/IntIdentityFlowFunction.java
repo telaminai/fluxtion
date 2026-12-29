@@ -10,12 +10,18 @@ public class IntIdentityFlowFunction extends AbstractIntFlowFunction<IntIdentity
     @Override
     public int aggregateInt(int input) {
         value = input;
+        reset = false;
         return getAsInt();
     }
 
     @Override
     public void combine(IntIdentityFlowFunction combine) {
+        if (combine.reset) {
+            //an empty bucket holds no value, the latest value is from an earlier bucket
+            return;
+        }
         value = combine.value;
+        reset = false;
     }
 
     @Override

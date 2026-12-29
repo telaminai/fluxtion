@@ -7,7 +7,7 @@ package com.telamin.fluxtion.runtime.audit;
 import com.telamin.fluxtion.runtime.event.Event;
 import com.telamin.fluxtion.runtime.time.Clock;
 
-import java.util.IdentityHashMap;
+import java.util.HashMap;
 
 /**
  * A {@link LogRecord} that writes <b>bits, not characters</b>.
@@ -34,7 +34,10 @@ import java.util.IdentityHashMap;
 public final class BinaryLogRecord extends LogRecord {
 
     private static final byte TAG_DOUBLE = 1, TAG_LONG = 2, TAG_INT = 3, TAG_CHAR = 4,
-            TAG_CHARSEQ = 5, TAG_OBJECT = 6, TAG_BOOL = 7, TAG_TRACE = 8;
+            TAG_CHARSEQ = 5, TAG_OBJECT = 6, TAG_BOOL = 7, TAG_TRACE = 8,
+            TAG_FAILURE = (byte) BinaryRecordDecoder.TAG_FAILURE;
+    /** Whether a header was written since the last {@link #clear()}: only a started record can be marked failed. */
+    private boolean started;
 
     /**
      * Retained only so existing harnesses that set {@code -Dclock=...} still start. It no longer selects
@@ -61,6 +64,9 @@ public final class BinaryLogRecord extends LogRecord {
      *
      * <p>Sized generously and never resized: the name set is fixed after warm-up because it comes from
      * constants in generated source. A full table falls back to the map rather than looping.
+     *
+     * <p>A miss is resolved by EQUALITY ({@link #intern}), so a name built at run time - equal to a literal but
+     * another instance - gets the literal's id, never a new one. The table holds at most {@code TBL} references.
      */
     private static final int TBL = 256, MASK = TBL - 1;
     private final String[] tblKey = new String[TBL];
@@ -118,9 +124,26 @@ public final class BinaryLogRecord extends LogRecord {
     private int pos;
     private boolean overflow;
 
-    /** Interning: the fallback map, plus a one-entry identity cache that generated code should always hit. */
-    private final IdentityHashMap<String, Short> ids = new IdentityHashMap<>();
+    /**
+     * Interning by EQUALITY: the identity table above is the fast path, this map is what an identity miss consults,
+     * so a name or value built at run time resolves to the id its equal text already holds. It used to be an
+     * {@code IdentityHashMap}, and every new String instance of the same text took a new id - a boxed number logged
+     * as an Object made a new String per event, and 32,767 events of one value exhausted the dictionary.
+     */
+    private final HashMap<String, Short> ids = new HashMap<>();
+    /** The same dictionary indexed by id, so a reader of this record can take new names without a map walk. */
+    private String[] names = new String[64];
     private short nextId = 1;
+
+    /** The id kept for {@link BinaryLogFile#NOT_RECORDED}: the one a signed short has past the ordinary ids. */
+    static final short MARKER_ID = Short.MAX_VALUE;
+    /** The marker's id once the dictionary has run out; 0 until then, so a record that never does pays nothing. */
+    private short marker;
+    /** Entries and event types written as the marker, over this record's life. */
+    private long notRecorded;
+    /** How far {@link #sealNotRecorded()} has looked: slots below this are final; the header is counted. */
+    private int sealedSlots;
+    private boolean headerSealed;
     /** Two slots, not one: {@code head()} alternates node then key, so a single slot never hits. */
     private long cacheHits, cacheMisses;
 
@@ -160,39 +183,150 @@ public final class BinaryLogRecord extends LogRecord {
     }
 
     /**
-     * Interns a name to a dictionary id, and REFUSES when the id space is exhausted.
+     * Interns a name to a dictionary id; once the ids are exhausted, returns the id of
+     * {@link BinaryLogFile#NOT_RECORDED} instead.
      *
-     * <p>Ids are a signed {@code short} because that is what the record format writes. Without this
-     * check {@code nextId++} wrapped at 32767 to -32768, and the next {@link #dictionary()} call then
+     * <p>Ids are a signed {@code short} because that is what the record format writes. Without a bound
+     * {@code nextId++} wrapped at 32767 to -32768, and the next {@link #dictionary()} call then
      * did {@code new String[-32768]} and threw {@code NegativeArraySizeException} from inside the
      * publish path. Reachable without an enormous graph: String and Object audit VALUES are interned
      * here too, so a node logging distinct strings consumes the space dynamically.
      *
-     * <p>Refused rather than silently reused or wrapped: a reused id relabels every earlier entry that
-     * held it, which corrupts a log in a way no reader can detect.
+     * <p>Ordinary names take ids 1 to 32,766; 32,767 ({@link #MARKER_ID}) is kept from the start for the marker,
+     * so there is always an id to say "not recorded" with. This used to throw, from inside the event cycle, and
+     * every later event that logged a new text failed the same way. The audit must not stop the processor: the
+     * entry is written with the marker and counted ({@link #notRecorded()}); {@link #sealNotRecorded()} makes sure
+     * an entry whose node or key is the marker does not show its value under it.
+     *
+     * <p>Never reused or wrapped: a reused id relabels every earlier entry that held it, which corrupts a log in
+     * a way no reader can detect.
+     *
+     * <p>Looked up by EQUALITY, so equal text is one id however many String instances carry it. The callers keep
+     * an identity table in front of this ({@link #tableId}, {@link #textId}), so a literal resolves in one probe
+     * and only a miss pays for hashing the characters - once per String instance, since a String caches its hash.
      */
     private short intern(String name) {
         Short existing = ids.get(name);
         if (existing != null) {
             return existing;
         }
-        if (nextId == Short.MAX_VALUE) {
-            throw new IllegalStateException(
-                    "binary audit dictionary is full: " + Short.MAX_VALUE + " distinct names. "
-                            + "Ids are a signed short in the record format, so there is no id left for '"
-                            + name + "'.\n"
-                            + "Names are interned BY IDENTITY, because generated node source passes string "
-                            + "literals and the same reference arrives every call. A key built at runtime "
-                            + "- \"k\" + i, a concatenation, a substring - is a new instance each time and "
-                            + "takes a new id each time, so a handful of distinct key NAMES can still "
-                            + "exhaust the space. Use literals for keys.\n"
-                            + "Otherwise: node names and keys are bounded by the graph, so an exhausted "
-                            + "dictionary means unbounded distinct STRING VALUES are being logged - log an "
-                            + "identifier instead, or at a level that excludes them.");
+        if (nextId == MARKER_ID) {
+            return markerId();
         }
         short id = nextId++;
         ids.put(name, id);
+        if (id >= names.length) {
+            names = java.util.Arrays.copyOf(names, Math.min(Short.MAX_VALUE + 1, names.length * 2));
+        }
+        names[id] = name;
         return id;
+    }
+
+    /**
+     * A text VALUE's id. Like {@link #tableId}, an identity hit is one probe; unlike it, a miss is cached only
+     * when the text took a NEW id. Values are often built at run time - a {@code toString()} per event - and
+     * caching every instance would fill the table with Strings that are never seen again, crowding out the names
+     * it exists for. A null text (a {@code toString()} that returned null) is id 0, as a null value is.
+     */
+    private short textId(String text) {
+        if (text == null) {
+            return 0;
+        }
+        int i = System.identityHashCode(text) & MASK;
+        for (int probe = 0; probe < 8; probe++) {
+            String k = tblKey[i];
+            if (k == text) { cacheHits++; return tblVal[i]; }
+            if (k == null) {
+                break;
+            }
+            i = (i + 1) & MASK;
+        }
+        cacheMisses++;
+        short before = nextId;
+        short id = intern(text);
+        if (nextId != before) {
+            cacheInTable(text, id);
+        }
+        return id;
+    }
+
+    /**
+     * The marker's id, allocated the first time the dictionary runs out: {@link #MARKER_ID}, unless the marker's
+     * text already holds an ordinary id. Not defined before it is needed, so a record that never runs out has the
+     * same dictionary, and writes the same file, as before the marker existed.
+     */
+    private short markerId() {
+        if (marker == 0) {
+            Short existing = ids.get(BinaryLogFile.NOT_RECORDED);
+            if (existing != null) {
+                marker = existing;
+            } else {
+                marker = MARKER_ID;
+                ids.put(BinaryLogFile.NOT_RECORDED, MARKER_ID);
+                if (names.length <= MARKER_ID) {
+                    names = java.util.Arrays.copyOf(names, MARKER_ID + 1);
+                }
+                names[MARKER_ID] = BinaryLogFile.NOT_RECORDED;
+            }
+        }
+        return marker;
+    }
+
+    /**
+     * Applies the not-recorded rule to the entries written since the last call, and counts them. Run when the
+     * record closes and before either emission path writes it, and nowhere else, so every consumer - the writer, {@link #encodeTo},
+     * a sink reading {@link #slots()} after the close - sees the same entries.
+     *
+     * <ul>
+     * <li>An entry whose NODE or KEY is the marker becomes {@code node, marker, OBJECT, marker}: the value it
+     * carried - typed or not - is not shown under a name it was not logged with, and a trace of an unnamed node is
+     * not a trace of anything. The node stays when it is known.</li>
+     * <li>An entry whose text VALUE is the marker keeps its node and key. A failure entry's class name is such a
+     * value.</li>
+     * <li>A record whose event type is the marker is counted once.</li>
+     * </ul>
+     *
+     * <p>Kept off the per-entry path on purpose: {@code writeSlots} is unchanged, and until the dictionary runs
+     * out this costs one field read per record.
+     */
+    private void sealNotRecorded() {
+        final int m = marker;
+        if (m == 0) {
+            return;
+        }
+        if (!headerSealed) {
+            headerSealed = true;
+            if (eventTypeId == m) {
+                notRecorded++;
+            }
+        }
+        for (int i = sealedSlots; i + 1 < slot; i += 2) {
+            long s0 = slots[i];
+            int node = (int) (s0 >>> 48) & 0xFFFF;
+            int key = (int) (s0 >>> 32) & 0xFFFF;
+            int tag = (int) (s0 & 0xFF);
+            if (node == m || key == m) {
+                slots[i] = ((long) node << 48) | ((long) m << 32) | TAG_OBJECT;
+                slots[i + 1] = m;
+                notRecorded++;
+            } else if ((tag == TAG_CHARSEQ || tag == TAG_OBJECT || tag == TAG_FAILURE) && slots[i + 1] == m) {
+                notRecorded++;
+            }
+        }
+        sealedSlots = slot;
+    }
+
+    /** Puts {@code name -> id} in the identity table if its probe run has room; a full run is left alone. */
+    private void cacheInTable(String name, short id) {
+        int i = System.identityHashCode(name) & MASK;
+        for (int probe = 0; probe < 8; probe++) {
+            if (tblKey[i] == null) {
+                tblKey[i] = name;
+                tblVal[i] = id;
+                return;
+            }
+            i = (i + 1) & MASK;
+        }
     }
 
     private void u8(int v) {
@@ -383,12 +517,13 @@ public final class BinaryLogRecord extends LogRecord {
      *
      * <p>Interning rather than inlining the characters is what makes it fit: a value slot is 64 bits,
      * and an audit string is nearly always a constant — a method reference's audit name, an event type
-     * — so the dictionary already holds it and the id costs nothing to repeat.
+     * — so the dictionary already holds it and the id costs nothing to repeat. Text built at run time is
+     * interned by equality ({@link #textId}), so equal text repeats one id too.
      */
     @Override
     public void addRecord(String sourceId, String propertyKey, CharSequence value) {
         writeSlots(tableId(sourceId), propertyKey == null ? 0 : keyId(propertyKey),
-                TAG_CHARSEQ, value == null ? 0 : tableId(value.toString()));
+                TAG_CHARSEQ, value == null ? 0 : textId(value.toString()));
     }
 
     /**
@@ -401,19 +536,57 @@ public final class BinaryLogRecord extends LogRecord {
     }
 
     /**
-     * An arbitrary object, rendered once and interned. Same fix, same reason as the CharSequence
-     * overload above: the byte-buffer form was invisible to every reader.
+     * An arbitrary object. A boxed primitive is written as the VALUE it is, in its primitive's tag; anything
+     * else is rendered once with {@code toString()} and interned by equality as text.
      *
-     * <p>A deployment aiming at the latency profile should not be logging Objects — {@code toString()}
-     * allocates. It is here so the record is complete, not because it is fast.
+     * <ul>
+     * <li>{@code Integer}, {@code Short}, {@code Byte}: INT. {@code Long}: LONG. {@code Double}: DOUBLE, raw bits,
+     * so a NaN payload and a negative zero survive. {@code Boolean}: BOOL. {@code Character}: CHAR. Each renders
+     * exactly as the wrapper's {@code toString()}, so text output is unchanged, and the type now reaches a reader
+     * that types by tag: as OBJECT text, the format says a boxed {@code 3.4} was the String "3.4".</li>
+     * <li>{@code Float} stays text. The format has no float tag, and widened to a DOUBLE {@code 1.1f} would read
+     * {@code 1.100000023841858}: the value is the same number, but not the figure that was logged.</li>
+     * <li>Every other type - {@code AtomicLong}, {@code BigDecimal}, an enum, a user type - stays text: a
+     * {@code BigDecimal} has no lossless primitive, and a mutable holder or an enum is not a boxed value.</li>
+     * </ul>
+     *
+     * <p>The test is the exact class, and every wrapper is final, so no subclass with its own {@code toString()}
+     * can be typed by mistake. Before this, a boxed number logged per event was a new String per event, and with
+     * identity interning a new dictionary id per event: the processor stopped after 32,767 of them.
+     *
+     * <p>A deployment aiming at the latency profile should not be logging Objects — boxing and
+     * {@code toString()} allocate. It is here so the record is complete, not because it is fast.
      */
     @Override
     public void addRecord(String sourceId, String propertyKey, Object value) {
-        writeSlots(tableId(sourceId), propertyKey == null ? 0 : keyId(propertyKey),
-                // Id 0 for null, as the CharSequence path does - rather than interning the literal
-                // "NULL", which burned a dictionary id. The text record's Object path wrote "NULL" too
-                // until both were aligned to the lowercase literal the analyser reads as a null value.
-                TAG_OBJECT, value == null ? 0 : tableId(value.toString()));
+        int node = tableId(sourceId);
+        int key = propertyKey == null ? 0 : keyId(propertyKey);
+        if (value != null) {
+            Class<?> type = value.getClass();
+            if (type == Integer.class) {
+                writeSlots(node, key, TAG_INT, (Integer) value);
+                return;
+            } else if (type == Long.class) {
+                writeSlots(node, key, TAG_LONG, (Long) value);
+                return;
+            } else if (type == Double.class) {
+                writeSlots(node, key, TAG_DOUBLE, Double.doubleToRawLongBits((Double) value));
+                return;
+            } else if (type == Boolean.class) {
+                writeSlots(node, key, TAG_BOOL, (Boolean) value ? 1L : 0L);
+                return;
+            } else if (type == Character.class) {
+                writeSlots(node, key, TAG_CHAR, (Character) value);
+                return;
+            } else if (type == Short.class || type == Byte.class) {
+                writeSlots(node, key, TAG_INT, ((Number) value).intValue());
+                return;
+            }
+        }
+        // Id 0 for null, as the CharSequence path does - rather than interning the literal "NULL", which burned
+        // a dictionary id. The text record's Object path wrote "NULL" too until both were aligned to the
+        // lowercase literal the analyser reads as a null value.
+        writeSlots(node, key, TAG_OBJECT, value == null ? 0 : textId(value.toString()));
     }
 
     /**
@@ -433,6 +606,50 @@ public final class BinaryLogRecord extends LogRecord {
         writeSlots(tableId(sourceId), 0, TAG_TRACE, 0L);
     }
 
+    /**
+     * The slot at which the direction last turned ({@link #unwindStarted()}), or -1. Kept, not acted on, until the next
+     * turn or the close: only then is the first entry after the turn known.
+     */
+    private int unwindSlot = -1;
+
+    /**
+     * Where the direction turns: the first entry written after this point starts a new node entry for a reader, even
+     * when it is of the node written last. A reader groups consecutive entries of one node into one node entry and
+     * starts a new one at a TRACE entry, so when the first entry after the turn would continue the entry before it, a
+     * TRACE entry of that node is put in front of it (at the next turn or at the close, when that entry is known).
+     * Cost: one store here; at the next turn or the close, one comparison, and the copy of the entries written since
+     * the turn only when a TRACE entry is put in.
+     */
+    @Override
+    public void unwindStarted() {
+        splitAtUnwind();
+        unwindSlot = slot;
+    }
+
+    private void splitAtUnwind() {
+        int at = unwindSlot;
+        unwindSlot = -1;
+        if (at <= 0 || at >= slot) {
+            return;
+        }
+        long first = slots[at];
+        if ((first >>> 48) != (slots[at - 2] >>> 48) || (first & 0xFFL) == TAG_TRACE) {
+            return;
+        }
+        if (slot + 2 > slots.length) {
+            overflow = true;
+            return;
+        }
+        System.arraycopy(slots, at, slots, at + 2, slot - at);
+        slots[at] = (first & 0xFFFF_0000_0000_0000L) | TAG_TRACE;
+        slots[at + 1] = 0L;
+        slot += 2;
+        if (sealedSlots > at) {
+            // entries already sealed moved up by the trace entry: they stay sealed, and are not counted again
+            sealedSlots += 2;
+        }
+    }
+
     @Override
     public void triggerEvent(Event event) { header(event.getClass()); }
 
@@ -441,9 +658,13 @@ public final class BinaryLogRecord extends LogRecord {
 
     private void header(Class<?> type) {
         resetTermination();
+        started = true;
         pos = 0;
         slot = 0;
+        unwindSlot = -1;
         overflow = false;
+        sealedSlots = 0;
+        headerSealed = false;
         eventTime = clock.getEventTime();
         logTime = logTimeNow();
         endTime = 0;
@@ -506,9 +727,13 @@ public final class BinaryLogRecord extends LogRecord {
      * and writing the prefix produces a file that looks complete and is not. A record whose entry
      * count exceeds the u16 count field would wrap the count and corrupt every frame after it.
      *
+     * <p>It also applies the not-recorded rule ({@link #sealNotRecorded()}) to anything written since the record
+     * closed, so both paths emit the same entries.
+     *
      * @throws IllegalStateException when the record cannot be written faithfully
      */
     public void checkEncodable() {
+        sealNotRecorded();
         if (overflow) {
             throw new IllegalStateException(
                     "audit record overflowed its buffer - " + (length() / 16)
@@ -536,9 +761,11 @@ public final class BinaryLogRecord extends LogRecord {
         if (terminated) {
             return terminatedWithProperties;
         }
+        splitAtUnwind();
         // slot > 0 covers the id path, where writeSlots no longer touches firstProp; !firstProp
         // covers the String and trace paths, which still do.
         boolean logged = slot > 0 || !firstProp;
+        sealNotRecorded();
         endTime = recordEndTime ? endTimeNow() : 0L;
         firstProp = true;
         sourceId = null;
@@ -559,6 +786,21 @@ public final class BinaryLogRecord extends LogRecord {
         sourceId = null;
         pos = 0;
         slot = 0;
+        unwindSlot = -1;
+        started = false;
+        sealedSlots = 0;
+    }
+
+    /**
+     * Marks the open record as closed by a failed call: one entry under {@code _cycle} with the FAILURE tag and the
+     * cause's class name as a dictionary id. A record already closed, or cleared after a publication, is not marked.
+     */
+    @Override
+    void failed(String className) {
+        if (started && !terminated && loggingEnabled()) {
+            writeSlots(tableId(BinaryRecordDecoder.FAILURE_NODE), keyId(BinaryRecordDecoder.FAILURE_KEY), TAG_FAILURE,
+                    className == null ? 0 : tableId(className));
+        }
     }
 
     /**
@@ -582,11 +824,52 @@ public final class BinaryLogRecord extends LogRecord {
 
     public int dictionarySize() { return ids.size(); }
 
-    /** The id table, so a reader can resolve ids back to names. Index 0 is unused. */
+    /**
+     * How many entries, and event types, this record has written as {@link BinaryLogFile#NOT_RECORDED} because its
+     * dictionary was full - over the record's life, not per event. Zero for a record that never ran out. An
+     * application reads it from the sink it installed, which is handed this record on every publish; the
+     * {@link BinaryLogWriter} keeps the same count for its file, including names the FILE had no id for.
+     *
+     * <p>This count is taken as the record closes, once per event cycle; the writer, the reader and
+     * {@code AuditLogTool --stats} count what was written, once per record written. For records each written once
+     * they are equal. They differ when an event type has no id and a cycle logged nothing (counted here, never
+     * written) or was published twice ({@code publishLastRecord} mid-cycle: once here, twice in the file), and when
+     * the sink refuses a record (counted here, not in the file).
+     *
+     * <p>A plain read: it does not change the record. Entries are counted when the record closes or is written,
+     * so a record still being filled is not in the count yet. Not synchronized; a monitor on another thread
+     * should read {@link BinaryLogWriter#notRecorded()} or take this from the sink.
+     */
+    public long notRecorded() {
+        return notRecorded;
+    }
+
+    /** True once this record's dictionary has run out of ids, and new text is written as the marker. */
+    public boolean dictionaryFull() {
+        return marker != 0;
+    }
+
+    /**
+     * The id table, so a reader can resolve ids back to names. Index 0 is unused. Allocates a copy. Once the
+     * dictionary has run out it also holds the marker, at {@link #MARKER_ID} unless its text already had an id.
+     */
     public String[] dictionary() {
-        String[] out = new String[nextId];
-        ids.forEach((name, id) -> out[id] = name);
-        return out;
+        return java.util.Arrays.copyOf(names, marker == MARKER_ID ? MARKER_ID + 1 : nextId);
+    }
+
+    /** The marker's id once the dictionary has run out, else 0. */
+    int markerIdOrZero() {
+        return marker;
+    }
+
+    /** One past the highest id this record has allocated to a name; ids {@code 1 .. idLimit()-1} are in use. */
+    int idLimit() {
+        return nextId;
+    }
+
+    /** The name an id stands for, or null for an id this record never allocated. No allocation. */
+    String nameOf(int id) {
+        return id > 0 && id < names.length ? names[id] : null;
     }
 
     @Override

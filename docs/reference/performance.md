@@ -10,9 +10,8 @@ Every figure here is ns/event on a single thread, taken with the latency kit des
 must agree across every arm before a number is reported at all.
 
 !!! note "Results are in the nanosecond range"
-    Fluxtion operates with sub-microsecond response times for realistic graphs. The event dispatch
-    overhead of the generated processor is in the low-nanosecond range; on this benchmark it is **0.18 ns
-    over hand-written Java**. Most time is spent in user logic — which on a four-node benchmark is a
+    The event dispatch overhead of the generated processor is in the low-nanosecond range; on this
+    benchmark it is **0.18 ns over hand-written Java**. Most time is spent in user logic — which on a four-node benchmark is a
     small amount, so the framework's share here is larger than it will be in your application.
 
 ## Summary results
@@ -298,9 +297,8 @@ Tips for consistent results:
 
 ## Notes on GC and memory
 
-The hot path allocates nothing; objects are reused and state is contained within nodes. As a result, GC is quiescent in
-steady state. If you integrate additional components (logging, collections, boxing), validate that they are allocation‑
-free or are moved outside the hot path.
+Objects are reused and state is contained within nodes. If you integrate additional components (logging, collections,
+boxing), validate that they are allocation‑free or are moved outside the hot path.
 
 ## Caveats
 

@@ -40,6 +40,12 @@ public class AggregateToSetFlowFunction<T> implements AggregateFlowFunction<T, S
         return false;
     }
 
+    /** The result is this aggregate's own set, emptied by {@code reset()}. */
+    @Override
+    public boolean resultIsOwnContainer() {
+        return true;
+    }
+
     @Override
     public Set<T> get() {
         return list;

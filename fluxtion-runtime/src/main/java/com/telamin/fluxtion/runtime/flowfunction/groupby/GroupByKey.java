@@ -5,6 +5,7 @@
 
 package com.telamin.fluxtion.runtime.flowfunction.groupby;
 
+import com.telamin.fluxtion.runtime.context.buildtime.GeneratorNodeCollection;
 import com.telamin.fluxtion.runtime.partition.LambdaReflection;
 import lombok.Getter;
 import lombok.ToString;
@@ -80,7 +81,8 @@ public class GroupByKey<T> {
     }
 
     public static <T> LambdaReflection.SerializableFunction<T, GroupByKey<T>> build(LambdaReflection.SerializableFunction<T, ?> accessor) {
-        return new GroupByKey<>(accessor)::toKey;
+        GroupByKey<T> accessorKey = GeneratorNodeCollection.service().addOrReuse(new GroupByKey<>(accessor));
+        return accessorKey::toKey;
     }
 
     @SafeVarargs
@@ -88,7 +90,7 @@ public class GroupByKey<T> {
             LambdaReflection.SerializableFunction<T, ?>... accessorList) {
         List<LambdaReflection.SerializableFunction<T, ?>> accessors = new ArrayList<>();
         accessors.addAll(Arrays.asList(accessorList));
-        GroupByKey<T> accessorKey = new GroupByKey<>(accessors);
+        GroupByKey<T> accessorKey = GeneratorNodeCollection.service().addOrReuse(new GroupByKey<>(accessors));
         return accessorKey::toKey;
     }
 

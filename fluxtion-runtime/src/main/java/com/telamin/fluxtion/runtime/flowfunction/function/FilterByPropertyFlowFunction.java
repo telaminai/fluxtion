@@ -13,6 +13,12 @@ import com.telamin.fluxtion.runtime.partition.MethodReferenceInfo;
 
 public class FilterByPropertyFlowFunction<T, P, S extends FlowFunction<T>> extends AbstractFlowFunction<T, T, S> {
 
+    /** Every input callback this class declares or inherits applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
+    }
+
     final SerializableFunction<P, Boolean> filterFunction;
 
     final SerializableFunction<T, P> propertyAccessor;
@@ -40,10 +46,34 @@ public class FilterByPropertyFlowFunction<T, P, S extends FlowFunction<T>> exten
         auditInfo = methodReferenceInfo.getAuditName();
     }
 
+
+    /** The last input that passed, published by a publish trigger and read by children. */
+    private transient T passed;
+
+    /** A filter holds the last value that passed, which a reset clears. */
+    @Override
+    public boolean isStatefulFunction() {
+        return true;
+    }
+
+    @Override
+    protected void resetOperation() {
+        passed = null;
+    }
+
+    /** Tests the input's property as {@link FilterFlowFunction#filter()} tests the input. */
     @OnTrigger
     public boolean filter() {
-        boolean filter = isPublishTriggered() || filterFunction.apply(propertyAccessor.apply(getInputEventStream().get()));
-        boolean fireNotification = filter & fireEventUpdateNotification();
+        boolean triggered = publishTriggered | publishOverrideTriggered;
+        boolean filter = false;
+        if (executeUpdate() && inputHasValue()) {
+            T in = getInputEventStream().get();
+            if (filterFunction.apply(propertyAccessor.apply(in))) {
+                passed = in;
+                filter = true;
+            }
+        }
+        boolean fireNotification = fireEventUpdateNotification() & (filter | triggered);
         auditLog.info("filterFunction", auditInfo);
         auditLog.info("filterPass", filter);
         auditLog.info("publishToChild", fireNotification);
@@ -52,6 +82,6 @@ public class FilterByPropertyFlowFunction<T, P, S extends FlowFunction<T>> exten
 
     @Override
     public T get() {
-        return getInputEventStream().get();
+        return passed;
     }
 }

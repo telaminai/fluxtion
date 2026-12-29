@@ -10,23 +10,23 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a method to be invoked in the after event phase of event processing. A SEP
- * processes event handling methods in two phases:
+ * Marks a method called after the event's handlers and triggers have run, on a node that ran in the event: one of its
+ * event handlers, exported service methods or triggers was called. Being told of a parent's change through
+ * {@link OnParentUpdate} is not running.
  * <ul>
- * <li>Event in phase - processes handler methods in topological order
- * <li>After event phase - processes handler methods in reverse topological
- * order
+ * <li>{@link AfterTriggerMode#ALWAYS}, the default: called if the node ran, whatever its methods answered.</li>
+ * <li>{@link AfterTriggerMode#TRIGGERED}: called if the node ran and any of its methods said yes (returned true, or
+ * returned nothing), even if a trigger then held the change back.</li>
+ * <li>{@link AfterTriggerMode#NO_CHANGE}: called if the node ran, at least one of its methods said no (returned false)
+ * and none said yes.</li>
  * </ul>
- * <p>
- * An OnEventComplete method will be called after all dependents have finished
- * processing any
- * after event phase methods. OnEventComplete methods are only called if the
- * following
- * conditions are met:
- * <ul>
- * <li>An event in phase handler is present in the same instance
- * <li>An event in phase handler is on the current execution path.
- * </ul>
+ * A method marked not to propagate runs the node but answers neither yes nor no. A node may have several
+ * {@code @AfterTrigger} methods; each follows its own mode. Each is called at most once per event, and once per
+ * buffered batch, children first, before any {@link AfterEvent} method. Several methods on one node run in an order
+ * that isn't promised: the build fixes one order and every form follows it, and it may change with any build. A node
+ * with no event handler, exported method or trigger never runs, so its
+ * {@code @AfterTrigger} methods are never called, whatever its parents did. Code that must run on every event uses
+ * {@link AfterEvent}.
  *
  * @author Greg Higgins
  */
@@ -34,4 +34,11 @@ import java.lang.annotation.Target;
 @Target(ElementType.METHOD)
 public @interface AfterTrigger {
 
+    /**
+     * When the method runs: {@link AfterTriggerMode#ALWAYS} (the default), {@link AfterTriggerMode#TRIGGERED} or
+     * {@link AfterTriggerMode#NO_CHANGE}.
+     *
+     * @return the mode
+     */
+    AfterTriggerMode value() default AfterTriggerMode.ALWAYS;
 }

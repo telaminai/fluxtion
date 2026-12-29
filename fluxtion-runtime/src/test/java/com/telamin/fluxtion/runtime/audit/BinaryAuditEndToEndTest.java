@@ -247,19 +247,24 @@ public class BinaryAuditEndToEndTest {
         assertEquals("each entry must carry the name its own record used", "[z, a]", nodes.toString());
     }
 
-    /** The dictionary-exhaustion refusal, pinned. */
+    /**
+     * Dictionary exhaustion, pinned: DISTINCT values, since equal ones share an id. Never wrapped to a negative id
+     * and no longer refused - a refusal threw from inside the event cycle; past the last id, new text is the
+     * marker's reserved id.
+     */
     @Test
-    public void anExhaustedDictionaryIsRefusedNamingTheIdentityTrap() {
+    public void anExhaustedDictionaryWritesTheMarkerNotAWrappedId() {
         BinaryLogRecord r = record();
-        try {
-            for (int i = 0; i < Short.MAX_VALUE + 10; i++) {
-                r.addRecord("node", "k", new String("v" + i));   // a fresh instance every call
-            }
-            fail("exhausting the dictionary must be refused, not wrapped to a negative id");
-        } catch (IllegalStateException refused) {
-            assertTrue("must explain identity interning, got: " + refused.getMessage(),
-                    refused.getMessage().contains("IDENTITY"));
+        for (int i = 0; i < Short.MAX_VALUE + 10; i++) {
+            r.addRecord("node", "k", new String("v" + i));   // a different value every call
+            long valueId = r.slots()[1];
+            assertTrue("id " + valueId + " for value " + i, valueId > 0 && valueId <= Short.MAX_VALUE);
+            r.clear();
         }
+        r.addRecord("node", "k", new String("one more"));
+        assertEquals(BinaryLogRecord.MARKER_ID, r.slots()[1]);
+        assertEquals(BinaryLogFile.NOT_RECORDED, r.dictionary()[BinaryLogRecord.MARKER_ID]);
+        assertTrue(r.dictionaryFull());
     }
 
     /** Two distinct event types, so an untranslated header would be visible. */
@@ -623,12 +628,13 @@ public class BinaryAuditEndToEndTest {
     }
 
     /**
-     * The FILE dictionary holds 65,535 names; a RECORD's intern table holds 32,767, so no single
-     * record can exhaust the file - several instances can. The third record here would push the file
-     * over, and is refused before any of its bytes, with the stream exactly as the second left it.
+     * The FILE dictionary holds 65,534 names; a RECORD's intern table holds 32,766, so no single
+     * record can exhaust the file - several instances can. The third record here pushes the file
+     * over. It used to be refused, which threw from inside the event cycle; it is now written, with the
+     * names that did not fit as the marker, and every byte before it is as the second record left it.
      */
     @Test
-    public void aFullFileDictionaryIsRefusedBeforeAnyByteOfTheRecord() throws Exception {
+    public void aFullFileDictionaryStillWritesTheRecord_earlierBytesUnchanged() throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         BinaryLogWriter w = new BinaryLogWriter(out);
         int perRecord = 32_000;
@@ -644,21 +650,19 @@ public class BinaryAuditEndToEndTest {
         }
         assertEquals(2, w.recordsWritten());
         int afterTwo = out.size();
+        byte[] firstTwo = out.toByteArray();
         BinaryLogRecord third = new BinaryLogRecord(clockInit(), 4096 * 16);
         third.updateLogLevel(LogLevel.INFO);
         third.triggerObject(new Object());
         for (int i = 0; i < 2_000; i++) {
-            third.addRecord("n", "k2_" + i, 1);   // 64,002 + 2,000 > 65,535
+            third.addRecord("n", "k2_" + i, 1);   // 64,002 + 2,000 > 65,534
         }
         third.terminateRecord();
-        try {
-            w.processLogRecord(third);
-            fail("must refuse: the file has no ids left for this record");
-        } catch (IllegalStateException refused) {
-            assertTrue(refused.getMessage(), refused.getMessage().contains("Nothing was written"));
-        }
-        assertEquals("the stream is exactly as the second record left it", afterTwo, out.size());
-        assertEquals(2, w.recordsWritten());
+        w.processLogRecord(third);
+        assertEquals(3, w.recordsWritten());
+        assertEquals("1,532 keys fit; 468 entries are the marker", 468, w.notRecorded());
+        assertArrayEquals("every earlier byte is as the second record left it", firstTwo,
+                java.util.Arrays.copyOf(out.toByteArray(), afterTwo));
     }
 
     private static Clock clockInit() {
@@ -667,14 +671,17 @@ public class BinaryAuditEndToEndTest {
         return c;
     }
 
-    /** The boundary, not the overflow: exactly 65,535 names write; the 65,536th is refused. */
+    /**
+     * The boundary: exactly 65,534 ordinary names write, with no marker defined; the 65,535th name is the marker,
+     * at the id kept for it, and the record is written.
+     */
     @Test
-    public void exactlyFillingTheFileDictionaryIsAllowed_oneMoreIsNot() throws Exception {
+    public void exactlyFillingTheFileDictionaryIsAllowed_oneMoreIsTheMarker() throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         BinaryLogWriter w = new BinaryLogWriter(out);
-        // a RECORD interns at most 32,767 names, so three instances: 32,000 + 32,000 + 1,533 keys,
-        // plus the event type and the node name once each in the FILE = 65,535 exactly
-        int[] batches = {32_000, 32_000, 1_533};
+        // a RECORD interns at most 32,766 names, so three instances: 32,000 + 32,000 + 1,532 keys,
+        // plus the event type and the node name once each in the FILE = 65,534 exactly
+        int[] batches = {32_000, 32_000, 1_532};
         for (int b = 0; b < batches.length; b++) {
             BinaryLogRecord r = new BinaryLogRecord(clockInit(), batches[b] * 16 + 4096);
             r.updateLogLevel(LogLevel.INFO);
@@ -686,16 +693,13 @@ public class BinaryAuditEndToEndTest {
             w.processLogRecord(r);
         }
         int full = out.size();
+        assertEquals(0, w.notRecorded());
         BinaryLogRecord one = record();
         one.addRecord("n", "oneMore", 1);
         one.terminateRecord();
-        try {
-            w.processLogRecord(one);
-            fail("65,536th name");
-        } catch (IllegalStateException refused) {
-            assertTrue(refused.getMessage(), refused.getMessage().contains("65535"));
-        }
-        assertEquals(full, out.size());
+        w.processLogRecord(one);
+        assertEquals(1, w.notRecorded());
+        assertTrue(out.size() > full);
         // and a record that uses ONLY already-defined names still writes into the full dictionary
         BinaryLogRecord reuse = record();
         reuse.addRecord("n", "k0_0", 2);
@@ -784,14 +788,15 @@ public class BinaryAuditEndToEndTest {
         });
         assertEquals(64_003, names.size());
         assertEquals(0, res.unresolvedIds);
-        // and the true overflow is still refused: 1,533 DISTINCT new names would fit, 1,534 would not
+        // and the true overflow is written with the marker: 1,531 ordinary ids are left for 3,066 new names
         BinaryLogRecord fill = new BinaryLogRecord(clockInit(), 4096 * 16);
         fill.updateLogLevel(LogLevel.INFO);
         fill.triggerObject(new Object());
         for (int i = 0; i < 1_533; i++) fill.addRecord("n", "z" + i, (CharSequence) new String("v" + i));
         fill.terminateRecord();
-        try { w.processLogRecord(fill); fail("1,532 keys + 1,533 values = 3,066 new names > 1,532 left"); }
-        catch (IllegalStateException refused) { assertTrue(refused.getMessage(), refused.getMessage().contains("Nothing was written")); }
+        w.processLogRecord(fill);
+        // z0, v0 .. z764, v764 and z765 fit; v765 is a marker value; z766 on are marker entries
+        assertEquals(1 + (1_533 - 766), w.notRecorded());
     }
 
     /**

@@ -4,7 +4,7 @@
     <parent>
         <groupId>com.telamin.fluxtion</groupId>
         <artifactId>fluxtion-parent</artifactId>
-        <version>1.1.7-SNAPSHOT</version>
+        <version>1.2.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>fluxtion-runtime</artifactId>
@@ -117,29 +117,23 @@
                                 <version>1.0</version>
                             </signature>
                             <!--
-                              Documented animal-sniffer foot-guns that are
-                              not real Java 8 incompatibilities:
-
-                              java.nio.ByteBuffer — Java 9+ covariant return
-                              types (clear/flip/limit/position/mark/reset/rewind
-                              return ByteBuffer instead of Buffer). javac with
-                              -source 1.8 -target 1.8 still binds against the
-                              host JDK's classes, so JDK 17+ javac emits
-                              INVOKEVIRTUAL against the covariant overrides.
-                              At runtime these resolve correctly on any JVM
-                              that includes the covariant overrides (all JDK
-                              9+ and CheerpJ Java 8 mode); pure pre-9 JVMs
-                              would NoSuchMethodError but we don't target
-                              those.
+                              A documented animal-sniffer foot-gun that is
+                              not a real Java 8 incompatibility:
 
                               java.lang.invoke.MethodHandle — signature-
                               polymorphic methods (invoke, invokeExact). Their
                               call-site descriptors are intentionally distinct
                               from the declared signature; animal-sniffer
                               cannot model this and flags every call.
+
+                              java.nio.ByteBuffer is checked: its Java 9+
+                              covariant overrides (clear/flip/limit/position/
+                              mark/reset/rewind returning ByteBuffer) are what
+                              javac binds a call on a ByteBuffer to here, and a
+                              Java 8 JVM does not have them (NoSuchMethodError).
+                              Call them on a java.nio.Buffer instead.
                             -->
                             <ignores>
-                                <ignore>java.nio.ByteBuffer</ignore>
                                 <ignore>java.lang.invoke.MethodHandle</ignore>
                             </ignores>
                         </configuration>
@@ -167,6 +161,26 @@
                                 <fluxtion.expected.version>${project.version}</fluxtion.expected.version>
                             </systemPropertyVariables>
                             <reportsDirectory>${project.build.directory}/surefire-reports-jar</reportsDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <!-- After the default test run, reads its reports: every case listed in
+                             src/test/resources/gate/test-inventory.txt, the allocation checks among them, must have
+                             run with its listed status, and a case leaves the list only with a removal line and a
+                             reason (SuiteInventoryCheck). A run filtered with -Dtest runs nothing here. -->
+                        <id>suite-inventory</id>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <!-- set here so that a run filtered with -Dtest does not run its tests again in this execution -->
+                            <test>SuiteInventoryCheck</test>
+                            <failIfNoSpecifiedTests>false</failIfNoSpecifiedTests>
+                            <reportsDirectory>${project.build.directory}/surefire-reports-inventory</reportsDirectory>
+                            <systemPropertyVariables>
+                                <gate.testFilter>${test}</gate.testFilter>
+                                <gate.reports>${project.build.directory}/surefire-reports</gate.reports>
+                            </systemPropertyVariables>
                         </configuration>
                     </execution>
                 </executions>

@@ -111,6 +111,28 @@ public final class GenerationContextHolder {
         }
     }
 
+    /**
+     * Records the name given to a node. A node has one name: naming it again with the same name changes nothing, and
+     * naming it with a different name is refused, because the build cannot tell which name was meant. This is the
+     * case of {@code .id} called twice on one DSL step, or on a flow two branches share.
+     *
+     * @param names the node names of a generation context
+     * @param node  the node
+     * @param name  the name given to it
+     * @throws IllegalArgumentException when the node already has a different name
+     */
+    public static void putName(Map<Object, String> names, Object node, String name) {
+        String previous = names.get(node);
+        if (previous != null && !previous.equals(name)) {
+            String type = node.getClass().getSimpleName().isEmpty()
+                    ? node.getClass().getName() : node.getClass().getSimpleName();
+            throw new IllegalArgumentException("The step " + type + " is given two ids, '" + previous + "' and '"
+                    + name + "'. A step has one name: call .id once, on the step it names. A flow that two branches "
+                    + "share is one step, so name it once where it is built.");
+        }
+        names.put(node, name);
+    }
+
     private static final class InlineGenerationContext implements GenerationContext {
         private static final class ClassCountKey {
         }
@@ -174,7 +196,7 @@ public final class GenerationContextHolder {
 
         @Override
         public <T> T nameNode(T node, String name) {
-            publicNodes.put(node, name);
+            putName(publicNodes, node, name);
             return node;
         }
 

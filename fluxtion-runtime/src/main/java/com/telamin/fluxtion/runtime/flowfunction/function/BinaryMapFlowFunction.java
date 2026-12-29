@@ -31,6 +31,12 @@ import static com.telamin.fluxtion.runtime.partition.LambdaReflection.Serializab
 public abstract class BinaryMapFlowFunction<R, Q, T, S extends FlowFunction<R>, U extends FlowFunction<Q>>
         extends AbstractFlowFunction.AbstractBinaryEventStream<R, Q, T, S, U> {
 
+    /** Every input callback this class declares or inherits applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
+    }
+
     protected transient String auditInfo;
     protected transient boolean defaultValueSupplier;
     protected transient T result;
@@ -78,6 +84,11 @@ public abstract class BinaryMapFlowFunction<R, Q, T, S extends FlowFunction<R>, 
     @Override
     public boolean hasDefaultValue() {
         return defaultValue != null | defaultValueSupplier;
+    }
+
+    @Override
+    protected boolean callsWithoutInputValue() {
+        return defaultValueSupplier;
     }
 
     @Override

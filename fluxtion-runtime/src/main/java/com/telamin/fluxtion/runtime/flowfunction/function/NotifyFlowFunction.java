@@ -21,6 +21,12 @@ import java.util.Objects;
 @ToString
 public class NotifyFlowFunction<T, S extends FlowFunction<T>> extends AbstractFlowFunction<T, T, S> {
 
+    /** Every input callback this class declares or inherits applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
+    }
+
     @PushReference
     private final Object target;
     private final transient String auditInfo;

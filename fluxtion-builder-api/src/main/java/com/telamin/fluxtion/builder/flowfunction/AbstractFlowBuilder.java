@@ -36,6 +36,14 @@ public abstract class AbstractFlowBuilder<T, B extends AbstractFlowBuilder<T, B>
 
     protected abstract B connect(TriggeredFlowFunction<T> stream);
 
+    /**
+     * Marks the current node as a candidate for parallel execution. <b>Not honoured in this release:</b> the node
+     * runs in sequence on the event thread, exactly as without this call, and the build warns with FLX-1048 naming
+     * it. To run work at the same time, put it in a separate processor on its own thread and connect the processors
+     * with events.
+     *
+     * @return this builder
+     */
     public B parallel() {
         eventStream.parallel();
         return identity();
@@ -47,41 +55,55 @@ public abstract class AbstractFlowBuilder<T, B extends AbstractFlowBuilder<T, B>
 
     //TRIGGERS - START
     public B updateTrigger(Object updateTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.UPDATE);
         eventStream.setUpdateTriggerNode(StreamHelper.getSource(updateTrigger));
         return identity();
     }
 
     public B updateTrigger(Object... publishTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.UPDATE);
         eventStream.setUpdateTriggerNode(PredicateBuilder.anyTriggered(publishTrigger));
         return identity();
     }
 
     public B publishTrigger(Object publishTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.PUBLISH);
         eventStream.setPublishTriggerNode(StreamHelper.getSource(publishTrigger));
         return identity();
     }
 
     public B publishTrigger(Object... publishTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.PUBLISH);
         eventStream.setPublishTriggerNode(PredicateBuilder.anyTriggered(publishTrigger));
         return identity();
     }
 
     public B publishTriggerOverride(Object publishTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.PUBLISH_OVERRIDE);
         eventStream.setPublishTriggerOverrideNode(StreamHelper.getSource(publishTrigger));
         return identity();
     }
 
     public B publishTriggerOverride(Object... publishTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.PUBLISH_OVERRIDE);
         eventStream.setPublishTriggerOverrideNode(PredicateBuilder.anyTriggered(publishTrigger));
         return identity();
     }
 
+    /**
+     * Resets this node's state when {@code resetTrigger} fires. In a cycle that also has a publish, publish-override
+     * or update trigger, the node publishes the cycle's value first and is reset before its next input; until then
+     * {@code get()} returns the published value. A reset alone discards the cycle's input and publishes the reset
+     * value.
+     */
     public B resetTrigger(Object resetTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.RESET);
         eventStream.setResetTriggerNode(StreamHelper.getSource(resetTrigger));
         return identity();
     }
 
     public B resetTrigger(Object... publishTrigger) {
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.RESET);
         eventStream.setResetTriggerNode(PredicateBuilder.anyTriggered(publishTrigger));
         return identity();
     }
@@ -92,7 +114,8 @@ public abstract class AbstractFlowBuilder<T, B extends AbstractFlowBuilder<T, B>
     }
 
     public B filter(SerializableSupplier<Boolean> filterFunction) {
-        return filter(new PredicateWrapper(filterFunction)::test);
+        PredicateWrapper predicate = GeneratorNodeCollection.service().addOrReuse(new PredicateWrapper(filterFunction));
+        return filter(predicate::test);
     }
 
     public <P> B filterByProperty(SerializableFunction<T, P> accessor, SerializableFunction<P, Boolean> filterFunction) {
@@ -183,7 +206,8 @@ public abstract class AbstractFlowBuilder<T, B extends AbstractFlowBuilder<T, B>
     }
 
     public B sink(String sinkId) {
-        return push(new SinkPublisher<>(sinkId)::publish);
+        SinkPublisher<T> publisher = GeneratorNodeCollection.service().addOrReuse(new SinkPublisher<>(sinkId));
+        return push(publisher::publish);
     }
 
     public B notify(Object target) {

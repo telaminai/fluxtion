@@ -94,6 +94,7 @@ public class GroupByTimedSlidingWindow<T, K, V, R, S extends FlowFunction<T>, F 
 
     @OnParentUpdate
     public void timeTriggerFired(FixedRateTrigger rollTrigger) {
+        applyPendingReset();
         slidingCalculator.roll(rollTrigger.getTriggerCount());
         if (slidingCalculator.isAllBucketsFilled()) {
             cacheWindowValue();
@@ -101,7 +102,7 @@ public class GroupByTimedSlidingWindow<T, K, V, R, S extends FlowFunction<T>, F 
             // RECOMPUTE_REQUIRED for it; every slide after is an O(Δ) incremental delta.
             publishIsBootstrap = !windowBootstrapped;
             windowBootstrapped = true;
-            publishOverrideTriggered = !overridePublishTrigger & !overrideUpdateTrigger;
+            publishOverrideTriggered |= !overridePublishTrigger & !overrideUpdateTrigger;
             inputStreamTriggered_1 = true;
             inputStreamTriggered = true;
         }
@@ -109,6 +110,7 @@ public class GroupByTimedSlidingWindow<T, K, V, R, S extends FlowFunction<T>, F 
 
     @OnParentUpdate
     public void inputUpdated(S inputEventStream) {
+        applyPendingReset();
         aggregateInputValue(inputEventStream);
         inputStreamTriggered_1 = false;
         inputStreamTriggered = false;
@@ -124,7 +126,6 @@ public class GroupByTimedSlidingWindow<T, K, V, R, S extends FlowFunction<T>, F 
     protected void resetOperation() {
         groupBySupplier = () -> new GroupByFlowFunctionWrapper<>(keyFunction, valueFunction, windowFunctionSupplier);
         slidingCalculator = new BucketedSlidingWindow<>(groupBySupplier, bucketCount);
-        rollTrigger.init();
         mapOfValues.clear();
         windowBootstrapped = false; // a reset re-bootstraps: next first publish is RECOMPUTE_REQUIRED again
     }
@@ -142,8 +143,27 @@ public class GroupByTimedSlidingWindow<T, K, V, R, S extends FlowFunction<T>, F 
         return true;
     }
 
+    /** The window's boundaries restart at the reset's time, in the reset's own cycle. */
+    @Override
+    protected void restartTimeGrid() {
+        rollTrigger.init();
+    }
+
+    /** Every input callback of this class applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
+    }
+
+    /**
+     * An update trigger samples the window once every callback of the cycle has run, so the sample holds the cycle's input
+     * and roll whatever order the callbacks ran in.
+     */
     @OnTrigger
     public boolean triggered() {
+        if (overrideTriggered) {
+            cacheWindowValue();
+        }
         return fireEventUpdateNotification();
     }
 

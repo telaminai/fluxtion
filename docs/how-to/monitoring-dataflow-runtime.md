@@ -1,4 +1,5 @@
 # How to monitor a DataFlow at runtime with Auditors
+---
 
 Monitoring a DataFlow at runtime is essential for understanding system behavior, troubleshooting issues, and meeting
 SLOs. Fluxtion’s auditing framework provides non-intrusive hooks into the execution lifecycle, enabling you to:
@@ -50,12 +51,25 @@ public interface Auditor extends Lifecycle {
         nodeInvoked(node, nodeName, methodName, event);
     }
 
+    // before each run of after-methods: @AfterTrigger, @AfterEvent, and @AfterFailedEvent of a failed call
+    default void unwindStarted() {
+    }
+
     default void processingComplete() {
+    }
+
+    // in place of processingComplete when the call failed; the default calls processingComplete()
+    default void processingFailed(Throwable cause) {
+        processingComplete();
     }
 
     default boolean auditInvocations() {
         return false;
     } // true => get nodeInvoked callbacks
+
+    default boolean auditEventReceipt() {
+        return true;
+    } // false => no eventReceived, unwindStarted or processingComplete calls are generated
 }
 ```
 
@@ -134,13 +148,127 @@ public class AuditorMonitoringAOTGraphBuilder implements FluxtionGraphBuilder {
 }
 ```
 
-At runtime, once the generated processor is instantiated and init() is called, your Auditor will start receiving
-callbacks:
+At runtime your Auditor receives these callbacks:
 
-- nodeRegistered for each node
-- eventReceived before processing each event
-- nodeInvoked for each node on the execution path (if auditInvocations=true)
-- processingComplete after all nodes complete for an event
+- nodeRegistered for each node, framework nodes included. A generated processor calls it when the processor is
+  constructed; an interpreted processor calls it in `init()`
+- eventReceived before processing each event; an exported-service call arrives as an `ExportFunctionAuditEvent`
+  through `eventReceived(Event)`, named like `Limits.setLimit(int)`
+- nodeInvoked for each node method on the execution path, and for each `@AfterTrigger`, `@AfterEvent` and
+  `@AfterFailedEvent` call (if auditInvocations=true)
+- unwindStarted before the `@AfterTrigger` methods, before the `@AfterEvent` methods, and before the
+  `@AfterFailedEvent` methods of a failed call, when the graph has them
+- processingComplete after all nodes complete for an event, or processingFailed in its place when the call failed
+
+An event of a type no node handles reaches no auditor: there is no `eventReceived` and no `processingComplete`.
+
+### The callbacks in order
+
+`price` handles `Integer`, answers whether it is positive, throws over its limit, and exports `Limits.setLimit(int)`;
+`signal` is triggered by `price` and has `@AfterTrigger`, `@AfterEvent` and `@AfterFailedEvent` methods. The auditor
+prints every callback, and its four-argument `nodeInvoked` forwards to the five-argument one:
+
+```java
+public static class PrintingAuditor implements Auditor {
+    @Override
+    public void nodeRegistered(Object node, String nodeName) {
+        System.out.println("  nodeRegistered " + nodeName);
+    }
+
+    @Override
+    public void eventReceived(Event event) {
+        System.out.println("  eventReceived(Event) " + event);
+    }
+
+    @Override
+    public void eventReceived(Object event) {
+        System.out.println("  eventReceived(Object) " + event);
+    }
+
+    @Override
+    public boolean auditInvocations() {
+        return true;
+    }
+
+    @Override
+    public void nodeInvoked(Object node, String nodeName, String methodName, Object event) {
+        nodeInvoked(node, nodeName, methodName, null, event);
+    }
+
+    @Override
+    public void nodeInvoked(Object node, String nodeName, String methodName, String annotation, Object event) {
+        System.out.println("  nodeInvoked " + nodeName + "." + methodName + " " + annotation);
+    }
+
+    @Override
+    public void unwindStarted() {
+        System.out.println("  unwindStarted");
+    }
+
+    @Override
+    public void processingComplete() {
+        System.out.println("  processingComplete");
+    }
+
+    @Override
+    public void processingFailed(Throwable cause) {
+        System.out.println("  processingFailed " + cause.getClass().getSimpleName());
+    }
+}
+
+config.addNode(new Signal(config.addNode(new Price(), "price")), "signal");
+config.addAuditor(new PrintingAuditor(), "printer");
+```
+
+Output of a generated processor (example `AuditorCallbacks`; the `nodeRegistered` calls happened at construction,
+before the first line):
+
+```console
+init():
+  eventReceived(Object) Init
+  unwindStarted
+  nodeInvoked signal.afterEvent AfterEvent
+  processingComplete
+onEvent(5):
+  eventReceived(Object) 5
+  nodeInvoked price.onPrice OnEventHandler
+  nodeInvoked signal.update OnTrigger
+  unwindStarted
+  nodeInvoked signal.afterTrigger AfterTrigger
+  unwindStarted
+  nodeInvoked signal.afterEvent AfterEvent
+  processingComplete
+onEvent(-1):
+  eventReceived(Object) -1
+  nodeInvoked price.onPrice OnEventHandler
+  unwindStarted
+  unwindStarted
+  nodeInvoked signal.afterEvent AfterEvent
+  processingComplete
+onEvent("no handler"):
+setLimit(10):
+  eventReceived(Event) Limits.setLimit(int)
+  nodeInvoked price.setLimit ExportService
+  nodeInvoked signal.update OnTrigger
+  unwindStarted
+  nodeInvoked signal.afterTrigger AfterTrigger
+  unwindStarted
+  nodeInvoked signal.afterEvent AfterEvent
+  processingComplete
+onEvent(50):
+  eventReceived(Object) 50
+  nodeInvoked price.onPrice OnEventHandler
+  unwindStarted
+  nodeInvoked signal.afterFailedEvent AfterFailedEvent
+  processingFailed IllegalStateException
+  caller caught the failure
+```
+
+All seven generated forms print this. The interpreted processor differs in two lines only: `init()` prints
+`nodeRegistered callbackDispatcher`, `subscriptionManager`, `context`, `price` and `signal` first, and a second
+`unwindStarted` before `nodeInvoked signal.afterEvent`. `unwindStarted` is called before each run of after-methods
+whether or not any of them then runs, as the `onEvent(-1)` lines show. Do not count on the number of
+`unwindStarted` calls; use it to mark that the forward pass is over.
 
 ## Implementing your own Auditor
 
@@ -164,7 +292,12 @@ public class MonitoringAuditor implements Auditor {
     }
 
     @Override
-    public void eventReceived(Event event) {
+    public void eventReceived(Event event) {        // events that implement Event, and exported-service calls
+        startNanos = System.nanoTime();
+    }
+
+    @Override
+    public void eventReceived(Object event) {       // every other event object
         startNanos = System.nanoTime();
     }
 
@@ -183,6 +316,12 @@ public class MonitoringAuditor implements Auditor {
         long durationMicros = (System.nanoTime() - startNanos) / 1_000;
         publisher.timer("event.duration.micros").record(durationMicros);
     }
+
+    @Override
+    public void processingFailed(Throwable cause) {   // a failed call: processingComplete is not called
+        publisher.counter("event.failed").inc();
+        processingComplete();
+    }
 }
 ```
 
@@ -190,7 +329,8 @@ You are free to map these callbacks into your preferred telemetry system (OpenTe
 
 ## Tips for integrating with global monitoring systems
 
-- Use stable metric names and tags (nodeName, methodName, event type)
+- Use stable metric names and tags (nodeName, methodName, event type). Node names are the names given to `addNode`
+  (or generated ones); framework nodes such as `callbackDispatcher` and `context` are registered too
 - Consider sampling for very high-throughput graphs
 - Use histogram/timer instruments to capture latency quantiles
 - Combine Auditor callbacks with event audit logs for easy debugging

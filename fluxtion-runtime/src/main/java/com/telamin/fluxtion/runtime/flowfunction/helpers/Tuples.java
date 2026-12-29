@@ -5,6 +5,7 @@
 
 package com.telamin.fluxtion.runtime.flowfunction.helpers;
 
+import com.telamin.fluxtion.runtime.context.buildtime.GeneratorNodeCollection;
 import com.telamin.fluxtion.runtime.annotations.builder.AssignToField;
 import com.telamin.fluxtion.runtime.flowfunction.Tuple;
 import com.telamin.fluxtion.runtime.partition.LambdaReflection.SerializableBiFunction;
@@ -20,7 +21,8 @@ public class Tuples {
 
     public static <F, S, R, T extends Tuple<F, S>> SerializableFunction<T, R>
     mapTuple(SerializableBiFunction<F, S, R> tupleMapFunction) {
-        return new MapTuple<>(tupleMapFunction)::mapTuple;
+        MapTuple<F, S, R> mapTuple = GeneratorNodeCollection.service().addOrReuse(new MapTuple<>(tupleMapFunction));
+        return mapTuple::mapTuple;
     }
 
 

@@ -66,6 +66,37 @@ public interface DataFlow extends ServiceRegistry, NodeDiscovery, Lifecycle {
     BooleanSupplier ALWAYS_FALSE = () -> false;
 
     /**
+     * Whether anything in this processor changed during its most recent run: one value for the whole processor.
+     *
+     * <p>A run is one call into the processor from outside its own cycle: an event, an exported service call, a
+     * buffered batch from its first {@code bufferEvent} to the {@code triggerCalculation} that ends it, a lifecycle
+     * call or {@code runInEventCycle}. The value is {@code true} if, in that run, a counted call ran and returned
+     * {@code true} or returns {@code void}, and {@code false} if every counted call that ran returned {@code false},
+     * or none ran (a filtered miss, an unknown event type). Counted calls are event handlers that propagate,
+     * {@code @OnTrigger} methods, {@link EventHandlerNode#onEvent}, the user methods an exported service calls with
+     * propagation, and nested processors (their own value after the call). Work drained at the end of a run belongs to
+     * that run, and a run reports over all its cycles.
+     *
+     * <p>Lifecycle runs and {@code runInEventCycle} report {@code true}; {@code init()} and {@code tearDown()} change
+     * nothing. Before the first run and after a failed run the value is {@code true}. Read it only between runs.
+     *
+     * <p>The default, for processors that do not keep a change report (hand-written processors, processors generated
+     * before this method existed or with the report turned off), is {@code true}: an enclosing processor then treats
+     * every call as a change, which is the behaviour without a report. A hand-written processor opts in by overriding
+     * this method.
+     *
+     * <p>The change report is an output of the processor. Code that reads it, and anything that can see whether a
+     * node that depends on the processor ran, learns whether something inside the processor changed. That can depend
+     * on the processor's inputs and internal state. Treat it like any other output when you decide what a processor
+     * may reveal.
+     *
+     * @return {@code true} if the most recent run changed something, or no report is kept
+     */
+    default boolean changedOnLastRun() {
+        return true;
+    }
+
+    /**
      * The processor's self-description (named inputs / sinks / services + a factory) — see
      * {@link ProcessorDescriptor}. Generated (AOT) processors override this with a compiler-emitted descriptor;
      * interpreted processors carry one derived from the generation model. Hand-written DataFlows inherit

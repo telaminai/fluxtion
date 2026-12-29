@@ -17,6 +17,7 @@ import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.Modifier;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.type.ExecutableType;
+import javax.lang.model.type.TypeKind;
 import javax.tools.Diagnostic;
 import java.util.HashSet;
 import java.util.Set;
@@ -24,9 +25,18 @@ import java.util.stream.Collectors;
 
 @AutoService(Processor.class)
 public class ValidateLifecycleAnnotations extends AbstractProcessor {
+    /**
+     * Named, not referenced: this processor also runs where the runtime on the class path predates the annotation.
+     */
+    static final String AFTER_FAILED_EVENT = "com.telamin.fluxtion.runtime.annotations.AfterFailedEvent";
+
     @Override
     public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
         for (TypeElement annotation : annotations) {
+            if (annotation.getQualifiedName().contentEquals(AFTER_FAILED_EVENT)) {
+                validateFailureHooks(roundEnv.getElementsAnnotatedWith(annotation));
+                continue;
+            }
             Set<? extends Element> annotatedElements = roundEnv.getElementsAnnotatedWith(annotation);
             Set<? extends Element> typeElements = annotatedElements.stream()
                     .filter(element ->
@@ -42,6 +52,25 @@ public class ValidateLifecycleAnnotations extends AbstractProcessor {
                                     + " Failing method: " + ((ExecutableElement) element).getSimpleName(), element));
         }
         return false;
+    }
+
+    /** A failure hook is public, not static, void, and takes no parameters or one {@code java.lang.Throwable}. */
+    private void validateFailureHooks(Set<? extends Element> hooks) {
+        for (Element element : hooks) {
+            ExecutableType type = (ExecutableType) element.asType();
+            boolean shape = element.getModifiers().contains(Modifier.PUBLIC)
+                    && !element.getModifiers().contains(Modifier.STATIC)
+                    && type.getReturnType().getKind() == TypeKind.VOID
+                    && (type.getParameterTypes().isEmpty()
+                    || (type.getParameterTypes().size() == 1
+                    && type.getParameterTypes().get(0).toString().equals("java.lang.Throwable")));
+            if (!shape) {
+                processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR,
+                        "[fluxtion-substrate-lint] @AfterFailedEvent method must be public void and not static,"
+                                + " with no parameters or one Throwable."
+                                + " Failing method: " + ((ExecutableElement) element).getSimpleName(), element);
+            }
+        }
     }
 
     @Override
@@ -64,6 +93,7 @@ public class ValidateLifecycleAnnotations extends AbstractProcessor {
         // "lifecycle method..." text and prevent the editor's quick-fix
         // actions for the boolean-return case from matching.
         supportedAnnotations.add(TearDown.class.getCanonicalName());
+        supportedAnnotations.add(AFTER_FAILED_EVENT);
         return supportedAnnotations;
     }
 }

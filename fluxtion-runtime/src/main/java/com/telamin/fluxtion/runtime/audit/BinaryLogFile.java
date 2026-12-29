@@ -53,6 +53,26 @@ public final class BinaryLogFile {
     /** {@code len:u16} in the dictionary frame — UTF-8 bytes, not characters. */
     public static final int MAX_DICTIONARY_NAME_BYTES = 0xFFFF;
 
+    // ---- WHEN THE IDS RUN OUT ----------------------------------------------------------------------
+    /**
+     * The text written in place of a value, key, node name or event type that could not be given a dictionary id
+     * because the dictionary was full - the record's (32,766 names) or the file's (65,534). It is an ordinary
+     * dictionary name, so every reader, including one older than this constant, shows it as written.
+     *
+     * <p>An entry whose NODE or KEY could not be named is written with this text as its key and as its value, so
+     * the value it carried is not shown under a name it was never logged with; an entry whose text VALUE could not
+     * be given an id keeps its node and key, with this text as the value. A typed value (a number, a boolean, a
+     * character) never needs an id and is never replaced. The id is reserved from the start: the record keeps id
+     * 32,767 for it and the writer keeps id 65,535, and neither is defined in a file until it is used, so a file
+     * that never runs out is unchanged.
+     *
+     * <p>Plain on purpose: letters, digits, {@code _} and {@code -} only, so it is written bare as a key, a node name
+     * or a value in every text rendering, and it does not read as a number, a boolean or null. A reader counts its
+     * occurrences ({@code BinaryLogReader.Result.notRecorded}); a logged value spelling exactly this text is counted
+     * too, so do not log it.
+     */
+    public static final String NOT_RECORDED = "NOT_RECORDED-audit-dictionary-full";
+
     // ---- THE TIME UNIT ---------------------------------------------------------------------------
     // The header's second u16 was reserved and written as 0. It now carries the unit of eventTime,
     // logTime and endTime, because nothing else did: Java's default clock is epoch milliseconds, the

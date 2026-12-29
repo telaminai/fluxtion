@@ -26,6 +26,9 @@ jobs:
     name: Java ${{ matrix.java }} build
     steps:
       - uses: actions/checkout@v4
+        with:
+          # SuiteInventoryCheck (fluxtion-runtime tests) compares the test list with earlier commits
+          fetch-depth: 0
 
       # JDK 8 is required at build time by fluxtion-builder-all-java8 —
       # Retrolambda 2.5.7 depends on internal Java 8 LambdaMetafactory

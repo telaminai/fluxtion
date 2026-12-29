@@ -131,9 +131,9 @@ public class ThrowingNodeDoesNotWedgeTest {
         Fragile node = new Fragile();
         DefaultEventProcessor p = processor(node);
         Runnable demo = () -> { };
-        // the registry calls the node reflectively: the node's exception arrives as the cause
+        // the registry calls the node reflectively, but the caller gets the node's own exception, unwrapped
         Throwable thrown = assertThrows(Throwable.class, () -> p.registerService(new Service<>(demo, Runnable.class)));
-        assertSame(BOOM, thrown.getCause());
+        assertSame(BOOM, thrown);
         p.onEvent("DEMO-after-service");
         assertEquals(List.of("DEMO-after-service"), node.seen);
     }

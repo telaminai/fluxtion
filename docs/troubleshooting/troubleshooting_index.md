@@ -23,6 +23,9 @@ A short checklist of common issues and how to fix them when building and running
 - Fluxtion executes nodes in topological order with at‑most‑once invocation per node per event. If results seem stale:
   - Check each node declares its dependency via the builder chain (e.g., ensure the node that should trigger another is actually upstream).
   - Avoid side effects that bypass the graph; instead pass values through the DataFlow so dependencies are tracked.
+- Two nodes that do not depend on each other run in an order the build fixes and every form follows; it is not promised and may change with any build. If one must run first, give the other a reference to it (`@NoTriggerReference` if it should not trigger). See [Order of nodes that do not depend on each other](../reference/imperative/triggering.md#order-of-nodes-that-do-not-depend-on-each-other).
+- An event raised by a node (or a `stop()` a node calls) runs after the current event, `@AfterEvent` included, not at once. See [Events raised during an event](../reference/imperative/triggering.md#events-raised-during-an-event).
+- `@AfterTrigger` runs only on a node that ran in the event, by its mode (`ALWAYS` by default, `TRIGGERED`, `NO_CHANGE`); `@AfterEvent` runs on every node, children first, after all `@AfterTrigger` methods. See [callbacks](../reference/imperative/callbacks.md).
 
 ## Logging and debugging
 - Quick visibility: add `.console("msg:{}")` at the end of a chain to print values.
@@ -109,9 +112,9 @@ A short checklist of common issues and how to fix them when building and running
 - Cause: the registered node has **no trigger-style annotation**. A node only propagates change downstream if it has at least one of:
   - `@OnEventHandler` — entry point for an external event class
   - `@OnTrigger` — fires after upstream nodes update
-  - `@AfterEvent` — fires once at end of each event cycle
+  - an exported service method (`@ExportService`) — a call from outside the processor counts as the node running
 
-  A plain POJO with only setters/getters can be registered, and downstream nodes can structurally depend on it, but the dispatcher walks `@OnEventHandler` / `@OnTrigger` / `@AfterEvent` chains — not arbitrary setter calls. Without one of these annotations, the POJO's dirty flag is never set, so downstream guards always evaluate false.
+  `@AfterEvent` and `@AfterTrigger` are not on this list: they run in the after-event phase and never tell a child it changed. A node whose only methods are `@AfterEvent` or `@AfterTrigger` never runs, so its `@AfterTrigger` is never called and a child's `@OnTrigger` below it never fires. A plain POJO with only setters/getters can be registered, and downstream nodes can structurally depend on it, but the dispatcher walks `@OnEventHandler` / `@OnTrigger` chains — not arbitrary setter calls. Without one of these, the POJO's dirty flag is never set, so downstream guards always evaluate false.
 - Common case: bridging a DSL chain into imperative `@OnTrigger` downstream nodes. The wrong shape:
   ```java
   // ❌ POJO setter target — downstream tools never fire
@@ -191,7 +194,7 @@ A short checklist of common issues and how to fix them when building and running
 - **`Fluxtion.compile(c -> c.addNode(node))`** — generated processor instantiates a fresh internal node. Your reference is a bystander; the processor-managed instance can't be retrieved without a name. **Right for fire-and-forget production deploy** with no introspection needed; minimal generated code surface.
 - **`Fluxtion.compile(c -> c.addNode(node, "name"))`** + `flow.getNodeById("name")` — same baked-instance shape as above, but the processor-managed instance is retrievable by name. **Right for production code that needs id-keyed state queries** (inspection, monitoring) without binding a live-reference contract.
 - **`Fluxtion.compileDispatcher(c -> c.addNode(node))`** — sets `dispatchOnlyVersion=true`; the generated `NodeDispatchTable`'s member fields are populated **after** construction via `assignMembers(instanceMap)`. The user reference passed in is bound; the dispatcher fires into the same instance. **Right for tests, debugging, and demos** where holding the reference is more ergonomic than a name lookup.
-- All three round-trip through the same compiler; only the generated shape and instance-wiring differ. Symptom of having picked the wrong one: assertions on `myNode.someField` read the initial value (zero / empty) even after events have fired — that's the bystander shape; switch to one of the live-binding options.
+- All three round-trip through the same compiler; only the generated shape and instance-wiring differ. Symptom of having picked the wrong one: assertions on `myNode.someField` read the initial value (zero / empty) even after events have fired — that's the bystander shape. Read the processor's copy with `getNodeById`, or use `compileDispatcher` (or the interpreter), the only shapes that run your own object.
 
 ## Still stuck?
 - Check the Examples page and Reference guide for a code snippet matching your use case.

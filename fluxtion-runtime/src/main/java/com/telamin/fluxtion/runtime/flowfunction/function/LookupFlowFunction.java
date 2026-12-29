@@ -19,6 +19,12 @@ import com.telamin.fluxtion.runtime.partition.LambdaReflection;
  */
 public class LookupFlowFunction<R, T, S extends FlowFunction<R>, I, L> extends AbstractFlowFunction<R, T, S> {
 
+    /** Every input callback this class declares or inherits applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
+    }
+
     private final LambdaReflection.SerializableBiFunction<R, L, T> mapFunction;
     private final LambdaReflection.SerializableFunction<I, L> lookupFunction;
     private final LambdaReflection.SerializableFunction<R, I> lookupKeyFunction;
@@ -38,15 +44,22 @@ public class LookupFlowFunction<R, T, S extends FlowFunction<R>, I, L> extends A
         this.lookupFunction = lookupFunction;
     }
 
+    /**
+     * Applies the key, lookup and map functions when the input updates, or on an update trigger, and the input has a
+     * value. Publishes what a found key produced, or the last value on a publish or publish-override trigger.
+     */
     @OnTrigger
     public boolean applyLookup() {
-        R streamValue = getInputEventStream().get();
-        I lookupKey = lookupKeyFunction.apply(streamValue);
-        if (lookupKey != null) {
-            L lookupValue = lookupFunction.apply(lookupKey);
-            streamOutputValue = mapFunction.apply(streamValue, lookupValue);
+        I lookupKey = null;
+        if (executeUpdate() && inputHasValue()) {
+            R streamValue = getInputEventStream().get();
+            lookupKey = lookupKeyFunction.apply(streamValue);
+            if (lookupKey != null) {
+                L lookupValue = lookupFunction.apply(lookupKey);
+                streamOutputValue = mapFunction.apply(streamValue, lookupValue);
+            }
         }
-        boolean filter = isPublishTriggered() || lookupKey != null;
+        boolean filter = isPublishTriggered() || publishOverrideTriggered || lookupKey != null;
         boolean fireNotification = filter & fireEventUpdateNotification();
 //        auditLog.info("filterFunction", auditInfo);
         auditLog.info("foundLookupValue", filter);

@@ -1,4 +1,5 @@
 # How-to: Reading a binary audit log
+---
 
 A binary audit log is not text, so `less` and `grep` are no help. `AuditLogTool` is the command-line
 reader: it decodes a log, resolves ids back to names, filters, and prints.
@@ -22,7 +23,7 @@ java -cp fluxtion-runtime.jar \
 | `--key <glob>` | property key |
 | `--limit <n>` | stop after *n* matching records |
 | `--sink text\|null` | output; `text` by default |
-| `--stats` | counts, the file's time unit, unresolved ids, redefined ids, unreadable bytes |
+| `--stats` | counts, the file's time unit, unresolved ids, unreadable bytes, and — only when there are any — values not recorded because a dictionary was full |
 | `--declare-unit millis\|nanos --out <copy>` | for a file whose header states no unit: write a copy that states it. Fills in only a header that states none, never rewrites a stated unit, changes nothing past the header |
 | `-h`, `--help` | usage |
 
@@ -42,7 +43,7 @@ java -cp fluxtion-runtime.jar com.telamin.fluxtion.runtime.audit.tools.AuditLogT
 
 ## Read `--stats` before you trust a filtered result
 
-`--stats` reports the two conditions under which a log **silently tells you less than the truth**:
+`--stats` reports the conditions under which a log **silently tells you less than the truth**:
 
 - **unresolved ids** — an entry names an id the dictionary never described. A log that was rolled mid-run
   can legitimately start mid-dictionary, so this is not automatically corruption; a non-zero count on a
@@ -53,6 +54,11 @@ java -cp fluxtion-runtime.jar com.telamin.fluxtion.runtime.audit.tools.AuditLogT
 - **the time unit** — `epoch milliseconds` for anything the default writer wrote; `unspecified` for a
   file from a pre-release runtime, which a millisecond consumer must not assume anything about — declare
   it with `--declare-unit`. The analyser refuses an unstated unit for the same reason.
+- **not recorded** — printed only when non-zero: entries whose text, key or node name, and records whose
+  event type, were written as `NOT_RECORDED-audit-dictionary-full` because the writer's dictionary was full
+  (see [When the dictionary fills](binary-audit-logging.md#when-the-dictionary-fills)). The events are all
+  there; those texts are not. In the output the marker appears where the name or value would have been:
+  `--key 'NOT_RECORDED*'` finds the entries whose key was lost, and `grep NOT_RECORDED` finds them all.
 
 Neither shows up in filtered output. A `--node` pattern that matches nothing and a `--node` pattern whose
 node was never named in the dictionary both print nothing.
@@ -60,7 +66,9 @@ node was never named in the dictionary both print nothing.
 **A trace entry is not an unresolved id.** Method traces carry a node id and no key, and the reader
 reports that absent key as *no key* rather than as an id that failed to resolve — otherwise every traced
 log would look corrupt. An entry with no key that is **not** a trace is a value logged under a null
-key: kept as a keyless value, never turned into a trace.
+key: kept as a keyless value, never turned into a trace. A trace entry is also written with method tracing off, where
+a node's after-method values follow its forward values: it marks the start of a new node entry (see
+[What it writes](binary-audit-logging.md#what-it-writes)).
 
 **A missing `endTime` reads as `0`.** `LOW_LATENCY_AUDIT` elects not to take that second clock reading;
 the format defines `0` as *not recorded*, and the analyser shows it as absent.
@@ -81,6 +89,11 @@ BinaryLogReader.Result r = BinaryLogReader.read(path, new BinaryLogReader.Visito
     }
 });
 ```
+
+`renderValue(tag, rawBits)` prints a text value as its dictionary id (`#tag5:10`). To print the text, collect the
+dictionary in `onDictionaryEntry(int id, String name)` and call `renderValue(tag, rawBits, names::get)`. The result's
+`toString()` summarises the read, for example `records=3 entries=15 truncatedBytes=0 unresolvedIds=0 redefinedIds=0`.
+`BinaryLogReader.read(byte[], Visitor)` reads a log held in memory.
 
 Returning `false` from `onRecord` skips the whole record cheaply — every entry is a fixed two slots, so
 the reader steps over them without decoding.

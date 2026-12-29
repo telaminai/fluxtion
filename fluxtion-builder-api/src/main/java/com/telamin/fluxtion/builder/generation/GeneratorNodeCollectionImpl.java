@@ -81,6 +81,7 @@ public class GeneratorNodeCollectionImpl implements GeneratorNodeCollection {
 
     @Override
     public <T> T addOrReuse(T node) {
+        requireReflexiveEquals(node);
         return GenerationContextHolder.ensureInlineContext().addOrUseExistingNode(node);
     }
 
@@ -96,6 +97,7 @@ public class GeneratorNodeCollectionImpl implements GeneratorNodeCollection {
 
     @Override
     public <T> T addOrReuse(T node, String privateId) {
+        requireReflexiveEquals(node);
         GenerationContext context = GenerationContextHolder.ensureInlineContext();
         node = context.addOrUseExistingNode(node);
         context.nameNode(node, privateId);
@@ -104,6 +106,7 @@ public class GeneratorNodeCollectionImpl implements GeneratorNodeCollection {
 
     @Override
     public <T> T addPublicOrReuse(T node, String publicId) {
+        requireReflexiveEquals(node);
         GenerationContext context = GenerationContextHolder.ensureInlineContext();
         node = context.addOrUseExistingNode(node);
         context.getPublicNodes().put(node, publicId);
@@ -123,5 +126,17 @@ public class GeneratorNodeCollectionImpl implements GeneratorNodeCollection {
     @Override
     public boolean buildTime() {
         return GenerationContextHolder.currentOrNull() != null;
+    }
+
+    /**
+     * Nodes are de-duplicated with {@code equals}/{@code hashCode}, so a node whose {@code equals} is false for
+     * itself can never be found again once added. Refuse it here, naming its class, rather than fail later.
+     */
+    private static void requireReflexiveEquals(Object node) {
+        if (node != null && !node.equals(node)) {
+            throw new IllegalArgumentException(node.getClass().getName()
+                    + " has an equals() that returns false for itself. Fluxtion de-duplicates nodes with"
+                    + " equals/hashCode; make equals reflexive (or remove the override).");
+        }
     }
 }

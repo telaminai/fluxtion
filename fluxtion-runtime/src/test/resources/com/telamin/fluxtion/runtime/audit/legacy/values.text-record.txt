@@ -1,0 +1,34 @@
+eventLogRecord: 
+    textEncoding: QUOTED_SCALARS
+    eventTime: 1700000000000
+    logTime: 1700000000000
+    groupingId: null
+    event: String
+    nodeLogs: 
+        - boxed: { anInteger: 42, anIntegerMin: -2147483648, aLong: -7, aLongMax: 9223372036854775807, aLongMin: -9223372036854775808, aLongPast2pow53: 9007199254740993, aShort: -5, aByte: 127, aDouble: 3.4, aDoubleNaN: NaN, aDoubleInf: Infinity, aDoubleNegInf: -Infinity, aDoubleNegZero: -0.0, aDoubleMinSub: 4.9E-324, aDoubleBig: 1.0E300, aFloat: 1.1, aFloatNaN: NaN, aFloatMax: 3.4028235E38, aBooleanTrue: true, aBooleanFalse: false, aCharacter: x, aCharacterDigit: 7, aCharacterColon: ":", aCharacterQuote: "\x22", aCharacterSpace: " ", aCharacterHighSurrogate: "\ufffd", aCharacterNonAscii: é, anAtomicLong: 5, anAtomicInteger: -3, aBigDecimal: 1.10, aBigInteger: 123456789012345678901234567890, anEnum: SECONDS, anEnumWithToString: "side: buy", aNull: null}
+    endTime: 1700000000001
+eventLogRecord: 
+    eventTime: 1700000000002
+    logTime: 1700000000002
+    groupingId: null
+    event: String
+    nodeLogs: 
+        - text: { equalValue: same, equalObject: 2.5, differentValue: v0, runtimeKey: 0, equalValue: same, equalObject: 2.5, differentValue: v1, runtimeKey: 1, equalValue: same, equalObject: 2.5, differentValue: v2, runtimeKey: 2, builder: sb1, empty: , nonAscii: café 😀}
+    endTime: 1700000000003
+eventLogRecord: 
+    textEncoding: QUOTED_SCALARS
+    eventTime: 1700000000004
+    logTime: 1700000000004
+    groupingId: null
+    event: String
+    nodeLogs: 
+        - boxed: { anInteger: 42, anIntegerMin: -2147483648, aLong: -7, aLongMax: 9223372036854775807, aLongMin: -9223372036854775808, aLongPast2pow53: 9007199254740993, aShort: -5, aByte: 127, aDouble: 3.4, aDoubleNaN: NaN, aDoubleInf: Infinity, aDoubleNegInf: -Infinity, aDoubleNegZero: -0.0, aDoubleMinSub: 4.9E-324, aDoubleBig: 1.0E300, aFloat: 1.1, aFloatNaN: NaN, aFloatMax: 3.4028235E38, aBooleanTrue: true, aBooleanFalse: false, aCharacter: x, aCharacterDigit: 7, aCharacterColon: ":", aCharacterQuote: "\x22", aCharacterSpace: " ", aCharacterHighSurrogate: "\ufffd", aCharacterNonAscii: é, anAtomicLong: 5, anAtomicInteger: -3, aBigDecimal: 1.10, aBigInteger: 123456789012345678901234567890, anEnum: SECONDS, anEnumWithToString: "side: buy", aNull: null}
+    endTime: 1700000000005
+eventLogRecord: 
+    eventTime: 1700000000006
+    logTime: 1700000000006
+    groupingId: null
+    event: String
+    nodeLogs: 
+        - text: { equalValue: same, equalObject: 2.5, differentValue: v0, runtimeKey: 0, equalValue: same, equalObject: 2.5, differentValue: v1, runtimeKey: 1, equalValue: same, equalObject: 2.5, differentValue: v2, runtimeKey: 2, builder: sb1, empty: , nonAscii: café 😀}
+    endTime: 1700000000007

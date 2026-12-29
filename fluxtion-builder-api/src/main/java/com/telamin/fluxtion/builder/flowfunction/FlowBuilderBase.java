@@ -29,6 +29,7 @@ import com.telamin.fluxtion.runtime.partition.LambdaReflection.SerializableBiFun
 import com.telamin.fluxtion.runtime.partition.LambdaReflection.SerializableFunction;
 import com.telamin.fluxtion.runtime.partition.LambdaReflection.SerializableSupplier;
 
+import java.util.Arrays;
 import java.util.List;
 
 public class FlowBuilderBase<T> extends AbstractFlowBuilder<T, FlowBuilderBase<T>> implements FlowDataSupplier<FlowSupplier<T>> {
@@ -61,7 +62,8 @@ public class FlowBuilderBase<T> extends AbstractFlowBuilder<T, FlowBuilderBase<T
     }
 
     public FlowBuilderBase<T> defaultValue(T defaultValue) {
-        return map(new DefaultValue<>(defaultValue)::getOrDefault);
+        DefaultValue<T> value = GeneratorNodeCollection.service().addOrReuse(new DefaultValue<>(defaultValue));
+        return map(value::getOrDefault);
     }
 
     public FlowBuilderBase<T> defaultValue(SerializableSupplier<T> defaultValue) {
@@ -84,7 +86,9 @@ public class FlowBuilderBase<T> extends AbstractFlowBuilder<T, FlowBuilderBase<T
     }
 
     public FlowBuilderBase<T> merge(FlowBuilderBase<? extends T> streamToMerge) {
-        return new FlowBuilderBase<>(new MergeFlowFunction<>(eventStream, streamToMerge.eventStream));
+        MergeFlowFunction<T, ?, ?> merge = new MergeFlowFunction<>(eventStream, streamToMerge.eventStream);
+        MergeUpstream.setHoldBack(merge, Arrays.asList(eventStream, streamToMerge.eventStream));
+        return new FlowBuilderBase<>(merge);
     }
 
 //    public <S, R> EventStreamBuilderBase<R> flatMap(SerializableFunction<T, Iterable<R>> iterableFunction) {

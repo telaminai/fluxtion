@@ -78,10 +78,63 @@ closed. With audit logging on, the command's cycle is a record of its own, named
 2. The processor is marked as processing, so events the action raises are queued, as re-entrant events are.
 3. Every auditor is told `auditEvent` was received: the clock takes the cycle's instant, and the audit log opens a
    record naming it.
-4. The action runs.
-5. In a `finally`, so also when the action throws, the cycle closes (event-end methods, the auditors' completion,
-   dirty flags reset) and the queued events are dispatched.
+4. The action runs. It runs inside a call of the processor, as a node does. It may not call the processor's own
+   exported services, `bufferEvent`, `triggerCalculation`, `batchPause` or `batchEnd`: each throws
+   `IllegalStateException("… called inside an event cycle of this processor")` and changes nothing. From runtime
+   1.2.0, `start`, `startComplete`, `stop` and `tearDown` called by the action return at once and run after the
+   command's cycle has closed, in turn with the events the action raised. The same holds for a node.
+5. When the action returns, the cycle closes (event-end methods, the auditors' completion, dirty flags reset) and
+   the queued events are dispatched.
+
+   When the action throws, the failure is the host's, not a node's, so the cycle is not a failed one: the queued
+   events are discarded, never dispatched, and the cycle is closed as a completed one (the `@AfterEvent` methods and
+   the auditors' completion run; no `@AfterFailedEvent` method runs). Work that close queues is discarded too. Only a
+   throw from that close fails the cycle, closed once as a failed event is, and it is kept as suppressed on the
+   action's exception. Either way the action's exception reaches the caller.
 6. The processing mark is cleared innermost, so a throw cannot leave the processor refusing later events.
+
+### Example: a stop and an event raised by the action
+
+```java
+processor.runInEventCycle("command", () -> {
+    processor.stop();
+    processor.onEvent(6);
+    try {
+        processor.bufferEvent(11);
+    } catch (IllegalStateException e) {
+        System.out.println("action: bufferEvent refused: " + e.getMessage());
+    }
+    System.out.println("action returned");
+});
+```
+
+With the `Commands` and `Below` nodes of
+[Events raised during an event](../reference/imperative/triggering.md#events-raised-during-an-event), this prints, in
+every form:
+
+```console
+action: bufferEvent refused: bufferEvent called inside an event cycle of this processor
+action returned
+below.afterEvent
+commands.afterEvent
+commands.stop
+below.afterEvent
+commands.afterEvent
+commands.on 6
+below.run
+below.afterEvent
+commands.afterEvent
+```
+
+The command's cycle closes (its `@AfterEvent` calls), then the stop runs, then the raised `6`. When the action raises
+`12` and then throws, the cycle still closes as a completed one, `12` is dropped and the caller gets the action's
+exception:
+
+```console
+below.afterEvent
+commands.afterEvent
+caller caught java.lang.IllegalStateException: action failed
+```
 
 ## The clock
 
@@ -119,6 +172,5 @@ instant. Otherwise the command is timed as it runs.
 ## Known limit
 
 `runInEventCycle` adds no failure handling beyond closing its cycle and clearing the processing mark. A queued event
-that throws while the cycle drains is handled as any failed event is. Recovery after a failed cycle (what a failed
-cycle's queued work and state should become) is being defined in
-[issue #36](https://github.com/telaminai/fluxtion/issues/36).
+that throws while the cycle drains is handled as any failed event is; see
+[Failed event cycles](failed-event-cycles.md).

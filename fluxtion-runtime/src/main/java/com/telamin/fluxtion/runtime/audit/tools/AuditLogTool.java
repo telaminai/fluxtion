@@ -27,7 +27,7 @@ import java.nio.file.Paths;
  *   --key &lt;glob&gt;           property key
  *   --limit &lt;n&gt;            stop after n matching records
  *   --sink text|null       default text
- *   --stats                counts, unresolved ids, unreadable bytes
+ *   --stats                counts, unresolved ids, unreadable bytes, values not recorded
  *   --declare-unit millis|nanos --out &lt;copy&gt;
  *                          write a copy whose header states the unit (for a file written before
  *                          the header carried one); nothing else is changed, and no other option applies
@@ -43,8 +43,9 @@ import java.nio.file.Paths;
  * {@code "ok, invented: 42.0"}), and such a record carries the {@code textEncoding: QUOTED_SCALARS}
  * marker. The analyser's binary reader still keeps more - the wire's types, identity and units.
  *
- * <p><b>{@code --stats} reports the two silent data-loss conditions</b> — ids the dictionary never
- * described, and a tail too damaged to parse. A reader that hides those is worse than one that refuses
+ * <p><b>{@code --stats} reports the silent data-loss conditions</b> — ids the dictionary never
+ * described, a tail too damaged to parse, and (when there are any) values or names written as
+ * {@code NOT_RECORDED-audit-dictionary-full} because a dictionary was full. A reader that hides those is worse than one that refuses
  * to run, because the usual reason to open an audit log is that something went wrong.
  */
 public final class AuditLogTool {
@@ -265,6 +266,12 @@ public final class AuditLogTool {
             err.println("dictionary names  : " + result.dictionary.size());
             err.println("unresolved ids    : " + result.unresolvedIds
                     + (result.unresolvedIds > 0 ? "   <- names the log never described" : ""));
+            if (result.notRecorded > 0) {
+                // Printed only when present, so the stats of a file with nothing lost are what they always were.
+                err.println("not recorded      : " + result.notRecorded
+                        + "   <- written as " + com.telamin.fluxtion.runtime.audit.BinaryLogFile.NOT_RECORDED
+                        + ": a dictionary was full");
+            }
             err.println("unreadable bytes  : " + result.truncatedBytes
                     + (result.truncatedBytes > 0 ? "   <- damaged tail, the rest was read" : ""));
         }

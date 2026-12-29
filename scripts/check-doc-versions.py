@@ -4,7 +4,8 @@
 The source of truth is the `extra:` block of mkdocs.yml:
 
     fluxtion_runtime_version        fluxtion-runtime, fluxtion-builder-api
-    fluxtion_builder_version        fluxtion-builder, fluxtion-bom, fluxtion-starter-core
+    fluxtion_builder_version        fluxtion-builder, fluxtion-starter-core
+    fluxtion_bom_version            fluxtion-bom (a BOM release may have no builder of the same version)
     fluxtion_maven_plugin_version   fluxtion-maven-plugin
     fluxtion_repository             the Maven repository that serves the releases
     fluxtion_compiler_url           the hosted compiler's public address (sign-in, CI, token route)
@@ -72,7 +73,7 @@ ARTIFACT_KEY = {
     "fluxtion-runtime": "fluxtion_runtime_version",
     "fluxtion-builder-api": "fluxtion_runtime_version",
     "fluxtion-builder": "fluxtion_builder_version",
-    "fluxtion-bom": "fluxtion_builder_version",
+    "fluxtion-bom": "fluxtion_bom_version",
     "fluxtion-starter-core": "fluxtion_builder_version",
     "fluxtion-maven-plugin": "fluxtion_maven_plugin_version",
 }
@@ -81,12 +82,13 @@ PROPERTY_KEY = {
     "fluxtion.runtime.version": "fluxtion_runtime_version",
     "fluxtion.api.version": "fluxtion_runtime_version",
     "fluxtion.builder.version": "fluxtion_builder_version",
-    "fluxtion.bom.version": "fluxtion_builder_version",
+    "fluxtion.bom.version": "fluxtion_bom_version",
     "fluxtion.maven-plugin.version": "fluxtion_maven_plugin_version",
 }
 NOTE_BLOCKS = ("repository-note", "remote-build-note")
 NOTE_FILES = ("README.md", "docs/claude.txt")
-REQUIRED = ("fluxtion_runtime_version", "fluxtion_builder_version", "fluxtion_maven_plugin_version",
+REQUIRED = ("fluxtion_runtime_version", "fluxtion_builder_version", "fluxtion_bom_version",
+            "fluxtion_maven_plugin_version",
             "fluxtion_repository", "fluxtion_compiler_url", "fluxtion_repository_note", "fluxtion_remote_build_note",
             "fluxtion_first_build_note", "fluxtion_sign_in_line", "fluxtion_sign_in_how_to")
 
@@ -417,8 +419,9 @@ def main():
         print(f)
     for w in warnings:
         print(f"::warning::{w}")
-    print(f"[check-doc-versions] runtime {truth['fluxtion_runtime_version']}, builder/BOM "
-          f"{truth['fluxtion_builder_version']}, plugin {truth['fluxtion_maven_plugin_version']}: "
+    print(f"[check-doc-versions] runtime {truth['fluxtion_runtime_version']}, builder "
+          f"{truth['fluxtion_builder_version']}, BOM {truth['fluxtion_bom_version']}, "
+          f"plugin {truth['fluxtion_maven_plugin_version']}: "
           f"{len(all_findings)} finding(s), {len(warnings)} warning(s)")
     return 1 if all_findings else 0
 

@@ -12,8 +12,10 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a method as bound to {@link Lifecycle#start()} ()} () } phase. A valid
- * initialise method accepts no arguments.
+ * Marks a method as bound to {@link Lifecycle#start()} phase. A valid
+ * start method accepts no arguments. Start methods are called in topological order, parents first, then the
+ * {@link AfterEvent} methods run. A {@code start()} called by a node during an event runs when that event is
+ * complete.
  *
  * @author 2024 gregory higgins.
  * @see Lifecycle

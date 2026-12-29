@@ -88,6 +88,16 @@ public final class BinaryLogReader {
          */
         public int redefinedIds;
         /**
+         * OCCURRENCES of {@link BinaryLogFile#NOT_RECORDED}: entries whose value, key or node the writer could not
+         * give a dictionary id, plus records whose event type it could not, because a dictionary was full. Scoped
+         * exactly as {@link #unresolvedIds}: an event type counts for every record, an entry only in a record the
+         * visitor accepted; an entry carrying the marker in several roles counts once. A file written before the
+         * marker existed reads 0, unless a value spelled its text.
+         */
+        public long notRecorded;
+        /** Ids currently defined as the marker's text; a redefinition moves it. */
+        private final java.util.BitSet notRecordedIds = new java.util.BitSet();
+        /**
          * The unit of every timestamp in the file, as one of the {@code BinaryLogFile.TIME_UNIT_*}
          * codes. {@code TIME_UNIT_UNSPECIFIED} for a file written before the header carried it —
          * and a reader must not then assume: Java wrote milliseconds and the C++ runtime wrote
@@ -100,7 +110,9 @@ public final class BinaryLogReader {
         public String toString() {
             return "records=" + records + " entries=" + entries
                     + " truncatedBytes=" + truncatedBytes + " unresolvedIds=" + unresolvedIds
-                    + " redefinedIds=" + redefinedIds;
+                    + " redefinedIds=" + redefinedIds
+                    // only when present, so a file with nothing lost reads exactly as it did before the count existed
+                    + (notRecorded > 0 ? " notRecorded=" + notRecorded : "");
         }
     }
 
@@ -245,6 +257,7 @@ public final class BinaryLogReader {
                     result.redefinedIds++;
                 }
                 names.set(id, name);
+                result.notRecordedIds.set(id, BinaryLogFile.NOT_RECORDED.equals(name));
                 visitor.onDictionaryEntry(id, name);
                 p += 5 + len;
                 cursor.consumed = p;
@@ -259,6 +272,11 @@ public final class BinaryLogReader {
                 if (p + BinaryLogFile.RECORD_FIXED_BYTES + slotBytes > data.length) { break; }
                 int base = p + BinaryLogFile.RECORD_FIXED_BYTES;
                 String eventType = name(names, eventTypeId, result);
+                final java.util.BitSet marker = result.notRecordedIds;
+                final boolean anyMarker = !marker.isEmpty();
+                if (anyMarker && marker.get(eventTypeId)) {
+                    result.notRecorded++;
+                }
                 result.records++;
                 if (visitor.onRecord(eventTypeId, eventType, eventTime, logTime, endTime, entries)) {
                     for (int e = 0; e < entries; e++) {
@@ -275,9 +293,14 @@ public final class BinaryLogReader {
                         // roles). It was rendered as #id when missing but never counted, so a file
                         // with every String value undefined reported unresolvedIds=0 and the CLI
                         // said the log was whole. Id 0 is null, never unresolved.
-                        if ((tag == BinaryRecordDecoder.TAG_CHARSEQ || tag == BinaryRecordDecoder.TAG_OBJECT)
+                        if (BinaryRecordDecoder.isDictionaryValue(tag)
                                 && bits != 0 && !defined(names, bits)) {
                             result.unresolvedIds++;
+                        }
+                        if (anyMarker && (marker.get(nodeId) || marker.get(keyId)
+                                || (BinaryRecordDecoder.isDictionaryValue(tag)
+                                && bits > 0 && bits <= 0xFFFF && marker.get((int) bits)))) {
+                            result.notRecorded++;
                         }
                         visitor.onEntry(nodeId, name(names, nodeId, result),
                                 keyId, keyId == 0 ? null : name(names, keyId, result),

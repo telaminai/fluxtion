@@ -33,13 +33,17 @@ import java.io.UncheckedIOException;
  * not been told about, and the file stays self-describing without repeating names per entry.
  *
  * <p><b>What a refusal guarantees.</b> Every SEMANTIC refusal - an overflowed record, too many entries
- * for the count field, a name too long for its length field, more new names than the file has ids
- * left - is decided before the first byte of the record is written, so the stream and the writer's
- * dictionary are exactly as they were. That is validation, not transaction: an {@link IOException}
- * from the stream mid-frame leaves a partial frame, which a reader reports as an unreadable tail.
- * Two limits are easy to confuse: this writer's FILE dictionary holds 65,535 names; a
- * {@link BinaryLogRecord}'s own intern table holds 32,767, so one record can never exhaust the file
- * alone, but several record instances can.
+ * for the count field, a name too long for its length field - is decided before the first byte of the
+ * record is written, so the stream and the writer's dictionary are exactly as they were. That is
+ * validation, not transaction: an {@link IOException} from the stream mid-frame leaves a partial frame,
+ * which a reader reports as an unreadable tail.
+ *
+ * <p><b>Running out of ids is not a refusal.</b> Two limits are easy to confuse: this writer's FILE
+ * dictionary holds 65,534 names; a {@link BinaryLogRecord}'s own intern table holds 32,766, so one record
+ * can never exhaust the file alone, but several record instances can. Each keeps one more id for
+ * {@link BinaryLogFile#NOT_RECORDED}. A name or value that cannot be given an id is written as that
+ * marker, the record is written, and the loss is counted ({@link #notRecorded()}); see
+ * {@link BinaryLogFile#NOT_RECORDED} for exactly what a reader then sees.
  *
  * <p><b>Not thread-safe.</b> One writer thread: the encode buffer, dictionary and cache are unguarded.
  */
@@ -98,11 +102,22 @@ public final class BinaryLogWriter implements LogRecordListener, Closeable {
     private final java.util.Map<String, Integer> fileIdByName = new java.util.HashMap<>();
     private int nextFileId = 1;
 
-    /** Cache so the common case - one record instance, reused - does no per-record work. */
+    /**
+     * Cache so the common case - one record instance, reused - does no per-record work. The record's ids
+     * {@code 1 .. translatedLimit-1}, and its marker if {@code translatedMarker} is set, are translated.
+     */
     private BinaryLogRecord lastRecord;
-    private int lastDictionarySize = -1;
+    private int translatedLimit;
+    private int translatedMarker;
     private int[] translation = new int[0];
 
+    /**
+     * The file id of {@link BinaryLogFile#NOT_RECORDED}, 0 until the file defines it. Ordinary names take file ids
+     * 1 to 65,534; 65,535 is kept for the marker, so there is always an id to say "not recorded" with.
+     */
+    private int fileMarker;
+    /** Entries and event types this writer has written as the marker, for any reason. */
+    private long notRecorded;
 
     /** Slot 0 packs nodeId in bits 48-63 and keyId in 32-47; both are record-scoped ids. */
     private static long translateEntry(long slot0, int[] translate) {
@@ -116,7 +131,7 @@ public final class BinaryLogWriter implements LogRecordListener, Closeable {
         return id > 0 && id < translate.length && translate[(int) id] != 0 ? translate[(int) id] : id;
     }
 
-    private static final long TAG_CHARSEQ = 5, TAG_OBJECT = 6;
+    private static final long TAG_CHARSEQ = 5, TAG_OBJECT = 6, TAG_FAILURE = BinaryRecordDecoder.TAG_FAILURE;
 
     @Override
     public void processLogRecord(LogRecord logRecord) {
@@ -146,18 +161,47 @@ public final class BinaryLogWriter implements LogRecordListener, Closeable {
             // replacement record allocated B into the id A held in the first record, and the file went
             // on calling that id A: a B event silently recorded as A, integrity counter clean. The
             // highest-risk polarity an audit system has.
-            pos = putShort(frame, pos, (int) mapped(record.eventTypeId(), translate));
+            int eventType = (int) mapped(record.eventTypeId(), translate);
+            pos = putShort(frame, pos, eventType);
             pos = putLong(frame, pos, record.eventTime());
             pos = putLong(frame, pos, record.logTime());
             pos = putLong(frame, pos, record.endTime());
             long[] slots = record.slots();
-            for (int i = 0; i < entries * 2; i += 2) {
-                pos = putLong(frame, pos, translateEntry(slots[i], translate));
-                // A CharSequence/Object VALUE is a dictionary id too, so it needs the same mapping.
-                long tag = slots[i] & 0xFFL;
-                pos = putLong(frame, pos, tag == TAG_CHARSEQ || tag == TAG_OBJECT
-                        ? mapped(slots[i + 1], translate)
-                        : slots[i + 1]);
+            final int m = fileMarker;
+            if (m == 0) {
+                // the file has never run out: nothing can be the marker, so nothing is checked
+                for (int i = 0; i < entries * 2; i += 2) {
+                    pos = putLong(frame, pos, translateEntry(slots[i], translate));
+                    // A CharSequence/Object VALUE, and a failure's class name, is a dictionary id too, so it needs
+                    // the same mapping.
+                    long tag = slots[i] & 0xFFL;
+                    pos = putLong(frame, pos, tag == TAG_CHARSEQ || tag == TAG_OBJECT || tag == TAG_FAILURE
+                            ? mapped(slots[i + 1], translate)
+                            : slots[i + 1]);
+                }
+            } else {
+                if (eventType == m) {
+                    notRecorded++;
+                }
+                for (int i = 0; i < entries * 2; i += 2) {
+                    long slot0 = translateEntry(slots[i], translate);
+                    long tag = slot0 & 0xFFL;
+                    boolean dictionaryValue = tag == TAG_CHARSEQ || tag == TAG_OBJECT || tag == TAG_FAILURE;
+                    long value = dictionaryValue ? mapped(slots[i + 1], translate) : slots[i + 1];
+                    int node = (int) (slot0 >>> 48) & 0xFFFF;
+                    int key = (int) (slot0 >>> 32) & 0xFFFF;
+                    if (node == m || key == m) {
+                        // The record's own rule, for names the FILE could not give an id: the value is not shown
+                        // under a name it was not logged with, and an unnamed node's trace is not a trace.
+                        slot0 = ((long) node << 48) | ((long) m << 32) | TAG_OBJECT;
+                        value = m;
+                        notRecorded++;
+                    } else if (dictionaryValue && value == m) {
+                        notRecorded++;
+                    }
+                    pos = putLong(frame, pos, slot0);
+                    pos = putLong(frame, pos, value);
+                }
             }
             // ONE write per record. The frame used to be written a byte at a time - 93 single-byte
             // writes for a four-entry record - which on an unbuffered file stream is a system call per
@@ -177,71 +221,85 @@ public final class BinaryLogWriter implements LogRecordListener, Closeable {
      * record instance is reused, which is what the runtime normally does — but not what the API
      * promises: {@code EventLogControlEvent} can replace the {@code LogRecord} at runtime without
      * replacing the sink, and {@code EventLogManager} documents that swap as supported. On replacement
-     * the new record re-interns names by iterating a {@code HashMap}, so the same graph can allocate
-     * the same ids to different names.
+     * the new record allocates its own ids, so the same graph can allocate the same ids to different names.
      *
      * <p>Assuming the mark was enough produced a cleanly-parsed file with every entry after the swap
      * attributed to the wrong node. Refusing the swap instead, as an earlier fix did, was honest but
      * rejected a published contract. Translating honours it: names are the identity, ids are an
      * encoding detail of whoever allocated them.
      *
-     * <p>The common case costs nothing — same record instance, unchanged dictionary, cached map. The
-     * test is {@link BinaryLogRecord#dictionarySize()}, read BEFORE {@code dictionary()}: a record's
-     * dictionary only grows (ids are never removed or reassigned), so an unchanged size on the same
-     * instance is an unchanged dictionary. This comment used to make the same claim while the method
-     * called {@code dictionary()} first, which builds a new array and walks the id map on every record —
-     * an allocation that grows with the dictionary (48 to 152 B/record measured), enough to exhaust a
-     * 64 MB Epsilon heap. Pinned by
-     * {@code BinaryLogWriterSteadyStateTest}.
+     * <p><b>Incremental.</b> A record's ids only grow and are never reassigned, so for the same record instance
+     * only the ids allocated since the last call are new, and only they are translated: the record hands them
+     * over by id ({@code nameOf}) without building its dictionary. The steady state - same instance, no new ids -
+     * costs two int compares and allocates nothing (pinned by {@code BinaryLogWriterSteadyStateTest}); a record
+     * that adds one name costs that name, not a walk of every name before it. A new record instance is
+     * translated from its first id.
+     *
+     * <p><b>When the file runs out.</b> Ordinary names take file ids 1 to 65,534. A name past that is mapped to
+     * the file's marker, {@link BinaryLogFile#NOT_RECORDED}, defined at id 65,535 the first time it is needed
+     * (or at the id the marker's text already has), and the record is written: refusing it threw from inside
+     * the event cycle. An id is never defined twice and never reused.
      */
     private int[] translationFor(BinaryLogRecord record) throws IOException {
-        int dictionarySize = record.dictionarySize();
-        if (record == lastRecord && dictionarySize == lastDictionarySize) {
+        final int limit = record.idLimit();
+        final int recordMarker = record.markerIdOrZero();
+        final boolean sameRecord = record == lastRecord;
+        if (sameRecord && limit == translatedLimit && recordMarker == translatedMarker) {
             return translation;
         }
-        String[] dictionary = record.dictionary();
+        final int from = sameRecord ? translatedLimit : 1;
+        final boolean markerIsNew = recordMarker >= limit && (!sameRecord || translatedMarker != recordMarker);
         // PREFLIGHT, then emit. A review found the oversize-name refusal firing AFTER earlier names
         // of the same record had been written as DICT frames: the stream was well-formed but not
         // unchanged, and the writer's id table had advanced for a record that was never written. So
-        // every semantic refusal - a name too long for its length field, more new names than ids
-        // remain - is decided over the whole record before the first byte of it.
-        // The record interns by IDENTITY - two equal Strings are two record ids - and the file
-        // deduplicates by EQUALITY. The plan is the set of new FILE names, so 2,000 equal-but-distinct
-        // String values pending in one record cost one id, as they will when emitted.
-        java.util.Set<String> planned = new java.util.HashSet<>();
-        for (int id = 1; id < dictionary.length; id++) {
-            String name = dictionary[id];
-            if (name == null || fileIdByName.containsKey(name) || !planned.add(name)) {
-                continue;
+        // every semantic refusal - a name too long for its length field - is decided over the whole
+        // record before the first byte of it.
+        for (int id = from; id < limit; id++) {
+            String name = record.nameOf(id);
+            if (name != null && !fileIdByName.containsKey(name)) {
+                checkNameLength(name);
             }
-            checkNameLength(name);
         }
-        int newNames = planned.size();
-        if (nextFileId - 1 + newNames > BinaryLogFile.MAX_DICTIONARY_ID) {
-            throw new IllegalStateException(
-                    "audit file dictionary would overflow: " + (nextFileId - 1) + " names defined, "
-                            + newNames + " new in this record, and the record format's u16 id holds "
-                            + BinaryLogFile.MAX_DICTIONARY_ID + ". Nothing was written. Start a new "
-                            + "file, or log unbounded values as an identifier rather than as a "
-                            + "distinct string each time.");
+        int[] map = sameRecord ? translation : new int[0];
+        int needed = Math.max(limit, markerIsNew ? recordMarker + 1 : 0);
+        if (map.length < needed) {
+            map = java.util.Arrays.copyOf(map, Math.max(needed, Math.min(2 * map.length, Short.MAX_VALUE + 1)));
         }
-        int[] map = new int[dictionary.length];
-        for (int id = 1; id < dictionary.length; id++) {
-            String name = dictionary[id];
-            if (name == null) {
-                continue;
+        for (int id = from; id < limit; id++) {
+            String name = record.nameOf(id);
+            if (name != null) {
+                map[id] = fileIdFor(name);
             }
-            Integer fileId = fileIdByName.get(name);
-            if (fileId == null) {
-                fileId = nextFileId++;
-                emitDictionaryEntry(fileId, name);
-            }
-            map[id] = fileId;
+        }
+        if (markerIsNew) {
+            map[recordMarker] = fileIdFor(BinaryLogFile.NOT_RECORDED);
         }
         lastRecord = record;
-        lastDictionarySize = dictionarySize;
+        translatedLimit = limit;
+        translatedMarker = recordMarker;
         translation = map;
         return map;
+    }
+
+    /** The file id for {@code name}, defining it if the file has an id left, else the file's marker. */
+    private int fileIdFor(String name) throws IOException {
+        Integer fileId = fileIdByName.get(name);
+        if (fileId != null) {
+            return fileId;
+        }
+        if (nextFileId < BinaryLogFile.MAX_DICTIONARY_ID) {
+            int id = nextFileId++;
+            emitDictionaryEntry(id, name);
+            if (BinaryLogFile.NOT_RECORDED.equals(name)) {
+                fileMarker = id;
+            }
+            return id;
+        }
+        if (fileMarker == 0) {
+            fileMarker = BinaryLogFile.MAX_DICTIONARY_ID;
+            emitDictionaryEntry(fileMarker, BinaryLogFile.NOT_RECORDED);
+        }
+        return fileMarker;
     }
 
     /**
@@ -288,6 +346,15 @@ public final class BinaryLogWriter implements LogRecordListener, Closeable {
         out.write(head, 0, pos);
         out.write(utf8);
         fileIdByName.put(name, id);
+    }
+
+    /**
+     * How many entries, and event types, this writer has written as {@link BinaryLogFile#NOT_RECORDED}: those the
+     * record could not give an id ({@link BinaryLogRecord#notRecorded()}) and those the FILE could not. Zero for a
+     * file in which every value was recorded. {@code AuditLogTool --stats} reads the same count back from the file.
+     */
+    public long notRecorded() {
+        return notRecorded;
     }
 
     public long recordsWritten() {

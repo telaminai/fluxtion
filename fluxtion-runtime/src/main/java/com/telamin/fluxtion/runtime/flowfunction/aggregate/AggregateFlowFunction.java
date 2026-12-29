@@ -48,6 +48,19 @@ public interface AggregateFlowFunction<I, R, T extends AggregateFlowFunction<I, 
      */
     boolean deductSupported();
 
+    /**
+     * Whether {@link #get()} returns a container this aggregate keeps and empties in {@code reset()}, as the list, set
+     * and top-N aggregates do. A tumbling window then aggregates its windows into two instances in turn, so the
+     * container it published at a roll keeps the closed window's content until the next roll.
+     *
+     * <p>The default is {@code false}: a tumbling window aggregates every window into one instance, reading its result
+     * at a roll and then resetting it, so state the aggregate keeps across {@code reset()} carries over to the next
+     * window. Override it to return {@code true} for an aggregate whose result is its own mutable container.
+     */
+    default boolean resultIsOwnContainer() {
+        return false;
+    }
+
     R get();
 
     R aggregate(I input);

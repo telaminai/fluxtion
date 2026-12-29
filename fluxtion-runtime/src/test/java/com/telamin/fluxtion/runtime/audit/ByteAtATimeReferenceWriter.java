@@ -83,7 +83,7 @@ final class ByteAtATimeReferenceWriter implements LogRecordListener, Closeable {
         return id > 0 && id < translate.length && translate[(int) id] != 0 ? translate[(int) id] : id;
     }
 
-    private static final long TAG_CHARSEQ = 5, TAG_OBJECT = 6;
+    private static final long TAG_CHARSEQ = 5, TAG_OBJECT = 6, TAG_FAILURE = 10;
 
     @Override
     public void processLogRecord(LogRecord logRecord) {
@@ -117,7 +117,7 @@ final class ByteAtATimeReferenceWriter implements LogRecordListener, Closeable {
                 writeLong(translateEntry(slots[i], translate));
                 // A CharSequence/Object VALUE is a dictionary id too, so it needs the same mapping.
                 long tag = slots[i] & 0xFFL;
-                writeLong(tag == TAG_CHARSEQ || tag == TAG_OBJECT
+                writeLong(tag == TAG_CHARSEQ || tag == TAG_OBJECT || tag == TAG_FAILURE
                         ? mapped(slots[i + 1], translate)
                         : slots[i + 1]);
             }

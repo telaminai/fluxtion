@@ -13,7 +13,9 @@ import java.lang.annotation.Target;
 
 /**
  * Marks a method as bound to {@link Lifecycle#tearDown()  } phase. A valid
- * teardown method accepts no arguments.
+ * teardown method accepts no arguments. TearDown methods are called in reverse topological order, children first,
+ * then the {@link AfterEvent} methods run. A {@code tearDown()} called by a node during an event runs when that event
+ * is complete.
  *
  * @author 2024 gregory higgins.
  * @see Lifecycle

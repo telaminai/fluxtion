@@ -38,13 +38,13 @@ public class GroupByMapKeySample {
 Running the example code above logs to console
 
 ```console
-{2015_Female_=1}
-{2013_Male_=1, 2015_Female_=1}
-{2013_Male_=2, 2015_Female_=1}
-{2013_Male_=2, 2013_Female_=1, 2015_Female_=1}
-{2013_Male_=2, 2013_Female_=2, 2015_Female_=1}
-{2013_Male_=2, 2013_Female_=3, 2015_Female_=1}
-{2013_Male_=2, 2013_Female_=3, 2015_Female_=2}
+{2015_Female=1}
+{2015_Female=1, 2013_Male=1}
+{2015_Female=1, 2013_Male=2}
+{2015_Female=1, 2013_Male=2, 2013_Female=1}
+{2015_Female=1, 2013_Male=2, 2013_Female=2}
+{2015_Female=1, 2013_Male=2, 2013_Female=3}
+{2015_Female=2, 2013_Male=2, 2013_Female=3}
 ```
 
 

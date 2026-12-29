@@ -1,0 +1,188 @@
+header 1 1
+dict 1 java.lang.String
+dict 2 boxed
+dict 3 anInteger
+dict 4 42
+dict 5 anIntegerMin
+dict 6 -2147483648
+dict 7 aLong
+dict 8 -7
+dict 9 aLongMax
+dict 10 9223372036854775807
+dict 11 aLongMin
+dict 12 -9223372036854775808
+dict 13 aLongPast2pow53
+dict 14 9007199254740993
+dict 15 aShort
+dict 16 -5
+dict 17 aByte
+dict 18 127
+dict 19 aDouble
+dict 20 3.4
+dict 21 aDoubleNaN
+dict 22 NaN
+dict 23 aDoubleInf
+dict 24 Infinity
+dict 25 aDoubleNegInf
+dict 26 -Infinity
+dict 27 aDoubleNegZero
+dict 28 -0.0
+dict 29 aDoubleMinSub
+dict 30 4.9E-324
+dict 31 aDoubleBig
+dict 32 1.0E300
+dict 33 aFloat
+dict 34 1.1
+dict 35 aFloatNaN
+dict 36 aFloatMax
+dict 37 3.4028235E38
+dict 38 aBooleanTrue
+dict 39 true
+dict 40 aBooleanFalse
+dict 41 false
+dict 42 aCharacter
+dict 43 x
+dict 44 aCharacterDigit
+dict 45 7
+dict 46 aCharacterColon
+dict 47 :
+dict 48 aCharacterQuote
+dict 49 "
+dict 50 aCharacterSpace
+dict 51  
+dict 52 aCharacterHighSurrogate
+dict 53 ?
+dict 54 aCharacterNonAscii
+dict 55 \u00e9
+dict 56 anAtomicLong
+dict 57 5
+dict 58 anAtomicInteger
+dict 59 -3
+dict 60 aBigDecimal
+dict 61 1.10
+dict 62 aBigInteger
+dict 63 123456789012345678901234567890
+dict 64 anEnum
+dict 65 SECONDS
+dict 66 anEnumWithToString
+dict 67 side: buy
+dict 68 aNull
+record 1 java.lang.String 1700000000000 1700000000000 1700000000001 34
+entry 2 boxed 3 anInteger 6 4
+entry 2 boxed 5 anIntegerMin 6 6
+entry 2 boxed 7 aLong 6 8
+entry 2 boxed 9 aLongMax 6 10
+entry 2 boxed 11 aLongMin 6 12
+entry 2 boxed 13 aLongPast2pow53 6 14
+entry 2 boxed 15 aShort 6 16
+entry 2 boxed 17 aByte 6 18
+entry 2 boxed 19 aDouble 6 20
+entry 2 boxed 21 aDoubleNaN 6 22
+entry 2 boxed 23 aDoubleInf 6 24
+entry 2 boxed 25 aDoubleNegInf 6 26
+entry 2 boxed 27 aDoubleNegZero 6 28
+entry 2 boxed 29 aDoubleMinSub 6 30
+entry 2 boxed 31 aDoubleBig 6 32
+entry 2 boxed 33 aFloat 6 34
+entry 2 boxed 35 aFloatNaN 6 22
+entry 2 boxed 36 aFloatMax 6 37
+entry 2 boxed 38 aBooleanTrue 6 39
+entry 2 boxed 40 aBooleanFalse 6 41
+entry 2 boxed 42 aCharacter 6 43
+entry 2 boxed 44 aCharacterDigit 6 45
+entry 2 boxed 46 aCharacterColon 6 47
+entry 2 boxed 48 aCharacterQuote 6 49
+entry 2 boxed 50 aCharacterSpace 6 51
+entry 2 boxed 52 aCharacterHighSurrogate 6 53
+entry 2 boxed 54 aCharacterNonAscii 6 55
+entry 2 boxed 56 anAtomicLong 6 57
+entry 2 boxed 58 anAtomicInteger 6 59
+entry 2 boxed 60 aBigDecimal 6 61
+entry 2 boxed 62 aBigInteger 6 63
+entry 2 boxed 64 anEnum 6 65
+entry 2 boxed 66 anEnumWithToString 6 67
+entry 2 boxed 68 aNull 6 0
+dict 69 text
+dict 70 equalValue
+dict 71 same
+dict 72 equalObject
+dict 73 2.5
+dict 74 differentValue
+dict 75 v0
+dict 76 runtimeKey
+dict 77 v1
+dict 78 v2
+dict 79 builder
+dict 80 sb1
+dict 81 empty
+dict 82 
+dict 83 nonAscii
+dict 84 caf\u00e9 \ud83d\ude00
+record 1 java.lang.String 1700000000002 1700000000002 1700000000003 15
+entry 69 text 70 equalValue 5 71
+entry 69 text 72 equalObject 6 73
+entry 69 text 74 differentValue 5 75
+entry 69 text 76 runtimeKey 3 0
+entry 69 text 70 equalValue 5 71
+entry 69 text 72 equalObject 6 73
+entry 69 text 74 differentValue 5 77
+entry 69 text 76 runtimeKey 3 1
+entry 69 text 70 equalValue 5 71
+entry 69 text 72 equalObject 6 73
+entry 69 text 74 differentValue 5 78
+entry 69 text 76 runtimeKey 3 2
+entry 69 text 79 builder 5 80
+entry 69 text 81 empty 5 82
+entry 69 text 83 nonAscii 5 84
+record 1 java.lang.String 1700000000004 1700000000004 1700000000005 34
+entry 2 boxed 3 anInteger 6 4
+entry 2 boxed 5 anIntegerMin 6 6
+entry 2 boxed 7 aLong 6 8
+entry 2 boxed 9 aLongMax 6 10
+entry 2 boxed 11 aLongMin 6 12
+entry 2 boxed 13 aLongPast2pow53 6 14
+entry 2 boxed 15 aShort 6 16
+entry 2 boxed 17 aByte 6 18
+entry 2 boxed 19 aDouble 6 20
+entry 2 boxed 21 aDoubleNaN 6 22
+entry 2 boxed 23 aDoubleInf 6 24
+entry 2 boxed 25 aDoubleNegInf 6 26
+entry 2 boxed 27 aDoubleNegZero 6 28
+entry 2 boxed 29 aDoubleMinSub 6 30
+entry 2 boxed 31 aDoubleBig 6 32
+entry 2 boxed 33 aFloat 6 34
+entry 2 boxed 35 aFloatNaN 6 22
+entry 2 boxed 36 aFloatMax 6 37
+entry 2 boxed 38 aBooleanTrue 6 39
+entry 2 boxed 40 aBooleanFalse 6 41
+entry 2 boxed 42 aCharacter 6 43
+entry 2 boxed 44 aCharacterDigit 6 45
+entry 2 boxed 46 aCharacterColon 6 47
+entry 2 boxed 48 aCharacterQuote 6 49
+entry 2 boxed 50 aCharacterSpace 6 51
+entry 2 boxed 52 aCharacterHighSurrogate 6 53
+entry 2 boxed 54 aCharacterNonAscii 6 55
+entry 2 boxed 56 anAtomicLong 6 57
+entry 2 boxed 58 anAtomicInteger 6 59
+entry 2 boxed 60 aBigDecimal 6 61
+entry 2 boxed 62 aBigInteger 6 63
+entry 2 boxed 64 anEnum 6 65
+entry 2 boxed 66 anEnumWithToString 6 67
+entry 2 boxed 68 aNull 6 0
+record 1 java.lang.String 1700000000006 1700000000006 1700000000007 15
+entry 69 text 70 equalValue 5 71
+entry 69 text 72 equalObject 6 73
+entry 69 text 74 differentValue 5 75
+entry 69 text 76 runtimeKey 3 0
+entry 69 text 70 equalValue 5 71
+entry 69 text 72 equalObject 6 73
+entry 69 text 74 differentValue 5 77
+entry 69 text 76 runtimeKey 3 1
+entry 69 text 70 equalValue 5 71
+entry 69 text 72 equalObject 6 73
+entry 69 text 74 differentValue 5 78
+entry 69 text 76 runtimeKey 3 2
+entry 69 text 79 builder 5 80
+entry 69 text 81 empty 5 82
+entry 69 text 83 nonAscii 5 84
+result records=4 entries=98 truncatedBytes=0 unresolvedIds=0 redefinedIds=0

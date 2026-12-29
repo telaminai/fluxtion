@@ -1,4 +1,5 @@
 # Services in Fluxtion: introduction
+---
 
 Fluxtion services provide a lightweight way to integrate your dataflow with the outside world without breaking the
 event-driven model. They let you:
@@ -60,11 +61,15 @@ flowchart LR
 
 ## Two patterns
 1. Exported service (ExportService)
-   - A node implements an interface and marks it as exported. After building the processor, callers obtain a proxy to
-     that interface and invoke it directly. Fluxtion ensures calls are routed into the graph safely.
+   - A node implements an interface and marks it as exported. After building the processor, callers obtain the
+     interface with `getExportedService()` and invoke it directly. Each call runs as one event cycle of the processor:
+     the node's answer decides whether its dependants run, and the call is audited as
+     `InterfaceName.method(parameterTypes)`, for example `OrderService.submit(int)`. Exported methods return `void`
+     or `boolean`; a call from inside one of the processor's own events is refused.
 2. Registered service (ServiceRegistered)
    - The host registers a service instance with the processor at runtime. Nodes that need the service declare a
-     callback using the @ServiceRegistered annotation and receive the service instance and an optional name.
+     callback using the @ServiceRegistered annotation and receive the service instance and an optional name, when the
+     host registers it (`@ServiceDeregistered` when it is taken away).
 
 ## When to use which?
 - Use ExportService when external code needs to call into your dataflow and trigger work, but you want a stable, typed

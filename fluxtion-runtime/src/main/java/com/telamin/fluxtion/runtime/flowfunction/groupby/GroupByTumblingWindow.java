@@ -75,10 +75,11 @@ public class GroupByTumblingWindow<T, K, V, R, S extends FlowFunction<T>, F exte
 
     @OnParentUpdate
     public void timeTriggerFired(FixedRateTrigger rollTrigger) {
+        applyPendingReset();
         if (rollTrigger.getTriggerCount() == 1) {
             cacheWindowValue();
         }
-        publishOverrideTriggered = !overridePublishTrigger & !overrideUpdateTrigger;
+        publishOverrideTriggered |= !overridePublishTrigger & !overrideUpdateTrigger;
         inputStreamTriggered_1 = true;
         inputStreamTriggered = true;
         groupByWindowedCollection.reset();
@@ -89,6 +90,7 @@ public class GroupByTumblingWindow<T, K, V, R, S extends FlowFunction<T>, F exte
 
     @OnParentUpdate
     public void inputUpdated(S inputEventStream) {
+        applyPendingReset();
         aggregateInputValue(inputEventStream);
         inputStreamTriggered_1 = false;
         inputStreamTriggered = false;
@@ -111,8 +113,21 @@ public class GroupByTumblingWindow<T, K, V, R, S extends FlowFunction<T>, F exte
         return true;
     }
 
+    /** Every input callback of this class applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
+    }
+
+    /**
+     * An update trigger samples the open window once every callback of the cycle has run, so the sample holds the cycle's input
+     * and roll whatever order the callbacks ran in.
+     */
     @OnTrigger
     public boolean triggered() {
+        if (overrideTriggered) {
+            cacheWindowValue();
+        }
         return fireEventUpdateNotification();
     }
 

@@ -18,8 +18,19 @@ import java.lang.annotation.Target;
  * </ul>
  * <p>
  * An AfterEvent method will be called after all dependents have finished processing any
- * after event phase methods. AfterEvent handlers are always called regardless of the incoming
- * event.
+ * after event phase methods, and after every {@link AfterTrigger} method of the event.
+ * <p>
+ * It is called on every node that declares it, whether or not the node ran, at the end of every call of the
+ * processor that does work: an event that a handler of the graph accepts (also when no filter matched), {@code init},
+ * {@code start}, {@code startComplete}, {@code stop}, {@code tearDown}, {@code batchPause}, {@code batchEnd}, an
+ * exported service call, a buffered batch (once, when it is calculated) and a {@code runInEventCycle} action, also one
+ * that throws. It is not called for an event of a type no handler of the graph accepts, and not for a failed event,
+ * which calls the {@link AfterFailedEvent} methods instead.
+ * <p>
+ * An AfterEvent method is not a trigger: a node whose only methods are AfterEvent or {@link AfterTrigger} never runs
+ * in the event in phase and never marks its dependants as changed. By the time it is called every decision of the
+ * event has been made, so it is the place for side effects that need the event's final state. Events it raises run
+ * after the event, each as an event of its own.
  *
  * @author Greg Higgins
  */

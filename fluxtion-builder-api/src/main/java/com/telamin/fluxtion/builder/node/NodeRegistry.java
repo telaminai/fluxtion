@@ -83,4 +83,14 @@ public interface NodeRegistry {
      * @return The registered Auditor
      */
     <T extends Auditor> T registerAuditor(T node, String auditorName);
+
+    /**
+     * Whether the processor being built registers its nodes, which is how a node receives its DataFlowContext. A
+     * factory can create a node that needs no context when this is false.
+     *
+     * @return true unless the processor is built without node registration
+     */
+    default boolean isNodeRegistrationSupported() {
+        return true;
+    }
 }

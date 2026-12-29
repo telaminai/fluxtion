@@ -18,7 +18,7 @@ The compiler discovers exported services from annotated interfaces; a class anno
 
 ## How to fix it
 
-Move @ExportService to the interface use: implements @ExportService X, then re-run.
+Move @ExportService (import com.telamin.fluxtion.runtime.annotations.ExportService) to the interface use: implements @ExportService X, then re-run.
 
 ## Which builds raise it
 

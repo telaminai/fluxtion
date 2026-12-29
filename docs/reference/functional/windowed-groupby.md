@@ -139,57 +139,9 @@ public class TumblingGroupByCompoundKeySample {
 }
 ```
 
-Running the example code above logs to console
-
-```console
-Trade volume tumbling per 250 millis by client and symbol timeDelta:258:
-client_E_TKM_: 123
-client_D_GOOG_: 106
-client_E_AMZN_: 63
-client_B_AMZN_: 83
-client_D_AMZN_: 156
-client_A_GOOG_: 2
-client_B_GOOG_: 13
-client_A_TKM_: 197
-client_E_MSFT_: 95
-client_B_MSFT_: 199
-client_D_MSFT_: 7
-client_A_MSFT_: 116
-----------------------
-
-Trade volume tumbling per 250 millis by client and symbol timeDelta:506:
-client_B_TKM_: 73
-client_E_AMZN_: 78
-client_D_AMZN_: 60
-client_E_TKM_: 85
-client_A_AMZN_: 40
-client_B_AMZN_: 104
-client_D_TKM_: 103
-client_A_GOOG_: 29
-client_B_GOOG_: 42
-client_E_MSFT_: 0
-client_D_MSFT_: 193
-client_B_MSFT_: 68
-client_A_MSFT_: 60
-----------------------
-
-Trade volume tumbling per 250 millis by client and symbol timeDelta:754:
-client_B_TKM_: 14
-client_E_AMZN_: 73
-client_D_AMZN_: 91
-client_A_TKM_: 33
-client_E_GOOG_: 56
-client_E_TKM_: 194
-client_D_GOOG_: 51
-client_A_AMZN_: 148
-client_B_AMZN_: 92
-client_B_GOOG_: 143
-client_E_MSFT_: 133
-client_B_MSFT_: 45
-client_D_MSFT_: 181
-client_A_MSFT_: 65
-----------------------
-```
+The trades are random, so the totals change from run to run. Each key prints as the client and the symbol joined
+by `_`, such as `client_A_GOOG`. [Grouped windows on a clock you set](#grouped-windows-on-a-clock-you-set) shows
+exact output for a compound key.
 
 
 ### Sliding GroupBy with compound key
@@ -232,63 +184,98 @@ public class SlidingGroupByCompoundKeySample {
 }
 ```
 
-Running the example code above logs to console
+The trades are random, so the totals change from run to run. Each key prints as the client and the symbol joined
+by `_`, such as `client_A_GOOG`. [Grouped windows on a clock you set](#grouped-windows-on-a-clock-you-set) shows
+exact output for a compound key.
+
+### Grouped windows on a clock you set
+
+The samples above use random trades and the system clock. The example below sets the clock with `setClockStrategy`,
+so its output is the same on every run. A grouped tumbling window publishes the groups of the bucket that has just
+closed; a group with no value in that bucket is not in the map. A grouped sliding window publishes once all its
+buckets have closed, then each time a bucket closes.
+
+```java
+import com.telamin.fluxtion.FluxtionInterpreter;
+import com.telamin.fluxtion.builder.DataFlowBuilder;
+import com.telamin.fluxtion.builder.generation.config.EventProcessorConfig;
+import com.telamin.fluxtion.runtime.DataFlow;
+import com.telamin.fluxtion.runtime.flowfunction.groupby.GroupBy;
+import com.telamin.fluxtion.runtime.flowfunction.groupby.GroupByKey;
+import com.telamin.fluxtion.runtime.flowfunction.helpers.Aggregates;
+
+import java.util.concurrent.atomic.AtomicLong;
+
+/** Grouped tumbling and sliding windows of 100 ms buckets, and a compound key, on a clock the example sets. */
+public class GroupedWindows {
+
+    public record Trade(String symbol, String client, int amountTraded) {}
+
+    public static String byKey(GroupBy<GroupByKey<Trade>, Integer> groupBy) {
+        StringBuilder sb = new StringBuilder();
+        groupBy.toMap().forEach((k, v) -> sb.append(k.getKey()).append("=").append(v).append(" "));
+        return sb.toString().trim();
+    }
+
+    public static void graph(EventProcessorConfig config) {
+        DataFlowBuilder.subscribe(Trade.class)
+                .groupByTumbling(Trade::symbol, Trade::amountTraded, Aggregates.intSumFactory(), 100)
+                .map(GroupBy::toMap)
+                .sink("tumbling");
+        DataFlowBuilder.subscribe(Trade.class)
+                .groupBySliding(Trade::symbol, Trade::amountTraded, Aggregates.intSumFactory(), 100, 2)
+                .map(GroupBy::toMap)
+                .sink("sliding");
+        DataFlowBuilder.subscribe(Trade.class)
+                .groupByTumbling(GroupByKey.build(Trade::client, Trade::symbol), Trade::amountTraded,
+                        Aggregates.intSumFactory(), 100)
+                .map(GroupedWindows::byKey)
+                .sink("byClientAndSymbol");
+    }
+
+    public static void run(DataFlow processor) {
+        AtomicLong time = new AtomicLong(0);
+        processor.init();
+        processor.setClockStrategy(time::get);
+        processor.addSink("tumbling", v -> System.out.println("  tumbling " + v));
+        processor.addSink("sliding", v -> System.out.println("  sliding  " + v));
+        processor.addSink("byClientAndSymbol", v -> System.out.println("  client and symbol " + v));
+        Object[][] script = {
+                {10, new Trade("GOOG", "client_A", 10)}, {20, new Trade("MSFT", "client_A", 5)},
+                {50, new Trade("GOOG", "client_B", 1)}, {120, new Trade("MSFT", "client_B", 7)},
+                {210, new Trade("GOOG", "client_A", 2)}, {310, "tick"}};
+        for (Object[] step : script) {
+            time.set((Integer) step[0]);
+            System.out.println("-- t=" + step[0] + " " + step[1]);
+            processor.onEvent(step[1]);
+        }
+    }
+
+    public static void main(String[] args) {
+        run(FluxtionInterpreter.interpret(GroupedWindows::graph));
+    }
+}
+```
 
 ```console
-Trade volume for last second by client and symbol timeDelta:1008:
-client_B_TKM_: 184
-client_E_AMZN_: 254
-client_A_TKM_: 577
-client_B_MSFT_: 432
-client_A_GOOG_: 174
-client_A_MSFT_: 111
-client_B_GOOG_: 134
-client_E_GOOG_: 392
-client_D_GOOG_: 170
-client_E_TKM_: 499
-client_E_MSFT_: 526
-client_D_MSFT_: 538
-client_A_AMZN_: 179
-client_B_AMZN_: 213
-client_D_AMZN_: 274
-client_D_TKM_: 329
-----------------------
-
-Trade volume for last second by client and symbol timeDelta:1256:
-client_B_TKM_: 198
-client_E_AMZN_: 123
-client_A_TKM_: 544
-client_B_MSFT_: 340
-client_A_GOOG_: 174
-client_A_MSFT_: 211
-client_B_GOOG_: 96
-client_E_GOOG_: 271
-client_D_GOOG_: 164
-client_E_TKM_: 531
-client_E_MSFT_: 486
-client_D_MSFT_: 477
-client_A_AMZN_: 179
-client_B_AMZN_: 478
-client_D_AMZN_: 222
-client_D_TKM_: 333
-----------------------
-
-Trade volume for last second by client and symbol timeDelta:1505:
-client_B_TKM_: 259
-client_E_AMZN_: 123
-client_A_TKM_: 544
-client_B_MSFT_: 238
-client_A_GOOG_: 178
-client_A_MSFT_: 267
-client_B_GOOG_: 88
-client_E_GOOG_: 280
-client_D_GOOG_: 65
-client_E_TKM_: 317
-client_E_MSFT_: 576
-client_D_MSFT_: 361
-client_A_AMZN_: 215
-client_B_AMZN_: 461
-client_D_AMZN_: 197
-client_D_TKM_: 305
-----------------------
+-- t=10 Trade[symbol=GOOG, client=client_A, amountTraded=10]
+-- t=20 Trade[symbol=MSFT, client=client_A, amountTraded=5]
+-- t=50 Trade[symbol=GOOG, client=client_B, amountTraded=1]
+-- t=120 Trade[symbol=MSFT, client=client_B, amountTraded=7]
+  tumbling {GOOG=11, MSFT=5}
+  client and symbol client_A_GOOG=10 client_A_MSFT=5 client_B_GOOG=1
+-- t=210 Trade[symbol=GOOG, client=client_A, amountTraded=2]
+  tumbling {MSFT=7}
+  sliding  {MSFT=12, GOOG=11}
+  client and symbol client_B_MSFT=7
+-- t=310 tick
+  tumbling {GOOG=2}
+  sliding  {MSFT=7, GOOG=2}
+  client and symbol client_A_GOOG=2
 ```
+
+- `t=120`: the first bucket closes. The tumbling window publishes `GOOG=11` and `MSFT=5`; the trade at `t=120` goes
+  into the next bucket. The compound key prints as `client_A_GOOG`.
+- `t=210`: the tumbling window publishes only `MSFT=7`, the one trade of the second bucket. The sliding window of two
+  buckets publishes for the first time, with the sum of both.
+- `t=310`: the first bucket has left the sliding window: `MSFT=7`, `GOOG=2`.

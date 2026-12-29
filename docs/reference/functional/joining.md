@@ -9,7 +9,7 @@ Joins are create with the data flow node of a group by or using the [JoinFlowBui
 `JoinFlowBuilder.innerJoin(schools, pupils)`
 
 The value type of the joined GroupBy is a Tuple, the first value is the left join and the second value is the right join.
-The utility static method in [Tuples]({{fluxtion_src_runtime}}/dataflow/helpers/Tuples.java)
+The utility static method in [Tuples]({{fluxtion_src_runtime}}/flowfunction/helpers/Tuples.java)
 
 `Tuples.mapTuple`
 
@@ -56,14 +56,18 @@ public class GroupByJoinSample {
 Running the example code above logs to console
 
 ```console
+{}
+{}
 {RGS=pupils[Bob]}
 {RGS=pupils[Bob,Ashkay]}
-{Belles=pupils[Channing], RGS=pupils[Bob,Ashkay]}
-{Belles=pupils[Channing], RGS=pupils[Bob,Ashkay,Chelsea]}
-{Belles=pupils[Channing,Tamsin], RGS=pupils[Bob,Ashkay,Chelsea]}
-{Belles=pupils[Channing,Tamsin,Ayola], RGS=pupils[Bob,Ashkay,Chelsea]}
-{Belles=pupils[Channing,Tamsin,Ayola,Sunita], RGS=pupils[Bob,Ashkay,Chelsea]}
+{RGS=pupils[Bob,Ashkay], Belles=pupils[Channing]}
+{RGS=pupils[Bob,Ashkay,Chelsea], Belles=pupils[Channing]}
+{RGS=pupils[Bob,Ashkay,Chelsea], Belles=pupils[Channing,Tamsin]}
+{RGS=pupils[Bob,Ashkay,Chelsea], Belles=pupils[Channing,Tamsin,Ayola]}
+{RGS=pupils[Bob,Ashkay,Chelsea], Belles=pupils[Channing,Tamsin,Ayola,Sunita]}
 ```
+
+An inner join publishes on every event from either side, with an empty map while no key is on both sides.
 
 ### Left outer join
 Joins are create with the data flow node of a group by or using the [JoinFlowBuilder]({{ fluxtion_src_builder }}/flowfunction/JoinFlowBuilder.java)
@@ -122,14 +126,14 @@ Running the example code above logs to console
 
 ```console
 {RGS=pupils[]}
-{Belles=pupils[], RGS=pupils[]}
-{Belles=pupils[], RGS=pupils[Bob]}
-{Belles=pupils[], RGS=pupils[Bob,Ashkay]}
-{Belles=pupils[Channing], RGS=pupils[Bob,Ashkay]}
-{Belles=pupils[Channing,Sunita], RGS=pupils[Bob,Ashkay]}
+{RGS=pupils[], Belles=pupils[]}
+{RGS=pupils[Bob], Belles=pupils[]}
+{RGS=pupils[Bob,Ashkay], Belles=pupils[]}
+{RGS=pupils[Bob,Ashkay], Belles=pupils[Channing]}
+{RGS=pupils[Bob,Ashkay], Belles=pupils[Channing,Sunita]}
 left outer join
 
-{Belles=pupils[Channing,Sunita], RGS=pupils[Bob,Ashkay], Framling=pupils[]}
+{RGS=pupils[Bob,Ashkay], Belles=pupils[Channing,Sunita], Framling=pupils[]}
 ```
 
 ### right outer join
@@ -186,12 +190,14 @@ public class GroupByRightOuterJoinSample {
 Running the example code above logs to console
 
 ```console
+{}
+{}
 {RGS=pupils[Bob]}
 {RGS=pupils[Bob,Ashkay]}
-{Belles=pupils[Channing], RGS=pupils[Bob,Ashkay]}
+{RGS=pupils[Bob,Ashkay], Belles=pupils[Channing]}
 right outer join
 
-{Belles=pupils[Channing], RGS=pupils[Bob,Ashkay], Framling=pupils[Sunita]}
+{RGS=pupils[Bob,Ashkay], Belles=pupils[Channing], Framling=pupils[Sunita]}
 ```
 
 
@@ -251,14 +257,15 @@ public class GroupByFullOuterJoinSample {
 Running the example code above logs to console
 
 ```console
-07-May-24 21:31:33 [main] INFO GenerationContext - classloader:jdk.internal.loader.ClassLoaders$AppClassLoader@4e0e2f2a
-{Belles=pupils[], RGS=pupils[Bob]}
-{Belles=pupils[], RGS=pupils[Bob,Ashkay]}
-{Belles=pupils[Channing], RGS=pupils[Bob,Ashkay]}
+{RGS=pupils[]}
+{RGS=pupils[], Belles=pupils[]}
+{RGS=pupils[Bob], Belles=pupils[]}
+{RGS=pupils[Bob,Ashkay], Belles=pupils[]}
+{RGS=pupils[Bob,Ashkay], Belles=pupils[Channing]}
 full outer join
 
-{Belles=pupils[Channing], RGS=pupils[Bob,Ashkay], Framling=pupils[Sunita]}
-{Belles=pupils[Channing], St trinians=pupils[], RGS=pupils[Bob,Ashkay], Framling=pupils[Sunita]}
+{RGS=pupils[Bob,Ashkay], Belles=pupils[Channing], Framling=pupils[Sunita]}
+{RGS=pupils[Bob,Ashkay], Belles=pupils[Channing], Framling=pupils[Sunita], St trinians=pupils[]}
 ```
 
 ###Multi join or Co-group
@@ -378,7 +385,7 @@ Running the example code above logs to console
 ```console
 multi join result : {greg=47 male UK no dependents}
 multi join result : {greg=55 male UK no dependents}
-multi join result : {tim=47 male UK no dependents, greg=55 male UK no dependents}
-multi join result : {tim=47 male UK no dependents, greg=55 male UK guardian for: [ajay]}
-multi join result : {tim=47 male UK no dependents, greg=55 male UK guardian for: [ajay, sammy]}
+multi join result : {greg=55 male UK no dependents, tim=47 male UK no dependents}
+multi join result : {greg=55 male UK guardian for: [ajay], tim=47 male UK no dependents}
+multi join result : {greg=55 male UK guardian for: [ajay, sammy], tim=47 male UK no dependents}
 ```

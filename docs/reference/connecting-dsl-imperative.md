@@ -85,7 +85,7 @@ last 4 elements:[C, D, E, F]
 
 
 ## DataFlow to node
-A data flow can be consumed by a normal java class within the event processor. The data flow runtime class [FlowSupplier]({{fluxtion_src_runtime}}/dataflow/FlowSupplier.java)
+A data flow can be consumed by a normal java class within the event processor. The data flow runtime class [FlowSupplier]({{fluxtion_src_runtime}}/flowfunction/FlowSupplier.java)
 
 See sample - [FlowSupplierAsMemberVariableSample.java]({{fluxtion_example_src}}/reference/src/main/java/com/telamin/fluxtion/example/reference/node/FlowSupplierAsMemberVariableSample.java)
 
@@ -245,26 +245,26 @@ public class WrapFunctionsSample {
 Running the example code above logs to console
 ```console
 input: 'test ME'
-charCountAggregate: 6
+charCountAggregate: 7
 upperCharCountAggregate: 2
-percentage chars upperCase all words:0.3333333333333333
+percentage chars upperCase all words:0.2857142857142857
 charCourWord:2
-upperCharCountWord:6
-percentage chars upperCase this word:0.3333333333333333
+upperCharCountWord:7
+percentage chars upperCase this word:0.2857142857142857
 
 input: 'and AGAIN'
-charCountAggregate: 14
+charCountAggregate: 16
 upperCharCountAggregate: 7
-percentage chars upperCase all words:0.45
+percentage chars upperCase all words:0.391304347826087
 charCourWord:5
-upperCharCountWord:8
-percentage chars upperCase this word:0.625
+upperCharCountWord:9
+percentage chars upperCase this word:0.5555555555555556
 
 input: 'ALL CAPS'
-charCountAggregate: 21
+charCountAggregate: 24
 upperCharCountAggregate: 14
-percentage chars upperCase all words:0.5609756097560976
+percentage chars upperCase all words:0.48936170212765956
 charCourWord:7
-upperCharCountWord:7
-percentage chars upperCase this word:1.0
+upperCharCountWord:8
+percentage chars upperCase this word:0.875
 ```

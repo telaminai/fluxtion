@@ -5,6 +5,7 @@
 
 package com.telamin.fluxtion.runtime.service;
 
+import com.telamin.fluxtion.runtime.DataFlow;
 import com.telamin.fluxtion.runtime.context.DataFlowContextListener;
 import com.telamin.fluxtion.runtime.annotations.ExportService;
 import com.telamin.fluxtion.runtime.annotations.builder.FluxtionIgnore;
@@ -19,6 +20,7 @@ import lombok.NoArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.experimental.Accessors;
 
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.*;
@@ -45,6 +47,8 @@ public class ServiceRegistryNode
 
 
     public static final String NODE_NAME = "serviceRegistry";
+    private static final java.util.logging.Logger LOG =
+            java.util.logging.Logger.getLogger(ServiceRegistryNode.class.getName());
     @FluxtionIgnore
     private final Map<RegistrationKey, List<Callback>> serviceCallbackMap = new HashMap<>();
     @FluxtionIgnore
@@ -90,6 +94,8 @@ public class ServiceRegistryNode
                 .serviceClass(service.serviceClass())
                 .serviceName(service.serviceName());
         List<Callback> callBackMethods = serviceCallbackMap.get(key);
+        List<Callback> nameCallbacks = serviceWithNameCallbacks.getOrDefault(service.serviceClass(), Collections.emptyList());
+        warnIfOwnService(service, callBackMethods, nameCallbacks);
         if (callBackMethods != null) {
             for (int i = 0; i < callBackMethods.size(); i++) {
                 Callback callBackMethod = callBackMethods.get(i);
@@ -97,9 +103,42 @@ public class ServiceRegistryNode
             }
         }
 
-        for (Callback nameCallback : serviceWithNameCallbacks.getOrDefault(service.serviceClass(), Collections.emptyList())) {
+        for (Callback nameCallback : nameCallbacks) {
             nameCallback.invoke(service.instance(), service.serviceName());
         }
+    }
+
+    /**
+     * Warns, naming the nodes and the service, when the service registered is this processor's own exported service:
+     * a node that calls it from inside one of the processor's events is refused. The service is still given.
+     */
+    private void warnIfOwnService(Service<?> service, List<Callback> byKey, List<Callback> byName) {
+        if ((byKey == null || byKey.isEmpty()) && byName.isEmpty() || service.instance() == null
+                || getDataFlowContext() == null) {
+            return;
+        }
+        boolean own;
+        try {
+            DataFlow processor = getDataFlowContext().getParentDataFlow();
+            own = processor != null && (service.instance() == processor
+                    || processor.exportsService(service.serviceClass())
+                    && service.instance() == processor.getExportedService(service.serviceClass()));
+        } catch (RuntimeException e) {
+            return;
+        }
+        if (!own) {
+            return;
+        }
+        Set<String> nodes = new LinkedHashSet<>();
+        if (byKey != null) {
+            byKey.forEach(c -> nodes.add("'" + c.nodeName + "'"));
+        }
+        byName.forEach(c -> nodes.add("'" + c.nodeName + "'"));
+        LOG.warning("the service " + service.serviceClass().getCanonicalName() + " named '" + service.serviceName()
+                + "' registered with this processor is this processor's own exported service; it is given to node "
+                + String.join(", ", nodes) + ". A call to it from inside one of this processor's events is refused:"
+                + " raise an event from the node instead (it runs after the current one), or call the exporting node"
+                + " directly.");
     }
 
     @Override
@@ -345,12 +384,17 @@ public class ServiceRegistryNode
         String nodeName;       // registered id of the node — fed through to ServiceDependency.ConsumerNode
         boolean namedService;
 
+        /** Calls the node's method; an exception it throws reaches the caller as it was thrown, not wrapped. */
         @SneakyThrows
         void invoke(Object service, String name) {
-            if (namedService) {
-                method.invoke(node, service, name);
-            } else {
-                method.invoke(node, service);
+            try {
+                if (namedService) {
+                    method.invoke(node, service, name);
+                } else {
+                    method.invoke(node, service);
+                }
+            } catch (InvocationTargetException e) {
+                throw e.getCause();
             }
         }
     }

@@ -13,7 +13,8 @@ import java.lang.annotation.Target;
 
 /**
  * Marks a method as bound to {@link Lifecycle#startComplete()} phase. A valid
- * startComplete method accepts no arguments.
+ * startComplete method accepts no arguments. After them the {@link AfterEvent} methods run. A
+ * {@code startComplete()} called by a node during an event runs when that event is complete.
  *
  * @author 2024 gregory higgins.
  * @see Lifecycle

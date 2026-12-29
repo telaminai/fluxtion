@@ -9,7 +9,6 @@ import com.telamin.fluxtion.builder.generation.context.GenerationContextHolder;
 import com.telamin.fluxtion.runtime.context.buildtime.GeneratorNodeCollection;
 import com.telamin.fluxtion.runtime.flowfunction.LongFlowFunction;
 import com.telamin.fluxtion.runtime.flowfunction.LongFlowSupplier;
-import com.telamin.fluxtion.runtime.flowfunction.TriggeredFlowFunction;
 import com.telamin.fluxtion.runtime.flowfunction.aggregate.AggregateLongFlowFunction;
 import com.telamin.fluxtion.runtime.flowfunction.aggregate.function.FixSizedSlidingWindow;
 import com.telamin.fluxtion.runtime.flowfunction.aggregate.function.TimedSlidingWindow;
@@ -46,6 +45,14 @@ public class LongFlowBuilder implements FlowDataSupplier<LongFlowSupplier> {
         return eventStream;
     }
 
+    /**
+     * Marks the current node as a candidate for parallel execution. <b>Not honoured in this release:</b> the node
+     * runs in sequence on the event thread, exactly as without this call, and the build warns with FLX-1048 naming
+     * it. To run work at the same time, put it in a separate processor on its own thread and connect the processors
+     * with events.
+     *
+     * @return this builder
+     */
     public LongFlowBuilder parallel() {
         eventStream.parallel();
         return this;
@@ -53,38 +60,22 @@ public class LongFlowBuilder implements FlowDataSupplier<LongFlowSupplier> {
 
     //TRIGGERS - START
     public LongFlowBuilder updateTrigger(Object updateTrigger) {
-        Object source = StreamHelper.getSource(updateTrigger);
-        if (eventStream instanceof TriggeredFlowFunction) {
-            TriggeredFlowFunction triggeredEventStream = (TriggeredFlowFunction) eventStream;
-            triggeredEventStream.setUpdateTriggerNode(source);
-        }
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.UPDATE).setUpdateTriggerNode(StreamHelper.getSource(updateTrigger));
         return this;
     }
 
     public LongFlowBuilder publishTrigger(Object publishTrigger) {
-        Object source = StreamHelper.getSource(publishTrigger);
-        if (eventStream instanceof TriggeredFlowFunction) {
-            TriggeredFlowFunction triggeredEventStream = (TriggeredFlowFunction) eventStream;
-            triggeredEventStream.setPublishTriggerNode(source);
-        }
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.PUBLISH).setPublishTriggerNode(StreamHelper.getSource(publishTrigger));
         return this;
     }
 
     public LongFlowBuilder publishTriggerOverride(Object publishTrigger) {
-        Object source = StreamHelper.getSource(publishTrigger);
-        if (eventStream instanceof TriggeredFlowFunction) {
-            TriggeredFlowFunction triggeredEventStream = (TriggeredFlowFunction) eventStream;
-            triggeredEventStream.setPublishTriggerOverrideNode(source);
-        }
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.PUBLISH_OVERRIDE).setPublishTriggerOverrideNode(StreamHelper.getSource(publishTrigger));
         return this;
     }
 
     public LongFlowBuilder resetTrigger(Object resetTrigger) {
-        Object source = StreamHelper.getSource(resetTrigger);
-        if (eventStream instanceof TriggeredFlowFunction) {
-            TriggeredFlowFunction triggeredEventStream = (TriggeredFlowFunction) eventStream;
-            triggeredEventStream.setResetTriggerNode(source);
-        }
+        TriggerSupport.requireHonoured(eventStream, TriggerSupport.RESET).setResetTriggerNode(StreamHelper.getSource(resetTrigger));
         return this;
     }
 
@@ -173,7 +164,8 @@ public class LongFlowBuilder implements FlowDataSupplier<LongFlowSupplier> {
     }
 
     public LongFlowBuilder sink(String sinkId) {
-        return push(new SinkPublisher<>(sinkId)::publishLong);
+        SinkPublisher<?> publisher = GeneratorNodeCollection.service().addOrReuse(new SinkPublisher<>(sinkId));
+        return push(publisher::publishLong);
     }
 
     public final LongFlowBuilder push(SerializableLongConsumer... pushFunctions) {

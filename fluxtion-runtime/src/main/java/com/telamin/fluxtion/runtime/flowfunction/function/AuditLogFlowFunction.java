@@ -39,6 +39,12 @@ import com.telamin.fluxtion.runtime.partition.MethodReferenceInfo;
  */
 public class AuditLogFlowFunction<T, S extends FlowFunction<T>> extends AbstractFlowFunction<T, T, S> {
 
+    /** Every input callback this class declares or inherits applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
+    }
+
     @NoTriggerReference
     final SerializableBiConsumer<EventLogger, ? super T> auditEmitter;
 
@@ -59,13 +65,27 @@ public class AuditLogFlowFunction<T, S extends FlowFunction<T>> extends Abstract
         this.auditEmitter = auditEmitter;
     }
 
+    /**
+     * Calls the emitter with the input's value and tells the steps after the tap; not before the input has a value,
+     * so a publish trigger that fires first passes nothing on.
+     */
     @OnTrigger
-    public void tap() {
-        auditEmitter.accept(auditLog, get());
+    public boolean tap() {
+        if (inputHasValue()) {
+            auditEmitter.accept(auditLog, get());
+            return true;
+        }
+        return false;
     }
 
     @Override
     public T get() {
         return getInputEventStream().get();
+    }
+
+    /** A tap passes its input on, so it has a value while its input has one. */
+    @Override
+    boolean hasValueNow() {
+        return inputHasValue();
     }
 }

@@ -35,6 +35,19 @@ import com.telamin.fluxtion.runtime.node.EventHandlerNode;
  * the {@link Event} and the handler and propagate the Event conditional upon a
  * valid match.
  *
+ * <p>An event may carry both filters. Both are tried, the int filter first:
+ * <ol>
+ * <li>if a handler is filtered on the event's {@link #filterId()}, the
+ * handlers for that id run;</li>
+ * <li>otherwise, if a handler is filtered on the event's
+ * {@link #filterString()}, the handlers for that string run;</li>
+ * <li>otherwise only the unfiltered handlers run.</li>
+ * </ol>
+ * Unfiltered handlers for the event's type run in every case. So when the
+ * id matches a handler the string filter is not used, and when it matches
+ * none the string filter decides. This is the same in generated and
+ * interpreted processors.
+ *
  * @author 2024 gregory higgins.
  * @see OnEventHandler
  * @see EventHandlerNode
@@ -44,12 +57,16 @@ public interface Event {
     String NO_STRING_FILTER = "";
 
     /**
-     * The integer id of a filter for this event, can be used interchangeably
-     * with filterString. The event handler decides whether it will filter using
-     * Strings or integer's, calling this method if filtering is integer based.
-     * Integer filtering will generally be more efficient than string filtering,
-     * but this depends upon the underlying target platform processing
-     * characteristics.
+     * The integer id of a filter for this event. The event handler decides
+     * whether it will filter using Strings or integer's, calling this method if
+     * filtering is integer based. Integer filtering will generally be more
+     * efficient than string filtering, but this depends upon the underlying
+     * target platform processing characteristics.
+     *
+     * <p>When the event also has a {@link #filterString()}, the id is tried
+     * first: if a handler is filtered on this id, the string filter is not
+     * used. The handlers considered are those of every type the event is an
+     * instance of. {@link #NO_INT_FILTER} means the event has no int filter.
      *
      * @return optional event filter id as integer
      */
@@ -58,14 +75,20 @@ public interface Event {
     }
 
     /**
-     * The String id of a filter for this event, can be used interchangeably
-     * with filterId. The event handler decides whether it will filter using
-     * Strings or integer's, calling this method if String filtering is string
-     * based. Integer filtering will generally be more efficient than string
-     * filtering, but this depends upon the underlying target platform
-     * processing characteristics.
+     * The String id of a filter for this event. The event handler decides
+     * whether it will filter using Strings or integer's, calling this method if
+     * filtering is string based. Integer filtering will generally be more
+     * efficient than string filtering, but this depends upon the underlying
+     * target platform processing characteristics.
      *
-     * @return optional event filter id as String
+     * <p>When the event also has a {@link #filterId()}, this string is tried
+     * only if no handler is filtered on that id.
+     *
+     * <p>A null or empty filter matches no filtered handler: the event is
+     * dispatched to the unfiltered handlers of the types it is an instance of
+     * only, as an event whose filter matches no handler is.
+     *
+     * @return optional event filter id as String, may be null
      */
     default String filterString() {
         return NO_STRING_FILTER;

@@ -17,6 +17,21 @@ Every diagnostic the compiler emits carries a stable code and a `documentationUr
 | [`FLX-1030`](FLX-1030.md) | ERROR | A target emits a graph in full or refuses it by name. It never emits a subset. |
 | [`FLX-1031`](FLX-1031.md) | ERROR | Configured node state is carried into generated source, or refused by name. |
 | [`FLX-1032`](FLX-1032.md) | ERROR | A field serialiser renders for a named target; a rendering for one target is never reused for another. |
+| [`FLX-1048`](FLX-1048.md) | WARN | A node marked for parallel execution runs in sequence, exactly as an unmarked node. |
+| [`FLX-1050`](FLX-1050.md) | ERROR | Each object of a graph belongs to one processor. A node of a processor used as a node cannot be a node of the outer graph, be held by an outer node, or be a node of a second processor. |
+| [`FLX-1051`](FLX-1051.md) | ERROR | A processor used as a node is called by its outer processor through annotated methods. A part generated before those annotations existed is accepted only when none of its own nodes needs a call the part would not pass on. |
+| [`FLX-1053`](FLX-1053.md) | WARN | After a call into a processor used as a node, its dependants run when it reports a change. A processor without a change report is taken to have changed on every call. |
+| [`FLX-1054`](FLX-1054.md) | WARN | A sink name repeated across processors builds when the configuration accepts it, and the build says where it is repeated. |
+| [`FLX-1055`](FLX-1055.md) | ERROR | An @AfterFailedEvent method is public, not static, returns void, and takes no parameters or one java.lang.Throwable (the cause of the failure, which can be an Error). |
+| [`FLX-1056`](FLX-1056.md) | ERROR | A graph that relies on failure handling generates only for a target that carries it. |
+| [`FLX-1057`](FLX-1057.md) | ERROR | A sink name is exposed by one processor of a graph, unless the repeat is accepted. The outer processor and each processor used as a node, at any depth, count one each; two sinks of one name inside one processor are not a repeat. |
+| [`FLX-1058`](FLX-1058.md) | ERROR | A declared @AfterFailedEvent method is called when a call into the processor fails; a build that cannot generate that call is refused. |
+| [`FLX-1059`](FLX-1059.md) | ERROR | A generated processor is one Java class. Each of its methods holds at most 65,535 bytes of code and the class at most 65,535 constants. |
+| [`FLX-1060`](FLX-1060.md) | INFO | Every node whose handler accepts an event receives it, once: a handler for the event's class, a superclass, an interface or Object, with its filter matching. Int filters are tried before string filters, over every type that accepts the event. |
+| [`FLX-1061`](FLX-1061.md) | ERROR | A build runs beside a fluxtion-runtime that can follow every event-cycle rule the builder generates; a builder does not generate an older release's behaviour for an older runtime. |
+| [`FLX-1062`](FLX-1062.md) | WARN | A processor's own exported service, called through the processor from inside one of its own events, is refused at run time. A service of another processor is not. |
+| [`FLX-1063`](FLX-1063.md) | ERROR | A handler's filterVariable may name a long or Long field only while its value fits an int: an event's int filter is compared with that value as it is. |
+| [`FLX-1064`](FLX-1064.md) | ERROR | A handler with a filter takes only events that carry a matching filter, events that implement Event. A primitive or its wrapper carries none, so a handler of such a type may not have a filter. |
 | [`SPRING_BEAN_NOT_SELECTED`](SPRING_BEAN_NOT_SELECTED.md) | WARN | With a nodeBeans allowlist in force, a bean that is neither listed nor ignored is excluded from the graph. |
 | [`SPRING_CONFIG_LOG_LEVEL_CONFLICT`](SPRING_CONFIG_LOG_LEVEL_CONFLICT.md) | ERROR | Every FluxtionSpringConfig that declares a non-null logLevel must declare the same one. |
 | [`SPRING_HANDLER_MISMATCH`](SPRING_HANDLER_MISMATCH.md) | ERROR | An event-handler binding must name a node whose handler surface accepts the declared event type. |

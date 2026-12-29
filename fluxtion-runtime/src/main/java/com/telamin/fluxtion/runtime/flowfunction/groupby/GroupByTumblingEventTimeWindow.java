@@ -102,6 +102,7 @@ public class GroupByTumblingEventTimeWindow<T, K, V, R, S extends FlowFunction<T
 
     @OnParentUpdate
     public void inputUpdated(S inputEventStream) {
+        applyPendingReset();
         long eventTime = clock.getEventTime();
         boolean rolled = false;
         if (!primed) {
@@ -113,8 +114,8 @@ public class GroupByTumblingEventTimeWindow<T, K, V, R, S extends FlowFunction<T
         } else if (eventTime < windowStart) {
             // Late event (allowed-lateness = 0): its bucket already closed. DROP it — do NOT aggregate into the
             // current bucket (that silently corrupts an unrelated window) and do NOT propagate. Allowed-lateness
-            // + retract/re-emit is a later slice (fsql-late-data.md).
-            publishOverrideTriggered = false;
+            // + retract/re-emit is a later slice (fsql-late-data.md). A publish-override request made earlier in
+            // this cycle stands: it is cleared when the cycle's notification is decided.
             inputStreamTriggered_1 = false;
             inputStreamTriggered = false;
             return;
@@ -129,7 +130,7 @@ public class GroupByTumblingEventTimeWindow<T, K, V, R, S extends FlowFunction<T
         aggregateInputValue(inputEventStream);
         // Publish only on a roll (the just-completed bucket); otherwise accumulate silently — exactly the
         // processing-time tumbling semantics, but triggered by event-time crossing rather than a clock tick.
-        publishOverrideTriggered = rolled && !overridePublishTrigger && !overrideUpdateTrigger;
+        publishOverrideTriggered |= rolled && !overridePublishTrigger && !overrideUpdateTrigger;
         inputStreamTriggered_1 = rolled;
         inputStreamTriggered = rolled;
     }
@@ -152,8 +153,21 @@ public class GroupByTumblingEventTimeWindow<T, K, V, R, S extends FlowFunction<T
         return true;
     }
 
+    /** Every input callback of this class applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
+    }
+
+    /**
+     * An update trigger samples the open window once every callback of the cycle has run, so the sample holds the cycle's input
+     * and roll whatever order the callbacks ran in.
+     */
     @OnTrigger
     public boolean triggered() {
+        if (overrideTriggered) {
+            cacheWindowValue();
+        }
         return fireEventUpdateNotification();
     }
 

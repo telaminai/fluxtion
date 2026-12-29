@@ -77,7 +77,19 @@ ignored by a reader: node, key and tag decode the same with every reserved bit s
 | 5 | CHARSEQ | a dictionary id of the string's text; `0` is `null` | the string |
 | 6 | OBJECT | a dictionary id of the object's `toString()`; `0` is `null` | the string |
 | 7 | BOOL | `0` or `1` | `false` / `true` |
-| 8 | TRACE | ignored — a reader MUST decode the entry the same whatever the bits hold (f24) | no value: "this node ran". `keyId` MUST be `0`; a reader delivers a non-zero key as written, and a text constructor then renders that key with an empty string and asserts no trace provenance. |
+| 8 | TRACE | ignored — a reader MUST decode the entry the same whatever the bits hold (f24) | no value: "this node ran" one of its methods; it starts a new node entry (§5). `keyId` MUST be `0`; a reader delivers a non-zero key as written, and a text constructor then renders that key with an empty string and asserts no trace provenance. |
+| 10 | FAILURE | a dictionary id of the class name (`Class.getName()`) of the exception that failed the call; `0` is `null` | the class name, as text |
+
+**FAILURE** marks a record closed by a failed call (f27). The writer emits it once per such record, as
+its last entry, under the node `_cycle` and the key `failure`; it carries the exception's class name,
+never its message, which can carry data. A record without it is not marked failed: a successful record
+is byte for byte what earlier writers produced. The tag, not the node name, is the marker: no file
+written before the tag existed holds it, so a user node named `_cycle` never reads as a failure, and a
+reader that predates the tag delivers the entry as an unknown tag (§9.5). What it describes is the
+record the runtime closed at the failure; content already published in the same cycle, or a record a
+sink accepted before throwing, is not marked afterwards. Tag 9 is not assigned (f12 pins it as unknown).
+The text record's counterpart is the pair of header lines `failed: true` and `failure: <class name>`,
+written after the key (after `textEncoding` when present) only on a failed record.
 
 **Key `0` on a tag other than TRACE** is a value logged without a key (the public API accepts a
 null key and does not intern the string `null`). It is a keyless value, not a trace: a reader
@@ -97,23 +109,27 @@ diagnostic (`#tag<n>:<bits>`), and a text constructor treats it as text (§11).
 
 - Ids are **file-scoped** and run from `1` to `65535`. Id `0` is reserved: it means *none* — the
   key of a TRACE entry, and a `null` CHARSEQ or OBJECT value. A reader MUST NOT count id `0` as an
-  unresolved id (f03, f04).
-- One id space names everything: event types, node names, keys, and String and Object **values**.
+  unresolved id (f03, f04). The Java writer gives ordinary names ids `1` to `65534` and keeps `65535`
+  for the *not recorded* marker (§8.7); a reader needs no special case for it — it is defined by a
+  DICT frame like any other id.
+- One id space names everything: event types, node names, keys, String and Object **values**, and
+  the class name a FAILURE entry carries.
   A reader MUST NOT assume an id's role from the dictionary; a role is known only where the id is
   used.
 - A writer MUST define an id with a DICT frame **before** the first frame that uses it (f01, f05).
   A reader MAY be given an id it was never told about — a rolled or damaged file — and MUST then
   render it as `#<id>`, count it, and continue (f11, f17). It MUST NOT throw. **Every role counts:**
-  event type, node, key, CHARSEQ value and OBJECT value. The count is of **occurrences** (an
+  event type, node, key, CHARSEQ value, OBJECT value and FAILURE value. The count is of **occurrences** (an
   undefined id used three times counts three), over the entries of records the visitor accepted —
   a record `onRecord` declined is not examined, so a filtered read's count is scoped to what it
   read — with one stated exception: a record's **event type** is resolved before `onRecord` is
   asked, so an undefined event type counts whether or not the record is then accepted. Id `0` is
   never an occurrence.
 - **Record identities are not file names.** A record may intern equal strings as separate ids (the
-  Java record interns by identity); the file deduplicates by equality, and a writer's capacity
-  check MUST count the set of new *names*, not the record's ids — the plan it validates is the plan
-  it emits. Two thousand equal String values pending in one record cost one file id.
+  Java record did, interning by identity, until runtime 1.1.6; it now interns by equality,
+  but a writer MUST NOT rely on that); the file deduplicates by equality, and anything a writer counts
+  against its capacity MUST be the set of new *names*, not the record's ids. Two thousand equal String
+  values pending in one record cost one file id.
 - A name is at most `65535` UTF-8 bytes. A writer MUST refuse a longer name (§8) rather than
   truncate the length field.
 - **Redefinition.** A writer MUST NOT define an id twice. A reader MUST accept a second DICT frame
@@ -144,8 +160,21 @@ diagnostic (`#tag<n>:<bits>`), and a text constructor treats it as text (§11).
   business entries — a consumer that needs those reads the wire sequence, not the model. The same node
   MAY appear again later in the record, and the same key MAY appear more than once under it; where a
   consumer needs one value per record, the **last occurrence wins**, and that rule depends on order
-  having been kept (f23). Consecutive entries with the same `nodeId` are one node's contribution and a
-  text constructor groups them (§11.7).
+  having been kept (f23). Consecutive entries with the same `nodeId` are one **node entry**, and a
+  text constructor groups them (§11.7), except that a TRACE entry always starts a new one, as a traced
+  call starts a new entry in the text record.
+- **A new node entry starts where the direction turns.** A record lists what was written in the order
+  it ran: the forward pass, then the `@AfterTrigger` methods, then the `@AfterEvent` methods. Before
+  the first after-method of each of those runs the writer starts a new node entry: when the first
+  entry after the turn is of the node written last and is not a TRACE, the writer puts a TRACE entry of
+  that node in front of it. When a call fails, its `@AfterFailedEvent` methods are a turn too. A
+  node's forward values and the values its after-methods write are therefore never one node entry,
+  with tracing on or off, as in the text record. There is no direction field: the order and the node
+  entries are the whole of it. Processors generated before this release do not mark the turn; their
+  records group as before.
+- **A node entry does not mean the node reacted to the event.** `@AfterEvent` methods run on every
+  event, whether or not the event reached the node, so their entries, and with tracing on their TRACE
+  entries, appear on every record.
 - `entryCount` bounds a record at `65535` entries. A writer MUST refuse a record with more (§8).
 
 ## 6. Values
@@ -157,6 +186,14 @@ Encodings are in §3.3. Two rules a consumer must not get wrong:
   Any consumer that types values (a chart, a scorer, a diff) MUST take the type from the tag, and any
   text it constructs MUST preserve that (§11, f13, f14).
 - **`null` is id `0`**, not a dictionary entry spelling `null`.
+- **What the Java writer writes for a boxed value.** A value logged through the `Object` overload is
+  written as the value it is when it is a boxed primitive: `Integer`, `Short` and `Byte` as INT, `Long`
+  as LONG, `Double` as DOUBLE (its raw bits), `Boolean` as BOOL, `Character` as CHAR. Each renders
+  exactly as the wrapper's `toString()`. `Float` is written as OBJECT text: there is no float tag, and
+  widened to a DOUBLE `1.1f` reads `1.100000023841858`. Every other type — `AtomicLong`, `BigDecimal`,
+  an enum, a user type — is OBJECT text. Runtimes 1.0.15 to 1.1.6 wrote every boxed value as OBJECT
+  text, so in their files a logged `Integer` 42 is, by the rule above, the String `"42"`; that file
+  still reads that way. No tag was added and none changed meaning.
 - **A numeric equality verdict MUST NOT lose distinctions present in the source.** A LONG carries
   64 bits; a consumer that compares two records MUST compare the values it was given, not a
   narrower conversion of them — converting to a plotting `double` made `9007199254740992` and
@@ -221,21 +258,52 @@ while a writer is open is unsupported: start a new writer with the new unit.
     - a record that **overflowed** its buffer — its tail was dropped, and a short frame would look
       complete;
     - more than `65535` entries — the count would wrap;
-    - a name over `65535` UTF-8 bytes — the length field would wrap;
-    - more new names than the file has ids left — the file dictionary holds `65535`.
+    - a name over `65535` UTF-8 bytes — the length field would wrap.
+
    (The Java writer implements the first two as one shared method, `BinaryLogRecord.checkEncodable()`,
-   also run by `encodeTo`, and the last two as a preflight over the record's dictionary before any
+   also run by `encodeTo`, and the third as a preflight over the record's new names before any
    DICT frame. That is this implementation's shape, not the wire contract: an interoperable writer
-   must make the same refusals before the same byte, however it is built.)
+   must make the same refusals before the same byte, however it is built.) Running out of ids is
+   **not** a refusal: see 7.
 4. Refuse an undefined unit code before the header (§7.1).
 5. **What a refusal guarantees.** A semantically refused record leaves the stream and the writer's
    dictionary **exactly as they were**: no DICT frame, no partial RECORD, no id consumed. Refusal is
    loud — an exception — never a silently shorter file. This is validation, not a transaction: an I/O
    failure from the stream mid-frame is outside it and leaves a partial frame, which a reader
    reports as an unreadable tail (§9.3).
-6. Two limits that are easy to confuse: the **file** dictionary holds `65535` names (this section);
-   a Java `BinaryLogRecord`'s own intern table holds `32767`, so one record can never exhaust the
-   file alone, but several record instances can.
+6. Two limits that are easy to confuse: the **file** dictionary holds `65534` names (this section);
+   a Java `BinaryLogRecord`'s own intern table holds `32766`, so one record can never exhaust the
+   file alone, but several record instances can. Each keeps one more id for the marker (7).
+7. **When the ids run out, write the marker; do not fail the record.** Runtimes 1.0.15 to 1.1.6
+   threw instead — the record from inside the event cycle, the writer by refusing the record — so a
+   processor logging unbounded different text stopped. A text, key, node name or event type that can
+   no longer be given an id is written as the dictionary name
+   `NOT_RECORDED-audit-dictionary-full` (`BinaryLogFile.NOT_RECORDED`), defined by an ordinary DICT
+   frame the first time it is used, at the id kept for it:
+    - a CHARSEQ or OBJECT **value**, or the class name of a FAILURE entry, with no id: the entry keeps
+      its node, key and tag, and its value id is the marker;
+    - an entry whose **key or node** has no id: written as `node, marker, OBJECT, marker` — the node
+      kept when it has an id, else the marker. The value it carried, typed or not, is **not** written:
+      shown under the marker it would read as a figure of a key that does not exist, and two lost keys
+      would read as one. A TRACE of a node with no id becomes this entry too, so it is not a trace.
+      A FAILURE entry becomes this entry too when `_cycle` or `failure` has no id, that is, when the
+      ids (the record's or the file's) ran out before either was first used: the reader then counts one not-recorded
+      entry and cannot tell that the call failed. The tag is not kept by design: keeping it would mean
+      reserving both names in every file, which changes the dictionary of files that never fail;
+    - a record whose **event type** has no id carries the marker as its event type; its entries are
+      unaffected;
+    - a typed value (DOUBLE, LONG, INT, CHAR, BOOL) needs no id and is never replaced.
+
+   An id is never reused for another text, and nothing already written changes. A file that never runs
+   out contains no marker and is byte for byte what an earlier writer produced (the corpus is
+   unchanged). The Java writer counts every entry and event type it wrote as the marker
+   (`BinaryLogWriter.notRecorded()`), once per record written, as a reader does (§9.8). The record keeps
+   its own count, `BinaryLogRecord.notRecorded()`, as each event cycle closes. The two are equal when
+   every cycle is written once; they differ when an event type with no id is in a cycle that wrote
+   nothing (counted by the record only) or was published twice (once by the record, twice in the file),
+   and when a record is refused (counted by the record only).
+   The marker is plain text — letters, digits, `_` and `-` — so every text rendering writes it bare as a
+   node, key or value. A logged value that spells it exactly is indistinguishable from it; do not log it.
 
 ## 9. Reader requirements
 
@@ -249,6 +317,10 @@ while a writer is open is unsupported: start a new writer with the new unit.
 5. Deliver an entry whose value tag is unknown, with its bits (f12).
 6. Render an unresolved id as `#<id>`, count it, continue (f11). Id `0` is never unresolved.
 7. Never guess a unit (§7.4).
+8. A reader SHOULD count occurrences of the *not recorded* marker (§8.7) — the Java reader's
+   `Result.notRecorded`: one per entry carrying it as node, key or CHARSEQ/OBJECT value, and one per
+   record whose event type it is, with the same scope as `unresolvedIds` (§4). A reader that does not
+   count it still delivers every frame, showing the marker as the name it is.
 
 ## 10. Where a file comes from is not in the file
 
@@ -316,7 +388,8 @@ writing typed values into a grammar that types by inspection. These rules keep t
 5. Keys and node names outside `[A-Za-z0-9_$.-]` are quoted.
 6. `event:` carries the simple class name and `eventType:` the full one; neither may contain a line
    break, so one in the dictionary is made visible rather than allowed to start a scalar.
-7. Consecutive entries of one node are one `- node: { … }` item. A TRACE entry is written with a
+7. Consecutive entries of one node are one `- node: { … }` item, and a TRACE entry starts a new item
+   (§5), so a constructed record has the items of the text record for the same events. A TRACE entry is written with a
    key **reserved to the constructor** — the analyser's is the bare `@invoked`, which a business key
    can never produce bare because a producer's key containing `@` is quoted (rule 5) — so that its
    provenance survives into the consumer's model as *a wire TRACE entry said this node ran*. The
@@ -331,7 +404,8 @@ writing typed values into a grammar that types by inspection. These rules keep t
        remains accessible even when a genuine trace is present;
      - applicability of any completeness inference comes from trusted context — the reader's
        declared grammar, carried on the record — never from a property spelling.
-   A TRACE entry describes ITS node's invocation and nothing else. **Absence establishes non-execution only
+   A TRACE entry describes ITS node's invocation and nothing else; before an `@AfterEvent` value it
+   says that method ran, which it does on every event, not that the node was triggered. **Absence establishes non-execution only
    under a trusted, applicable declaration that every invocation was traced**, and this format
    carries no such declaration (§16): observing markers on every logged node is not one, and an
    ordinary business property spelled like a marker is not one — a review showed `invoked: true`
@@ -375,6 +449,8 @@ match. `--declare-unit` is §7.4's
 declaration. Its text output is **inspection**, for people and `grep`: it has the text runtime's
 shape and its quoting — a value whose tag is CHARSEQ, OBJECT or CHAR is written by rule 3, and a
 record holding a quoted value carries the rule 1 declaration. Numbers, booleans and `null` are bare.
+`--stats` adds a `not recorded` line, with the count of §9.8, only when it is non-zero, so the
+statistics of a file with nothing lost read exactly as before.
 As a constructor it writes a CHARSEQ to read back as a String, quoted when it looks typed (§11
 rule 3); the wire does not distinguish `info` from `infoText`, so here `5000` logged as a
 CharSequence is `"5000"`, where the text runtime writes an `info` value bare. OBJECT and CHAR
@@ -417,6 +493,7 @@ format change and belongs on this page first.**
 | f24 trace bits | non-zero bits on a TRACE entry are ignored; it is still "invoked" | ✅ | ✅ | — |
 | f25 no endTime | `0` reads as not recorded — absent in the model, not an instant | ✅ | ✅ | — |
 | f26 concatenated | the first file's records, then the second header reported as an unknown frame | ✅ | ✅ | — |
+| f27 failed cycle | a failed record ends with one FAILURE entry under `_cycle` naming the class, not the message; the next record has none; the class name is a dictionary id like a String value | ✅ | — | — |
 | filter redefinition (no file) | an id renamed matching → non-matching → matching is selected only while its current name matches, for node, key and event | ✅ `AuditLogFilterCompositionTest` | — | — |
 | counter scope (no file) | f11 with every record declined: the event type counts, no entry is examined | ✅ `BinaryAuditEndToEndTest` | — | — |
 | equal names in one record (no file) | 2,000 equal-but-distinct String values in a near-full file cost one id; the true overflow is still refused | ✅ `BinaryAuditEndToEndTest` | — | — |
@@ -429,7 +506,11 @@ format change and belongs on this page first.**
 | filter diagnostics after redefinition (no file) | a non-empty selection is not called empty; a name renamed to match after its last use is | ✅ `AuditLogToolTest` | — | — |
 | keyless evidence in named reductions (no file) | a keyless number beside a business key named `null`, both orders, repeated blocks: the scorer compares the named figure and reports the change; the graph menu offers named series only and does not throw | — | ✅ `ExpectationScorerTest`, `TopologyPanelKeylessTest` | — |
 | `endTime` precedence (no file) | the manager governs the records it builds and the one it holds when set; a supplied record keeps its own setting; the setter is live on a generated processor | ✅ `BinaryAuditEndToEndTest`; generated: compiler `GeneratedBinaryAuditSinkTest` | — | — |
-| writer refusals (no file) | overflow, 65,536 entries, oversize LATER name, a full FILE dictionary across record instances (and exactly filling it is allowed), a name of exactly 65,535 bytes, undefined unit: refused before any byte, stream and dictionary unchanged; a refused record instance is reusable after its next trigger; the preflight length equals the encoded length for surrogate pairs and lone surrogates | ✅ `BinaryAuditEndToEndTest` | — | overflow ✅, others source-inspected² |
+| direction turn (no file) | the first entry after a turn, of the node written last, gets a TRACE entry in front of it; another node, an existing TRACE, nothing before or after, a second close: nothing added; the failure marker stays last; no room is an overflow | ✅ `UnwindEntryTest`; generated and interpreted: compiler `AfterMethodAuditTest` | — | — |
+| writer refusals (no file) | overflow, 65,536 entries, oversize LATER name, a name of exactly 65,535 bytes, undefined unit: refused before any byte, stream and dictionary unchanged; a refused record instance is reusable after its next trigger; the preflight length equals the encoded length for surrogate pairs and lone surrogates | ✅ `BinaryAuditEndToEndTest` | — | overflow ✅, others source-inspected² |
+| ids running out (no file) | §8.7: the record's and the file's dictionaries, mid-record and across instances; a value, a key, a node, a trace and an event type with no id; exactly filling 65,534 file ids defines no marker; the marker defined once; no id reused or redefined; earlier bytes unchanged; writer, reader and `--stats` counts agree, and the record's agrees with them when each cycle is written once; a record swap on a running processor | ✅ `BinaryAuditDictionaryFullTest`, `BinaryAuditEndToEndTest` | — | deferred² |
+| boxed values and run-time text (no file) | §6: each boxed type's tag and exact bits; `Float`, `BigDecimal`, enums and holders as their own text; `AuditLogTool` prints each as the text record writes it; equal text built at run time is one id, for values, keys and node names | ✅ `BinaryAuditBoxedValueTest`, `BinaryAuditTextInterningTest` | — | — |
+| files written by 1.1.5 (no file in the corpus) | a 1.1.5 file of boxed values, run-time text and a record swap reads byte for byte as 1.1.5 read it, through the reader and `AuditLogTool` | ✅ `LegacyAuditFileTest` | — | — |
 | header refusals (no file) | bad magic, unknown version | ✅ `BinaryLogFileRoundTripTest` | ✅ (`canOpen`) | — |
 | read paths (no file) | mapped and streamed reads agree, including a frame straddling a chunk | ✅ `BinaryLogFileReadPathTest` | — | — |
 | CLI (no file) | bounds scaled; out-of-domain bounds keep their inequality on both sides, together, and with `--limit`; an explicit extreme is a bound; refusal on unstated/undefined unit; `--declare-unit` | ✅ `AuditLogToolTest` | — | — |
@@ -459,10 +540,15 @@ tested:
 - `formatVersion` is `1`. A reader MUST refuse any other value; there is no forward tolerance at
   the frame level, because frames have no length prefix.
 - A new **value tag** MAY be added without a version change, because §9.5 requires readers to
-  deliver unknown tags. A new **frame type**, a change to any fixed layout, or a change to the
+  deliver unknown tags. The *not recorded* marker (§8.7) is a dictionary name, not a tag or a frame,
+  and needed no version change: every reader of version 1 reads it as written. A new **frame type**, a change to any fixed layout, or a change to the
   meaning of an existing field requires `formatVersion 2`.
 - The `timeUnit` field replaced a reserved field that was always `0`; that is why `0` means
   *unspecified* and not *milliseconds* (§7.1).
+- A TRACE entry starting a node entry (§5, §11.7) is a rule for grouping, not a wire change: no
+  field, tag or layout changed, and no version is needed. Under it, a file written earlier with tracing
+  on is grouped as its text record was. A reader that still groups every run of one node into one item
+  shows a node's forward and unwind values together.
 
 ## 15. Known limits, stated rather than discovered
 
@@ -470,8 +556,12 @@ tested:
   frame (§9.4) and stops the read there.
 - No producer identity, thread or grouping id (§10).
 - No per-record unit and no record of whether an event implemented `Event` (§7.2).
-- A String value interned as a dictionary name exhausts the dictionary at `65535` distinct
-  strings; log an identifier, not free text, on a hot path.
+- Text values share the dictionary with names. Past `65534` distinct names and texts in a file
+  (`32766` in one Java record) new text is written as the *not recorded* marker (§8.7): the event
+  is kept and the loss counted, but the text is gone. Log an identifier, not free text, on a hot
+  path, and start a new writer (a new file) before a long-running process gets there. The Java
+  record also holds every text it interned for its life — at most `32766` Strings, however long
+  each is.
 - **Concatenation is not rolling.** Two files joined with `cat` are not one file: the second header
   is a frame tag the reader does not know (`0x46`, the `F` of `FLXA`), and the read stops there after
   delivering the first file's records (f26). Rolling is the writer's job — a new writer, a new file,

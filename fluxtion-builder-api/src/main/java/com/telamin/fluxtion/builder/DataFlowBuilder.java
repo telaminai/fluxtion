@@ -264,6 +264,9 @@ public interface DataFlowBuilder {
     /**
      * See {@link DataFlowBuilder#subscribe(Class)} shortcut method to create a stream that subscribes to a filtered
      * {@link Signal} event. Useful for invoking triggers on flows.
+     * <p>
+     * The end-of-batch marker of {@code flatMap(fn, name)} is a Signal with that name, so subscribing to the name
+     * of a marker sees every marker with that name, and also every other Signal published with it.
      *
      * @param filterId The filter string to apply
      * @return An {@link FlowBuilder} that can used to construct stream processing logic
@@ -275,6 +278,7 @@ public interface DataFlowBuilder {
     /**
      * See {@link DataFlowBuilder#subscribe(Class)} shortcut method to create a stream that subscribes to a filtered
      * {@link Signal} event, containing an event of the type specified. Useful for invoking triggers on flows.
+     * Signals are matched by name only: see {@link #subscribeToSignal(String)} for end-of-batch markers.
      *
      * @param filterId   The filter string to apply
      * @param signalType The type of value that is held by the {@link Signal} event

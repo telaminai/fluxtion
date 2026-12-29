@@ -29,6 +29,9 @@ import java.util.Map;
  * {@code deductSupported()} false) has no inverse, so it always recomputes — never silently wrong.
  * {@link DeltaMode#RECOMPUTE_REQUIRED} / {@link DeltaMode#CLEAR_THEN_APPLY} upstream also recompute
  * (the bulk paths), rebuilding the {@code seen} snapshot the incremental path deducts against.
+ *
+ * <p>An update whose value is the very object kept in {@code seen} (a {@code groupByToList} list, or a joined
+ * tuple, changed in place) cannot be deducted: the kept value already holds the change. Such an update recomputes.
  */
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class GroupByReduceFlowFunction {
@@ -62,6 +65,10 @@ public class GroupByReduceFlowFunction {
             Change c = entries.get(i);
             if ((c.op() == ChangeOp.UPDATE || c.op() == ChangeOp.DELETE)
                     && (!seen.containsKey(c.key()) || isNonFinite(seen.get(c.key())))) {
+                return (R) recompute(inputMap);
+            }
+            if (c.op() == ChangeOp.UPDATE && seen.get(c.key()) == c.value()) {
+                // the value kept is the new value, changed in place: its old contribution is gone, so rebuild
                 return (R) recompute(inputMap);
             }
         }

@@ -9,6 +9,7 @@ import com.telamin.fluxtion.runtime.lifecycle.BatchHandler;
 import com.telamin.fluxtion.runtime.lifecycle.Lifecycle;
 import com.telamin.fluxtion.runtime.partition.LambdaReflection.SerializableFunction;
 
+import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -176,11 +177,12 @@ public class Partitioner<E extends DataFlow> implements DataFlow, Lifecycle, Bat
             }
             matched = true;
             if (key != null) {
-                buffer.clear();
+                // on a Buffer: Java 8 has no ByteBuffer.clear() or flip(), only Buffer's
+                ((Buffer) buffer).clear();
                 for (int j = 0; j < key.length(); j++) {
                     buffer.put((byte) key.charAt(j));
                 }
-                buffer.flip();
+                ((Buffer) buffer).flip();
                 E ret = handlerMap.get(buffer);
                 if (ret != null) {
                     //invoke

@@ -37,8 +37,11 @@ import java.util.function.ObjLongConsumer;
  * <li>endTime: the time the log record is complete i.e. when the event processing completed
  * <li>groupingId: a set of nodes can have a groupId and their configuration is controlled as a group
  * <li>event: The simple class name of the event that created the execution
- * <li>nodeLogs: are recorded in the order the event wave passes through the graph.
- * Only nodes that on the execution path have an entry in the nodeList element.
+ * <li>nodeLogs: are recorded in the order they were written: the event wave's forward pass through the graph,
+ * then the {@code @AfterTrigger} and {@code @AfterEvent} methods on the way back. A new entry starts where the
+ * direction turns ({@link #unwindStarted()}), so a node's forward values and its after-methods' values are never
+ * in one entry, and a node can have several entries. An entry does not mean the node reacted to the event:
+ * {@code @AfterEvent} methods run on every event.
  * The key of a node is the instance name in the java code, followed by a set of key/value properties the node logs.
  * </ul>
  *
@@ -99,6 +102,12 @@ public class LogRecord {
     static final String RECORD_KEY = "eventLogRecord: ";
     /** The marker line, written only on a record holding at least one double-quoted scalar. */
     public static final String TEXT_ENCODING_MARKER = "\n    textEncoding: QUOTED_SCALARS";
+    /** The first of the two header lines of a record closed by a failed call. */
+    static final String FAILED_LINE = "\n    failed: true";
+    /** The key of the second, which names the cause's class. */
+    static final String FAILURE_LINE = "\n    failure: ";
+    /** The class name of the cause of the failed call this record is closed by, or null. */
+    private String failureClass;
     /** True once the current record has written a value in double-quoted form. */
     protected boolean quotedScalars;
     /** Offset in {@link #sb} of the current record's {@code eventLogRecord:} key; -1 when no header. */
@@ -229,6 +238,21 @@ public class LogRecord {
     private void resetRecordState() {
         quotedScalars = false;
         recordStart = -1;
+        failureClass = null;
+    }
+
+    /**
+     * Marks the open record as closed by a failed call. It then has content, so it is closed and published even when
+     * no node logged at the current level, and its header carries {@code failed: true} and {@code failure: <class>}
+     * after the key (after {@code textEncoding} when that is present). Only the class name is written: a message can
+     * carry data. A record already closed, or with no header, is not marked.
+     *
+     * @param className the cause's {@code Class.getName()}
+     */
+    void failed(String className) {
+        if (loggingEnabled() && !terminated && sb.length() > 0) {
+            failureClass = className == null ? "null" : className;
+        }
     }
 
     /**
@@ -367,6 +391,25 @@ public class LogRecord {
         firstProp = true;
         this.sourceId = null;
         addSourceId(sourceId, null);
+    }
+
+    /**
+     * The owner of an entry that is open but must not be continued: set by {@link #unwindStarted()}. It equals no
+     * node name (a node name never holds a NUL character), so the next value written closes the open entry and starts
+     * its own, whichever node writes it; a close or a trace closes the open entry as for any owner.
+     */
+    private static final String UNOWNED_ENTRY = "\u0000";
+
+    /**
+     * Where the direction turns, before the first after-method of a run: the next value written starts a new node
+     * entry, even when its node wrote the open one, so a node's forward values and the values its after-methods write
+     * are never in one entry. Nothing is written here, and nothing changes when no entry is open. Cost: one field
+     * test and, with an entry open, one store.
+     */
+    public void unwindStarted() {
+        if (sourceId != null) {
+            sourceId = UNOWNED_ENTRY;
+        }
     }
 
     public void printEventToString(boolean printEventToString) {
@@ -518,7 +561,7 @@ public class LogRecord {
         if (terminated) {
             return terminatedWithProperties;
         }
-        boolean logged = !firstProp;
+        boolean logged = !firstProp || failureClass != null;
         if (loggingEnabled()) {
             if (this.sourceId != null) {
                 sb.append("}");
@@ -526,6 +569,15 @@ public class LogRecord {
             if (recordEndTime) {
                 sb.append("\n    endTime: ");
                 timeFormatter.accept(sb, clock.getWallClockTime());
+            }
+            if (failureClass != null) {
+                // inserted before the encoding marker is, at the same offset, so the marker stays the first line
+                int start = recordStart >= 0 ? recordStart : lastRecordKeyAtLineStart();
+                if (start >= 0) {
+                    StringBuilder lines = new StringBuilder(FAILED_LINE).append(FAILURE_LINE);
+                    quotedScalars |= YamlScalar.appendBlock(lines, failureClass);
+                    sb.insert(start + RECORD_KEY.length(), lines);
+                }
             }
             if (quotedScalars) {
                 // Rare path only: the header was written before any value was known, so the marker

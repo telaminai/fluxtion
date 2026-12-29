@@ -34,6 +34,9 @@ import static org.junit.Assert.assertNotEquals;
  * <p><b>Each case asserts the pre-reset value is non-zero before asserting the post-reset value is
  * zero.</b> Without that guard every one of these tests would pass on a window that never aggregated
  * anything, which is exactly the failure mode the fix is about.
+ *
+ * <p>A reset is driven as a generated graph drives it: the reset callback, then {@code triggered()}, where a reset
+ * takes effect.
  */
 public class PrimitiveTumblingWindowResetTest {
 
@@ -91,6 +94,7 @@ public class PrimitiveTumblingWindowResetTest {
                 0, window.getAsInt());
 
         window.resetTriggerNodeUpdated(new Object());
+        window.triggered();
 
         assertEquals("a reset must clear the primitive window's own cached value, not just the base"
                 + " class's shadowed one", 0, window.getAsInt());
@@ -116,6 +120,7 @@ public class PrimitiveTumblingWindowResetTest {
                 0.0, window.getAsDouble(), 0.0);
 
         window.resetTriggerNodeUpdated(new Object());
+        window.triggered();
 
         assertEquals("a reset must clear the primitive window's own cached value, not just the base"
                 + " class's shadowed one", 0.0, window.getAsDouble(), 0.0);
@@ -140,6 +145,7 @@ public class PrimitiveTumblingWindowResetTest {
                 0L, window.getAsLong());
 
         window.resetTriggerNodeUpdated(new Object());
+        window.triggered();
 
         assertEquals("a reset must clear the primitive window's own cached value, not just the base"
                 + " class's shadowed one", 0L, window.getAsLong());

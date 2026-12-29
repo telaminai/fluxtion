@@ -57,6 +57,29 @@ public class GenerationContextHolderTest {
         assertThat(GenerationContextHolder.currentOrNull(), nullValue());
     }
 
+    /** The inline context names a node once: the same name again is kept, a different one is refused. */
+    @Test
+    public void inlineContextRefusesASecondNameForOneNode() {
+        Object step = new Object();
+        try {
+            GenerationContext inline = GenerationContextHolder.ensureInlineContext();
+            inline.nameNode(step, "first");
+            inline.nameNode(step, "first");
+            assertThat(inline.getPublicNodes().get(step), is("first"));
+            try {
+                inline.nameNode(step, "second");
+                fail("a second name for one node must be refused");
+            } catch (IllegalArgumentException expected) {
+                assertThat(expected.getMessage(), containsString("'first'"));
+                assertThat(expected.getMessage(), containsString("'second'"));
+                assertThat(expected.getMessage(), containsString("Object"));
+            }
+            assertThat(inline.getPublicNodes().get(step), is("first"));
+        } finally {
+            GenerationContextHolder.clearInlineContext();
+        }
+    }
+
     @Test
     public void contextsAreIsolatedAcrossThreads() throws Exception {
         CountDownLatch bothOpened = new CountDownLatch(2);

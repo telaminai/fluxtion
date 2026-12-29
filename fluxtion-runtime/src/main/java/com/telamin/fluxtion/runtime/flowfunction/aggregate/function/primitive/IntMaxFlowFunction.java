@@ -16,6 +16,10 @@ public class IntMaxFlowFunction extends AbstractIntFlowFunction<IntMaxFlowFuncti
 
     @Override
     public void combine(IntMaxFlowFunction add) {
+        if (add.reset) {
+            //an empty bucket holds no value
+            return;
+        }
         aggregateInt(add.getAsInt());
     }
 

@@ -9,6 +9,7 @@ import com.telamin.fluxtion.runtime.annotations.Initialise;
 import com.telamin.fluxtion.runtime.annotations.OnParentUpdate;
 import com.telamin.fluxtion.runtime.annotations.OnTrigger;
 import com.telamin.fluxtion.runtime.annotations.builder.AssignToField;
+import com.telamin.fluxtion.runtime.context.buildtime.GeneratorNodeCollection;
 import com.telamin.fluxtion.runtime.flowfunction.Stateful;
 import lombok.Value;
 
@@ -68,10 +69,30 @@ public interface Predicates {
         return false;
     }
 
+    /**
+     * Passes a value that differs ({@code equals}) from the last value it saw; the first value passes. The last value is
+     * kept as a copy when it is a {@link java.util.List}, {@link java.util.Set} or {@link Map} of a JDK kind whose copy
+     * has the same equality (with copies of such Lists, Sets and Maps a map holds as values), so a collection changed
+     * in place by the step before is still seen as changed: a list of {@code java.util}, the hash, linked, enum,
+     * concurrent and immutable sets and maps, and a sorted set or map, copied with its comparator so that its keys
+     * compare as before. A {@link com.telamin.fluxtion.runtime.flowfunction.groupby.GroupBy} is compared by its map,
+     * and a joined tuple holding a collection is copied too. Any other collection (an {@link java.util.IdentityHashMap},
+     * a set backed by a map, a view, a wrapper such as an unmodifiable or synchronized one, a collection of your own) is
+     * kept as it is, as before: its own equality decides, and a change made to it in place is not seen. Every other
+     * value is kept as it is: an object of your own changed in place is equal to itself and does not pass.
+     */
     static <T> SerializableFunction<T, Boolean> hasChangedFilter() {
         return new HasChanged()::objChanged;
     }
 
+    /**
+     * Passes a map that differs from the last map it saw. It keeps a copy of the map, with copies of the Lists, Sets and
+     * Maps it holds as values that {@link #hasChangedFilter()} would copy (and joined tuples holding them), so a value
+     * changed in place is seen; a sorted map is copied with its comparator. A map that {@code hasChangedFilter} would
+     * not copy, such as an {@link java.util.IdentityHashMap} or an unmodifiable wrapper, is copied into a hash map with
+     * its values as they are, as before. A value of any other kind is kept as it is: an object of your own changed in
+     * place is equal to itself, and its change is not seen.
+     */
     static <K, V> SerializableFunction<Map<K, V>, Boolean> hasMapChanged() {
         return new MapHasChanged()::checkMapChanged;
     }
@@ -89,36 +110,36 @@ public interface Predicates {
     }
 
     static SerializableIntFunction<Boolean> gt(int limit) {
-        return new GreaterThan(limit, Double.NaN)::check;
+        return GeneratorNodeCollection.service().addOrReuse(new GreaterThan(limit, Double.NaN))::check;
     }
 
     static SerializableFunction<Integer, Boolean> greaterThanBoxed(Integer limit) {
-        return new GreaterThan(limit, Double.NaN)::checkBoxedInteger;
+        return GeneratorNodeCollection.service().addOrReuse(new GreaterThan(limit, Double.NaN))::checkBoxedInteger;
     }
 
     static SerializableFunction<Long, Boolean> greaterThanBoxed(Long limit) {
-        return new GreaterThan(limit, Double.NaN)::checkBoxedLong;
+        return GeneratorNodeCollection.service().addOrReuse(new GreaterThan(limit, Double.NaN))::checkBoxedLong;
     }
 
     static SerializableLongFunction<Boolean> gt(long limit) {
-        return new GreaterThan(limit, Double.NaN)::check;
+        return GeneratorNodeCollection.service().addOrReuse(new GreaterThan(limit, Double.NaN))::check;
     }
 
     static SerializableDoubleFunction<Boolean> gt(double limit) {
-        return new GreaterThan(Long.MAX_VALUE, limit)::check;
+        return GeneratorNodeCollection.service().addOrReuse(new GreaterThan(Long.MAX_VALUE, limit))::check;
     }
 
 
     static SerializableIntFunction<Boolean> lt(int limit) {
-        return new LessThan(limit, Double.NaN)::check;
+        return GeneratorNodeCollection.service().addOrReuse(new LessThan(limit, Double.NaN))::check;
     }
 
     static SerializableLongFunction<Boolean> lt(long limit) {
-        return new LessThan(limit, Double.NaN)::check;
+        return GeneratorNodeCollection.service().addOrReuse(new LessThan(limit, Double.NaN))::check;
     }
 
     static SerializableDoubleFunction<Boolean> lt(double limit) {
-        return new LessThan(Long.MAX_VALUE, limit)::check;
+        return GeneratorNodeCollection.service().addOrReuse(new LessThan(Long.MAX_VALUE, limit))::check;
     }
 
     class HasChanged {
@@ -150,19 +171,27 @@ public interface Predicates {
         }
 
         public <T> boolean objChanged(T newValue) {
-            boolean changed = !newValue.equals(previousObject);
-            previousObject = newValue;
+            boolean changed = !HeldValues.same(newValue, previousObject);
+            previousObject = HeldValues.keep(newValue, previousObject);
             return changed;
         }
     }
 
     class MapHasChanged {
-        private final Map<Object, Object> oldMap = new HashMap<>();
+        /**
+         * A copy of the last map seen: state built while running, not configuration, so it is not written into
+         * generated source.
+         */
+        private transient Object oldMap;
 
-        public <K, V> Boolean checkMapChanged(Map<K, V> map) {
-            boolean changed = !map.equals(oldMap);
-            oldMap.clear();
-            oldMap.putAll(map);
+        /**
+         * Typed like {@link HasChanged#objChanged(Object)}, so that a generated processor, which holds the map flow
+         * as a raw type, can refer to this method; the value is a {@link Map}.
+         */
+        public <T> Boolean checkMapChanged(T newMap) {
+            Map<?, ?> map = (Map<?, ?>) newMap;
+            boolean changed = oldMap == null ? !map.isEmpty() : !map.equals(oldMap);
+            oldMap = HeldValues.keepMap(map, oldMap);
             return changed;
         }
     }

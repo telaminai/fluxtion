@@ -46,14 +46,18 @@ public class AggregateToListFlowFunction<T> implements AggregateFlowFunction<T, 
     /**
      * Non-invertible: {@code removeAll} is not the inverse of {@code addAll} (it strips every equal
      * element, ignoring multiplicity and the bounded {@code maxElementCount} FIFO), so {@code false}
-     * routes sliding windows onto the full-recompute branch. NOTE: recompute re-combines buckets in
-     * array-index order, not chronological order after ring-buffer wraparound — so ordered / bounded
-     * {@code toList} under a sliding window remains a tracked design follow-up (see the regression
-     * notes), this change only stops the silent {@code removeAll} corruption.
+     * routes sliding windows onto the full-recompute branch, which re-combines buckets oldest first, so
+     * the list keeps arrival order (and a bounded list keeps the newest elements).
      */
     @Override
     public boolean deductSupported() {
         return false;
+    }
+
+    /** The result is this aggregate's own list, emptied by {@code reset()}. */
+    @Override
+    public boolean resultIsOwnContainer() {
+        return true;
     }
 
     @Override

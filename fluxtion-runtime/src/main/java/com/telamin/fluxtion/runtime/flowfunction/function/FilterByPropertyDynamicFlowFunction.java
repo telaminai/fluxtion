@@ -16,6 +16,12 @@ import com.telamin.fluxtion.runtime.partition.MethodReferenceInfo;
 public class FilterByPropertyDynamicFlowFunction<T, P, A, S extends FlowFunction<T>, B extends FlowFunction<A>>
         extends AbstractBinaryEventStream<T, A, T, S, B> {
 
+    /** Every input callback this class declares or inherits applies an owed reset first. */
+    @Override
+    protected boolean defersReset() {
+        return true;
+    }
+
     private final SerializableFunction<T, P> propertyAccessor;
     private final SerializableBiFunction<P, A, Boolean> filterFunction;
     private transient final String auditInfo;
@@ -41,12 +47,34 @@ public class FilterByPropertyDynamicFlowFunction<T, P, A, S extends FlowFunction
         auditInfo = methodReferenceInfo.getAuditName();
     }
 
+
+    /** The last input that passed, published by a publish trigger and read by children. */
+    private transient T passed;
+
+    /** A filter holds the last value that passed, which a reset clears. */
+    @Override
+    public boolean isStatefulFunction() {
+        return true;
+    }
+
+    @Override
+    protected void resetOperation() {
+        passed = null;
+    }
+
+    /** Tests the input's property as {@link FilterDynamicFlowFunction#filter()} tests the input. */
     @OnTrigger
     public boolean filter() {
-        boolean filter = inputStreamTriggered_1
-                & (inputStreamTriggered_2)
-                && (isPublishTriggered() || filterFunction.apply(propertyAccessor.apply(getInputEventStream().get()), secondArgument()));
-        boolean fireNotification = filter & fireEventUpdateNotification();
+        boolean triggered = publishTriggered | publishOverrideTriggered;
+        boolean filter = false;
+        if (executeUpdate() && inputHasValue() && input2HasValue()) {
+            T in = getInputEventStream().get();
+            if (filterFunction.apply(propertyAccessor.apply(in), secondArgument())) {
+                passed = in;
+                filter = true;
+            }
+        }
+        boolean fireNotification = fireEventUpdateNotification() & (filter | triggered);
         auditLog.info("filterFunction", auditInfo);
         auditLog.info("filterPass", filter);
         auditLog.info("publishToChild", fireNotification);
@@ -55,7 +83,7 @@ public class FilterByPropertyDynamicFlowFunction<T, P, A, S extends FlowFunction
 
     @Override
     public T get() {
-        return getInputEventStream().get();
+        return passed;
     }
 
     private A secondArgument() {
