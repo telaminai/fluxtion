@@ -19,7 +19,15 @@ The embedding and Spring modules passed clean and unchanged second builds, and t
 
 The [standalone project](../start/first-processor.md) pins runtime **1.2.0**, builder/compiler **1.1.0** and Maven plugin **1.3.5**. Its output test passed; a fresh-reader check confirmed method-body reuse and the signed-out changed-limit refusal, FLX-1022. Those checks used Java 21 and a warm dependency cache.
 
-The changed-limit two-build sequence was checked with local checking infrastructure. Hosted browser sign-in and generation were not exercised by that acceptance check. The guide's signed-in command is the intended public path; a recorded end-to-end hosted run remains to be added.
+On **29 December 2026**, a separate hosted run used a copy of **v1.2.0-docs.1**, Java **21.0.9**, Maven **3.9.9**, plugin **1.3.5** and an existing valid sign-in. The only authored changes were the configured limit from 100 to 200 and removal of `"alert 150.0",` from the test's expected output.
+
+| Command | Recorded result |
+|---|---|
+| `mvn -DskipTests package` | Build succeeded; generated source and saved fingerprint changed; the generated limit was 200 |
+| `mvn clean package` | Build succeeded; reuse reported; generated source and fingerprint unchanged; one test, no failures, errors or skips |
+| `mvn exec:java -Dexec.mainClass=com.acme.first.Main` | Build succeeded; exactly the [seven documented output lines](../start/first-processor.md#change-the-configured-limit), with no alert |
+
+This checks the public hosted generation path, the following reuse build and these four inputs. It used the saved sign-in without repeating initial browser authorisation. The earlier local-infrastructure acceptance check and the unchanged-project builds above remain separate results.
 
 ## Five-second window {#five-second-window}
 

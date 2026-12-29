@@ -103,6 +103,20 @@ Approve the browser sign-in with your account. Use installed `mvn` here even if 
 
 This changed-limit exercise requests one hosted generation, followed by reuse. For the pipeline used by the larger examples, see [staged generation](../build/compile.md#staged-build).
 
+The recorded signed-in run on **29 December 2026** generated the changed processor, then reused it on the clean build. The updated test passed: one test, no failures, errors or skips. The main printed these seven lines, with no alert:
+
+```text
+price
+risk
+position
+risk
+position
+risk
+price
+```
+
+That run used an existing valid sign-in; it did not repeat browser authorisation. The [recorded check](../test/evidence.md#first-processor) gives its versions and scope.
+
 ## Versions and evidence
 
 The project pins runtime **1.2.0**, builder/compiler **1.1.0** and plugin **1.3.5**. [Recorded checks and their scope](../test/evidence.md#first-processor) are collected on the evidence page.
