@@ -15,6 +15,8 @@ The following Java results are retained from the published four-node price-ladde
 | `LOW_LATENCY_AUDIT`, text | 42.30 | 50.61 |
 | `AUDITED`, tracing | 112.33 | 200.81 |
 
+For a runnable native build rather than a timing comparison, use the [native compilation example](../run/native-and-webassembly.md#native-program).
+
 **Conditions.** Apple M4, one thread, no core pinning or OS isolation; OpenJDK 25.0.2 (C2) and Oracle GraalVM 25.0.4+7.1 with PGO. Native used `--gc=epsilon` and `-H:-SpawnIsolates`. The latter is a historical flag, refused by the later GraalVM 25.3 line; do not paste it into a new build as current advice.
 
 The workload cycles 10,000 fixed-seed price ladders, with four nodes calculating mid, skew, retained levels and publication. The nodes mutate input arrays in place, so state accumulates over passes; iteration counts and checksums must match between arms. Audit uses a no-op sink: **disk and network writes are excluded**. Warmup, interleaved arms, minimum-of-six-batch timing and repeatability gates are part of the source's method.

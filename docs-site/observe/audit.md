@@ -4,6 +4,8 @@
 
 For a thermostat, a useful criterion is: for each included temperature, `heating` is true exactly when `celsius < 18`. Log the sensor identifier, the numeric temperature and the Boolean decision separately. A sentence containing all three is harder to query and compare.
 
+See an audit record in your browser with the [WebAssembly tester](https://fluxtion-playground.dev/fluxtion-wasm/tester); read its [version and host limits](../run/native-and-webassembly.md#webassembly).
+
 ## Choose what gets recorded
 
 A node can extend `EventLogNode` or implement `EventLogSource.setLogger(EventLogger)`. If implementing the interface, initialise the field to `NullEventLogger.INSTANCE`; extending the base already provides the safe no-op logger. Use typed `info`, `warn` and other level methods for values. Use `infoText` and its counterparts when an identifier must remain text even if it looks numeric. Let the runtime encode it; do not add quote characters yourself.

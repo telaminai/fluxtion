@@ -23,6 +23,8 @@ With the same build, starting state and ordered events, and consistent component
 | Your Java application | An existing service, batch job or desktop program | [Embed in an application](embedding.md) |
 | Mongoose | Configured feeds, sinks, lifecycle and operational controls | [Host with Mongoose](mongoose.md) |
 | A consumer in your messaging or streaming system | Keeping that platform's delivery and recovery policies | Deliver with [`onEvent`](events.md) on the owning thread. This guide does not provide a broker-specific recovery example. |
+| Native program | A command-line tool or short job without a JVM at run time | [Native build example](native-and-webassembly.md#native-program) |
+| WebAssembly | Target-compatible logic in a browser or Node | [Developer example and limits](native-and-webassembly.md#webassembly) |
 
 ## Choose a recovery design
 

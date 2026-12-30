@@ -23,6 +23,8 @@ The [price/position example](../build/index.md) and [gym investigation](../from-
 
 These are different responsibilities, not a universal ranking. Compare required behaviour, deployment and operational cost on the same use case. A one-line stream and a broker-backed service do not make a useful unqualified speed comparison.
 
+For target-compatible components outside the JVM, see the [native and WebAssembly examples and limits](../run/native-and-webassembly.md).
+
 ## Costs to accept
 
 Check [licence and cost](../start/licence-and-cost.md) for runtime licensing, generation credits and the public terms.
