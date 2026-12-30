@@ -1,10 +1,10 @@
 # Embed in an application
 
-Runs inside your application, or in Mongoose: [choose deployment and resilience responsibilities](deployment-and-resilience.md).
-
 <div class="example-page"></div>
 
 <p class="lead">Let your Java application own a generated processor's lifecycle and deliver its events.</p>
+
+How is it kept alive after a restart? See [Deployment and resilience](deployment-and-resilience.md).
 
 ## Run the complete host
 

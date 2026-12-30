@@ -1,12 +1,12 @@
 # Host with Mongoose
 
-Runs inside your application, or in Mongoose: [choose deployment and resilience responsibilities](deployment-and-resilience.md).
-
 <div class="example-page"></div>
 
 <p class="lead">Download the gym application, run both versions as local servers, and export their audit records.</p>
 
 Ana, Ben and Cleo visit a gym with room for two. The first version counts Ana's second entry twice and wrongly refuses Ben; the corrected version recognises that Ana is already inside. These are the fictional people and thirteen inputs from [From words to a system](../from-words-to-system.md).
+
+Which part Mongoose takes on, and what stays with your application: [Deployment and resilience](deployment-and-resilience.md).
 
 ## Download and build
 

@@ -1,7 +1,5 @@
 ---
 hide:
-Runs inside your application, or in Mongoose: [choose deployment and resilience responsibilities](run/deployment-and-resilience.md).
-
   - toc
   - navigation
 ---
@@ -16,6 +14,7 @@ Runs inside your application, or in Mongoose: [choose deployment and resilience 
 
 <div class="journey-strip" aria-label="Describe, assemble, compile, run, understand, correct, then sign off. Repeat the build and checking steps until you agree the result."><span>Describe</span><b aria-hidden="true">→</b><span>Assemble</span><b aria-hidden="true">→</b><span>Compile</span><b aria-hidden="true">→</b><span>Run</span><b aria-hidden="true">→</b><span>Understand</span><b aria-hidden="true">→</b><span>Correct</span><b aria-hidden="true">→</b><strong>Sign off</strong></div>
 <p class="journey-caption">AI helps you design it. It doesn't run it.</p>
+<p class="journey-caption">Runs inside your application, or in Mongoose: <a href="run/deployment-and-resilience/">choose how it is kept alive.</a></p>
 
 <section class="ai-design" aria-labelledby="ai-design-title">
 <h2 id="ai-design-title">Design it with AI. Keep what it builds.</h2>

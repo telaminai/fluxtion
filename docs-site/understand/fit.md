@@ -1,7 +1,5 @@
 # When to use Fluxtion
 
-Runs inside your application, or in Mongoose: [choose deployment and resilience responsibilities](../run/deployment-and-resilience.md).
-
 Read this if you are deciding whether Fluxtion suits your application’s responsibilities and constraints.
 
 <p class="lead">Consider Fluxtion when keeping dependent calculations in the right order has become a recurring part of changing your application.</p>
@@ -19,7 +17,7 @@ The [price/position example](../build/index.md) and [gym investigation](../from-
 | A small fixed sequence of a few calls | Ordinary Java may already make the order clear, with less build setup |
 | Interdependent state and decisions inside a JVM | Fluxtion's declared dependencies and generated processor |
 | Subscription composition and asynchronous stream APIs | Evaluate a reactive library against the specific flow and backpressure needs |
-| Broker-managed partitioned streams and durable state/recovery | Evaluate the stream-processing platform's actual delivery and state contracts |
+| Broker-managed partitioned streams and durable state/recovery | Evaluate the stream-processing platform's actual delivery and state contracts; see [Deployment and resilience](../run/deployment-and-resilience.md) |
 | Feeds, lifecycle, threads and operational management around a processor | [Mongoose](../run/mongoose.md) or your own [embedding host](../run/embedding.md) |
 | An externally recoverable business transaction | Application/storage/effect design; Fluxtion's [failure rules](../rules/index.md#r12) do not supply it |
 
