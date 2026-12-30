@@ -1,6 +1,15 @@
 # Licence and cost
 
-<p class="lead">Check the runtime licence and generation terms before choosing Fluxtion for a project.</p>
+<p class="lead">Choose the published licence or a commercial licence from Telamin.</p>
+
+| Product | Published licence | Commercial licence |
+|---|---|---|
+| Fluxtion, Mongoose and its plugins | AGPL-3.0; see the [Fluxtion](https://github.com/telaminai/fluxtion/blob/main/LICENSE) and [Mongoose](https://github.com/telaminai/mongoose/blob/main/LICENSE) licence files | Telamin commercial licence |
+| Analyser | [Published source-available licence](https://github.com/telaminai/fluxtionauditlog-analyser/blob/main/LICENSE) | Telamin commercial licence |
+
+Read the applicable terms for your chosen licence. For a commercial licence to any of these products, [contact hello@telamin.com](mailto:hello@telamin.com). Runtime licensing, generation and generated-output rights are separate; the details below explain what is published.
+
+**Does our source code go to Telamin? No.** A description of the graph does, including configured node values. Read [what compilation sends](../build/sign-in.md#what-compilation-sends), including the warning about private fields and secrets.
 
 ## Runtime and generation
 

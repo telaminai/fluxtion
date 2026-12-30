@@ -31,13 +31,17 @@ The output above is shortened. The main then printed the expected seven lines, w
 
 Use an **API token (`FLUXTION_API_TOKEN`)** from the CI secret store; do not run interactive sign-in in CI. To obtain or revoke an automation token, [ask hello@telamin.com](mailto:hello@telamin.com): there is no self-service page for this yet. Never put the token in a POM, command committed to a script, or another tracked file. The old marketplace API-key-file route was retired on 5 November 2026.
 
-`FLUXTION_COMPILER_URL` selects an explicitly agreed compiler endpoint other than the public managed service; it does not make a private generator available. [Telamin's licensing page](https://telamin.com/licensing/) describes private generation as **“A generator you deploy yourself, under a production licence”** and marks it **“In development”**. Ask Telamin about availability and terms before designing a deployment around it.
+## Self-hosting
+
+**Self-hosting the Fluxtion compiler is in development.** Ask [Telamin](mailto:hello@telamin.com) about availability and terms before designing a deployment around it. `FLUXTION_COMPILER_URL` selects an explicitly agreed compiler endpoint other than the public managed service; it does not make a private generator available. See [Telamin's licensing page](https://telamin.com/licensing/).
 
 ## What compilation sends
 
-The hosted compiler receives node names and class names, callback and service signatures, event/filter declarations, dependencies, generation settings and configured node values. **Private instance fields can be included.** A value excluded by one route can still enter through a constructor or serialisation; an exclusion annotation is not a secrecy boundary.
+**Your source code stays with you.** The hosted compiler receives a description of the graph: names, types, method signatures, connections, settings and the values you configure in nodes. This compilation request never contains source files, method bodies, compiled classes, runtime events or audit records.
 
-Source files, method bodies, compiled classes, runtime events and audit records are not part of this compilation request. Put runtime credentials and service clients into [registered services](services.md) or runtime injection after construction, rather than configured node fields. A separate assistant or hosting product has its own data handling boundary.
+**Private instance fields can be included.** Transient fields and fields marked `@FluxtionIgnore` are left out. A value excluded by one route can still enter through a constructor or serialisation; an exclusion annotation is not a secrecy boundary. **Do not put credentials or other secrets in configured node fields.** Supply them through [registered services](services.md) or runtime injection after the processor is built.
+
+Compilation requests are **encrypted in transit over HTTPS**. The builder refuses plain HTTP except for localhost testing. The compiler sign-in or API token travels in the `Authorization` header, not in the model body. A separate assistant or hosting product has its own data handling boundary.
 
 The published builder has no local generator. Already generated processors execute locally with the runtime; that does not make a new graph's generation offline. See the [public generation contract](https://github.com/telaminai/fluxtion/blob/3441c8aff42c706152cd8c9543d0ac0811c1cc65/README.md#cloud-generation-and-your-compiler-sign-in) and [version matrix](../reference/versions.md).
 

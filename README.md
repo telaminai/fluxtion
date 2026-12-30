@@ -20,6 +20,18 @@ You declare what depends on what. Fluxtion works out the calls, and works them o
 - **The same events give the same calls.** Keep the same build, starting state and event order, with consistent component behaviour. Clocks, random values, runtime settings and outside-service replies remain part of your application's conditions.
 - **It is compiled before it runs.** Review the generated Java and test the application before deployment. Switch on event auditing and invocation tracing to inspect the calls and values your settings capture; keep the log with its matching build.
 
+## Evaluating it for your company
+
+| Question | Answer |
+|---|---|
+| Which licence can we use? | Fluxtion, Mongoose and its plugins: AGPL-3.0 or a Telamin commercial licence. Analyser: its published source-available licence or a Telamin commercial licence. [Licence choices](https://telaminai.github.io/fluxtion/start/licence-and-cost/). |
+| Does our source code go to Telamin? | No. A description of the graph does, including configured node values. [What compilation sends](#what-compilation-sends). |
+| Can we host the compiler ourselves? | Self-hosting the Fluxtion compiler is in development. [Availability](https://telaminai.github.io/fluxtion/build/sign-in/#self-hosting). |
+| How do we get a build-server token? | Ask [hello@telamin.com](mailto:hello@telamin.com). [CI sign-in](https://telaminai.github.io/fluxtion/build/sign-in/#in-ci). |
+| What does the service retain? | Submitted graphs are not retained; the usage ledger stores a request hash. Generated results are downloadable for 24 hours, then deleted by periodic cleanup; recovery backups can retain results for up to 89 days. [Retention details](https://telaminai.github.io/fluxtion/build/sign-in/#retention). |
+| What does evaluation cost? | The free developer allowance is 250 generations, 500 interpreted runs and graphs up to 20 nodes; early access, subject to change. Ask Telamin about team and production pricing. [Pricing and evaluation](https://telaminai.github.io/fluxtion/start/licence-and-cost/#pricing-and-evaluation). |
+| What rights do we have to generated code? | Default rights to free-tier generated code are not yet published. Ask Telamin for the applicable terms. [Generated-output terms](https://telaminai.github.io/fluxtion/start/licence-and-cost/#runtime-and-generation). |
+
 <a id="quickstart-jbang"></a>
 
 ## Two ways to begin
@@ -62,10 +74,13 @@ For CI, supply an API token (`FLUXTION_API_TOKEN`) from the secret store. [Compi
 
 ### What compilation sends
 
-- **Configured node instance field values, private fields included, are sent in clear text in the request
-  body.** Each node's configured state is rendered as Java constructor/setter expressions, so a constructor-set
-  `private String password` travels to the generator exactly like a threshold. Static, transient, synthetic and
-  author-excluded fields are not captured, but that is not a secrecy guarantee: a value can still reach the
+**Your source code stays with you.** The hosted compiler receives a description of the graph: names, types,
+method signatures, connections, settings and the values you configure in nodes. This compilation request
+never contains source files, method bodies, compiled classes, runtime events or audit records.
+
+- **Private instance fields can be included in configured node values.** A constructor-set
+  `private String password` can travel to the generator just like a threshold. Transient fields and fields
+  marked `@FluxtionIgnore` are left out, but that is not a secrecy guarantee: a value can still reach the
   model another way, for example through constructor arguments or custom serialization. **Do not put
   credentials or other secrets in node fields.** Supply them at runtime, after the processor is built: register
   a service with `dataFlow.registerService(new Service<>(...))` and receive it in the node through a
@@ -75,10 +90,10 @@ For CI, supply an API token (`FLUXTION_API_TOKEN`) from the secret store. [Compi
   parent/child wiring, handled event types and filters; exported service signatures; the generation settings
   (package and class name, dispatch options, output directory paths); side-band metadata (model fingerprint,
   target language).
-- **The credential travels only in the `Authorization` request header** (a bearer token), never in the body, and
-  only over https (or plain http to this machine).
-- **What is not sent:** your source files or method bodies (a string constant inside a handler method stays
-  local), compiled classes, the GraphML/PNG renderings, the events you process at runtime, and audit records.
+- **Compilation requests are encrypted in transit over HTTPS.** The builder refuses plain HTTP except for
+  localhost testing. The credential travels only in the `Authorization` request header (a bearer token),
+  never in the model body. GraphML and PNG renderings are not sent either. A separate assistant or hosting
+  product has its own data handling boundary.
 
 ## When generation stops
 
