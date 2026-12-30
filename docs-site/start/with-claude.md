@@ -68,6 +68,10 @@ This is one conversation, not a promise of the same result in every session. Com
 
 ## 5. Keep going
 
-[Read the execution rules](../rules/index.md), [understand why AI fits](../understand/why-with-ai.md), then [test your own application](../test/own-application.md). For subsequent changes, use [Author with AI](../build/with-ai.md).
+[Read the execution rules](../rules/index.md), [understand why AI fits](../understand/why-with-ai.md), then [test your own application](../test/own-application.md). For subsequent changes, use [Change an application with AI](../build/with-ai.md).
 
 Use the [plugin's setup and recovery guide](https://github.com/telaminai/claude-plugins/tree/main/fluxtion-analyser) for connection problems and current releases. The [manual starter check](by-hand.md#versions-and-evidence) records that route's versions and results separately.
+
+## Next
+
+Follow [From words to a system](../from-words-to-system.md) to build a whole application, then [Change an application with AI](../build/with-ai.md) for later changes.

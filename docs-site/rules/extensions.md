@@ -25,7 +25,7 @@ These are graph declarations. They do not intercept every Java field read or met
 
 `@OnTrigger(dirty = false)` runs when at least one triggering parent ran and answered no. A parent that did not run, or did not propagate, does not qualify. A yes from another parent neither enables nor cancels that no. A node may have normal and inverted triggers; each follows its own condition. Its own handler's answer does not gate an inverted trigger. [R6–R9](index.md#r6) define the final answer seen below the node.
 
-`@OnEventHandler(propagate = false)` still runs its method but its answer counts as neither yes nor no: it triggers no child and tells no parent-update listener. The default `ALWAYS` cleanup can run; answer-dependent cleanup does not gain a yes/no from that suppressed method. [Services](../build/services.md) owns the analogous export controls.
+`@OnEventHandler(propagate = false)` still runs, but its return value triggers no child and tells no parent-update listener. The default `ALWAYS` cleanup can run; answer-dependent cleanup does not gain a yes/no from that suppressed method. [Services](../build/services.md) owns the analogous export controls.
 
 ## Parent update is a separate role
 
@@ -33,7 +33,7 @@ These are graph declarations. They do not intercept every Java field read or met
 
 Use `@OnParentUpdate("fieldName")` when the type does not identify the intended parent, or when two methods must observe the same parent. In the current release, two callbacks finding one parent only by type do not both run. Collections pass the actual parent member; several members can therefore call the same listener. Buffered batches instead report each handler call; see [buffering](../run/events.md#buffer-a-calculation).
 
-Being notified through this role does not make the node itself “run” for `@AfterTrigger`, or give it a propagated trigger answer. [R10](index.md#r10) owns cleanup modes and [R12](index.md#r12) owns failure. Combining roles requires checking each role's condition, not counting methods once per object.
+Being told about a parent doesn't count as the node having run: `@AfterTrigger` isn't called because of it, and it gives the node no answer to pass on. [R10](index.md#r10) owns cleanup modes and [R12](index.md#r12) owns failure. Combining roles requires checking each role's condition, not counting methods once per object.
 
 ---
 

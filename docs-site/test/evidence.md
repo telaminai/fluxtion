@@ -91,7 +91,7 @@ On **30 December 2026**, the [complete staged POM](../build/existing-maven.md#st
 | Exact public POM, generated files present | A clean build reused the processor without sign-in; one test and the same eight output lines passed |
 | Graph limit changed from 100 to 200 | One `package` compiled the new processor and failed the unchanged output test before packaging; the compiled main produced seven lines, without the alert |
 
-The successful jar contained the generated class, graph and request stamp; its resources matched the promoted files. The changed-graph test expectation was not edited. These runs used a warm dependency cache, isolated settings and networking denied. Only the private generation fixture added the local compiler's libraries; the public Maven phases and plugin configuration were unchanged. Hosted generation, browser sign-in and an empty-cache build were outside this check.
+The successful jar contained the generated class, graph and saved fingerprint; its resources matched the promoted files. The changed-graph test expectation was not edited. These runs used a warm dependency cache, isolated settings and networking denied. Only the private generation fixture added the local compiler's libraries; the public Maven phases and plugin configuration were unchanged. Hosted generation, browser sign-in and an empty-cache build were outside this check.
 
 ## Five-second window {#five-second-window}
 
@@ -101,7 +101,7 @@ The [scheduled-window example](../build/groups.md#sum-each-key-over-a-time-windo
 
 On **30 December 2026**, the renewed [Java authoring scaffold](../start/by-hand.md) was checked with BOM **1.1.2**, runtime **1.2.0**, builder/compiler **1.1.0**, Maven plugin **1.3.5**, Mongoose **1.4.0** and its managed plugins **1.4.1**. A download from the exact release candidate built signed out with Java **21.0.5** and Maven **3.9.9** on macOS **27.0.1** (Apple silicon), starting with an empty dependency cache. This build invoked Maven directly; a separate version-only check confirmed the starter's wrapper also selects Maven 3.9.9. It reused the included processor; the fixture matched all six expected word-count lines, and all 73 original project files stayed unchanged.
 
-A separate upgrade check used the previous public starter ZIP. Only its POM changed: BOM **1.1.1 → 1.1.2** and managed plugins **1.4.0 → 1.4.1**. The signed-out build reused the processor and the fixture passed. The shipped processor, graph and saved request stamp were unchanged by this release. These checks did not exercise initial compiler sign-in or hosted regeneration.
+A separate upgrade check used the previous public starter ZIP. Only its POM changed: BOM **1.1.1 → 1.1.2** and managed plugins **1.4.0 → 1.4.1**. The signed-out build reused the processor and the fixture passed. The shipped processor, graph and saved fingerprint were unchanged by this release. These checks did not exercise initial compiler sign-in or hosted regeneration.
 
 ### Previous starter checks
 

@@ -6,7 +6,7 @@ For a first project or an existing application's build, start with [Maven integr
 
 ## What the saved fingerprint means {#saved-fingerprint}
 
-The plugin keeps a saved fingerprint of the inputs used to generate a processor, called its **request stamp**. An **ensure build** compares the current generation inputs with that record: matching inputs reuse the saved processor; changed inputs need generation or stop with a diagnostic. Keep the generated Java, resources and fingerprint together. This checks whether generation inputs match; application tests check the resulting behaviour.
+The plugin keeps a **saved fingerprint** of the inputs used to generate a processor. An **ensure build** compares the current generation inputs with that record: matching inputs reuse the saved processor; changed inputs need generation or stop with a diagnostic. Keep the generated Java, resources and fingerprint together. This checks whether generation inputs match; application tests check the resulting behaviour.
 
 ## Build the staged example
 

@@ -21,7 +21,7 @@ The workload cycles 10,000 fixed-seed price ladders, with four nodes calculating
 
 **Development defaults.** The two low-latency audit rows used that day's projected millisecond clock and omitted the end-time read. The later shipped defaults restored an accurate wall-clock strategy while the low-latency audit profile still omitted end time. These two rows must not be read as timings for current shipped defaults.
 
-Three independent native builds gave 4.299/4.292/4.301 ns for the hand-written arm and 4.511/4.507/4.404 ns for generated code. Their ranges are **0.009 ns** and **0.107 ns** respectively. These ranges are not both below 0.02 ns.
+To see how repeatable the native result is, it was built three times. The hand-written version took 4.29 to 4.30 ns per event, the generated one 4.40 to 4.51 ns. So the three builds differ by up to 0.2 % and 2.4 % respectively. On average, the generated code was about 0.18 ns (4 %) slower.
 
 ## What these results establish
 

@@ -1,5 +1,7 @@
 ---
 hide:
+Runs inside your application, or in Mongoose: [choose deployment and resilience responsibilities](run/deployment-and-resilience.md).
+
   - toc
   - navigation
 ---

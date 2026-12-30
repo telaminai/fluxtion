@@ -1,5 +1,7 @@
 # State, restart and replay
 
+Runs inside your application, or in Mongoose: [choose deployment and resilience responsibilities](deployment-and-resilience.md).
+
 <p class="lead">Check an application checkpoint that skips old file lines and processes newly appended ones.</p>
 
 After the [interpreted-test prerequisites](../test/examples.md#build-and-run), run:

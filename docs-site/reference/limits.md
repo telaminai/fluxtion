@@ -1,5 +1,7 @@
 # Current limitations
 
+Runs inside your application, or in Mongoose: [choose deployment and resilience responsibilities](../run/deployment-and-resilience.md).
+
 This page scopes the runtime **1.2.0 / compiler 1.1.0** baseline. A workaround belongs to the named case, not every graph of a similar shape.
 
 | Limit | Practical response |
@@ -10,6 +12,7 @@ This page scopes the runtime **1.2.0 / compiler 1.1.0** baseline. A workaround b
 | Change filters cannot deep-copy arbitrary mutable objects, custom collections or every JDK wrapper/view | Test the exact value type; use immutable values when changes must be compared |
 | A quiet feed skips two or more tumbling periods: the last closed bucket is empty and the earlier values are not published | Deliver a tick at least once per period on the owning thread; [windows and clocks](../build/windows.md) |
 | A host action in `runInEventCycle` requests `stop()` and then throws | Do not rely on that queued stop; the host must arrange cleanup. Retained stops in R12 concern node failures |
+| One method is both an exported service method and `@OnTrigger`, while a parent exports the same service method | Use two separate methods; [combined roles](#combined-service-trigger) |
 | Parallel trigger hints run sequentially | Remove the hint to silence FLX-1048; use separate host-owned processors for concurrency |
 | `@NoPropagateFunction` on an interface method differs between generated and interpreted forms | Put it on the implementation; [services](../build/services.md) |
 | Reading dirty state after calculation differs between forms | Read at the documented point or assert an explicit output; [context](../run/context.md) |
@@ -21,6 +24,10 @@ This page scopes the runtime **1.2.0 / compiler 1.1.0** baseline. A workaround b
 Execution rules do not supply thread safety, durable transactions, rollback, exactly-once effects or deterministic external services. [Embedding](../run/embedding.md), [state and replay](../run/state-replay.md) and [application tests](../test/own-application.md) describe those responsibilities.
 
 The public execution contract was **[tested against more than 300 worked cases on version 1.2.0](../test/evidence.md#worked-case-results)**. That is versioned evidence for those cases, not proof of arbitrary application correctness. The [upgrade guide](../releases/upgrade-1.2.0.md) is the source for release-specific behaviour changes.
+
+## Keep the exported service and trigger roles separate {#combined-service-trigger}
+
+A method that is both an exported service method and the node's `@OnTrigger` can give the wrong final answer when a parent exports the same service method and the service is called. Use two methods, one for each role; both may call the same private method. Found with runtime **1.2.0** and compiler **1.1.0**; to be corrected in a coming version.
 
 ## Preserve configured values when generating a processor {#preserve-configured-values}
 

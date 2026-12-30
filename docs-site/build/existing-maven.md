@@ -10,7 +10,7 @@ Use Java 21 and Maven. Both complete configurations below use runtime **1.2.0**,
 
 Use this configuration when your application refers to a processor that still needs to be generated. It compiles the graph first, then generates or reuses the processor and compiles the application in the same Maven invocation. It also handles later graph changes before running tests.
 
-The POM uses the [first processor's authored classes](../start/first-processor.md#read-the-complete-files), including `Graph` and `Main` in `com.acme.first`. The check started with **no generated Java, GraphML or request stamp**. [Download this complete POM](../assets/examples/staged-first-processor-pom.xml) or copy it below:
+The POM uses the [first processor's authored classes](../start/first-processor.md#read-the-complete-files), including `Graph` and `Main` in `com.acme.first`. The check started with **no generated Java, GraphML or saved fingerprint**. [Download this complete POM](../assets/examples/staged-first-processor-pom.xml) or copy it below:
 
 <!-- public-code:staged-first-pom -->
 
@@ -61,9 +61,9 @@ Keep graph definitions and node types in named packages. The builder chooses the
 |---|---|
 | `src/main/java/com/acme/first/generated/RiskProcessor.java` | Generated processor source |
 | `src/main/resources/com/acme/first/generated/RiskProcessor.graphml` | Graph resource |
-| `src/main/resources/com/acme/first/generated/RiskProcessor.fluxtion-request.json` | Saved fingerprint, also called the request stamp |
+| `src/main/resources/com/acme/first/generated/RiskProcessor.fluxtion-request.json` | Saved fingerprint |
 
-For another processor, these names become `<Processor>.java`, `<Processor>.graphml` and `<Processor>.fluxtion-request.json` in its generated package. Keep all three in version control; do not ignore the generated package. Other recreated resources and the `.fluxtion-reused` marker are not the request stamp. [Generate and reuse](compile.md#saved-fingerprint) explains the reuse check.
+For another processor, these names become `<Processor>.java`, `<Processor>.graphml` and `<Processor>.fluxtion-request.json` in its generated package. Keep all three in version control; do not ignore the generated package. Other recreated resources and the `.fluxtion-reused` marker are not the saved fingerprint. [Generate and reuse](compile.md#saved-fingerprint) explains the reuse check.
 
 ## Why the smaller POM needs two builds after generation {#maven-stage-order}
 
@@ -88,7 +88,7 @@ Approve the browser sign-in, and review the generated changes and test results. 
 
 ## Stop CI before publishing stale classes
 
-CI should build a reviewed, committed generated processor. Run this guard before uploading or deploying its jar. It rejects changed, staged or new generated source, graph resources and request stamps. Adapt the package paths to include **every** generated processor in your project:
+CI should build a reviewed, committed generated processor. Run this guard before uploading or deploying its jar. It rejects changed, staged or new generated source, graph resources and saved fingerprints. Adapt the package paths to include **every** generated processor in your project:
 
 ```sh
 set -eu

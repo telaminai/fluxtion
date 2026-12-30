@@ -69,7 +69,7 @@ Use **Java 21 and Maven**. [Download examples v1.2.0-docs.3](https://codeload.gi
 
 <!-- public-code:gate-run -->
 
-This checkout selects BOM **1.1.2**; its Java sources, generated processor and tests are unchanged from the recorded version below. The generated processor, graph and request stamp are included. The unchanged build reuses them without compiler sign-in; a fresh Maven cache needs public dependency downloads. The eight tests check the decisions, requests, audit and replay. Expected output:
+This checkout selects BOM **1.1.2**; its Java sources, generated processor and tests are unchanged from the recorded version below. The generated processor, graph and saved fingerprint are included. The unchanged build reuses them without compiler sign-in; a fresh Maven cache needs public dependency downloads. The eight tests check the decisions, requests, audit and replay. Expected output:
 
 <!-- public-code:gate-output -->
 
@@ -79,7 +79,7 @@ Main writes its audit and event journal under `target/run/`, then replays the jo
 
 In `Graph.java`, change the first argument of `new RefundGate(10_000L, 100_000L)` to `2_500L`, making the automatic limit £25. Run the first command again. Signed out, it stops with [FLX-1022](../troubleshooting/errors/FLX-1022.md): the changed graph needs generation and compiler sign-in.
 
-£40 would now need a person. Agree the new expected results before changing the tests, then [sign in](sign-in.md) and follow the [generation and compilation stages](existing-maven.md#complete-generation-plugin-block). Review and test the new build before using it. Do not edit the generated files or request stamp.
+£40 would now need a person. Agree the new expected results before changing the tests, then [sign in](sign-in.md) and follow the [generation and compilation stages](existing-maven.md#complete-generation-plugin-block). Review and test the new build before using it. Do not edit the generated files or saved fingerprint.
 
 ## What it lets through
 

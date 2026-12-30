@@ -4,7 +4,8 @@
 
 | Product | Published licence | Commercial licence |
 |---|---|---|
-| Fluxtion, Mongoose and its plugins | AGPL-3.0; see the [Fluxtion](https://github.com/telaminai/fluxtion/blob/main/LICENSE) and [Mongoose](https://github.com/telaminai/mongoose/blob/main/LICENSE) licence files | Telamin commercial licence |
+| Fluxtion | AGPL-3.0-only; see the [licence file](https://github.com/telaminai/fluxtion/blob/main/LICENSE) | Telamin commercial licence |
+| Mongoose and its plugins | AGPL-3.0; see the [Mongoose licence file](https://github.com/telaminai/mongoose/blob/main/LICENSE) | Telamin commercial licence |
 | Analyser | [Published source-available licence](https://github.com/telaminai/fluxtionauditlog-analyser/blob/main/LICENSE) | Telamin commercial licence |
 
 Read the applicable terms for your chosen licence. For a commercial licence to any of these products, [contact hello@telamin.com](mailto:hello@telamin.com). Runtime licensing, generation and generated-output rights are separate; the details below explain what is published.
@@ -39,3 +40,7 @@ The [privacy notice](https://fluxtion-playground.dev/privacy) says submitted gra
 ## Pricing and evaluation
 
 [Telamin's Products page](https://telamin.com/products/) says team and production prices are agreed in conversation while the first contracts establish them. The [licensing summary](https://telamin.com/licensing/) identifies which terms are published and which need an individual agreement. For a commercial evaluation, team access, production pricing or terms not yet public, [contact Telamin](https://telamin.com/contact/?topic=licensing) or email [hello@telamin.com](mailto:hello@telamin.com) before relying on them. The free generation allowance above does not itself settle your runtime or generated-output rights.
+
+## Compiler self-hosting
+
+Need the compiler inside your own network? Self-hosting is an option: [talk to our sales team](https://telamin.com/contact/?topic=deployment) at [hello@telamin.com](mailto:hello@telamin.com). It is in development today; availability and terms are agreed with you.

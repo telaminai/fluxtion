@@ -40,7 +40,7 @@ A build fixes one order followed by its supported forms. Another build may choos
 
 ## R6. Answers control propagation {#r6}
 
-A counted true answer means changed and allows dependent work; false stops that change. A void handler or trigger counts as changed. Inverted triggers and propagation settings are extensions to this basic case.
+`true` means “I changed”; `false` means “I didn’t”. A normal return without a value counts as true. A handler marked `propagate = false` or `@NoPropagateFunction` still runs, but its answer counts as neither yes nor no. See [R9](#r9): one false answer does not cancel another true answer, and a trigger can have the last word. Inverted triggers and propagation settings are extensions to this basic case.
 
 [Java and recorded output →](#example-3)
 
@@ -58,7 +58,7 @@ For a normal trigger, a direct triggering parent’s final yes is enough. Read-o
 
 ## R9. The trigger has the final say {#r9}
 
-When triggers run, the node answers yes if any counted trigger that ran answers yes; if no trigger runs, its handlers supply the answer. A handler returning true does not override a later trigger returning false.
+When triggers run, the node answers yes if any [counted trigger](#r6) that ran answers yes; if no trigger runs, its handlers supply the answer. A handler returning true does not override a later trigger returning false.
 
 [Java and recorded output →](#example-5)
 
@@ -76,7 +76,7 @@ An event raised by a node runs after the current event, as its own event. proces
 
 ## R12. A throw stops the event; it does not undo effects {#r12}
 
-The remaining event work and after-event cleanup do not run; after-failed-event cleanup does. Pending events are dropped, but requested stops are retained. State and effects already performed are not rolled back. A later event can run normally. Host actions through runInEventCycle have a separately documented failure boundary.
+The remaining event work and after-event cleanup do not run; after-failed-event cleanup does. Pending events are dropped, but stops requested before a node failure are retained. This does not cover a host action that requests a stop and then throws; see the [host-action limit](../reference/limits.md). State and effects already performed are not rolled back. A later event can run normally. Host actions through runInEventCycle have a separately documented failure boundary.
 
 [Java and recorded output →](#example-13)
 

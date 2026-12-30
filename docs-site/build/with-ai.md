@@ -1,6 +1,8 @@
-# Author with AI
+# Change an application with AI
 
 <p class="lead">Give the assistant one business change, agree the expected result, and inspect what actually happened.</p>
+
+This page is about changing an application you already have. **New here?** [Start with Claude on a Mac](../start/with-claude.md), or use the [Java and Maven route](../start/by-hand.md). **Building from scratch?** [From words to a system](../from-words-to-system.md) goes through a complete application step by step.
 
 A real request from the gym example:
 
@@ -24,14 +26,15 @@ Have the assistant read `CLAUDE.md` or `AGENTS.md` first. The context script ide
 
 The Analyser's `analyser_context` tool lists the project's instruction names, descriptions and paths. The assistant reads those files and runs the scripts with its own permissions; the Analyser does neither. See [runbooks and project instructions](https://telaminai.github.io/fluxtionauditlog-analyser/ai-and-runbooks/).
 
-## Check the unchanged starter first
+## Change, run and compare
 
-```sh
-mvn package
-bash tools/fixture.sh data/input.txt data/example-expected.txt
-```
+1. **Ask what happens today and see the record.** In the gym's first version, Ana taps in twice: record 9 shows a count of two.
+2. **Agree the new rule and expected results before changing code.** Include refusals and cases that should stay unchanged. The corrected gym rule admits a member only once.
+3. **Change, build and run the same inputs again.** Follow the project's build instructions and [generation contract](compile.md). The gym's method-body change reused its processor; changing graph inputs can require generation and compiler sign-in.
+4. **Compare before and after.** Check the intended differences and the decisions that should remain unchanged. Keep expected output separate from actual output.
+5. **You accept the change.** Keep the build, inputs, expected results and audit records together. A passing worked day is not acceptance for every possible input.
 
-These are the Java starter's first-run commands. Its fixture checks six word-count outputs. For your change, agree new inputs and expected results first, then follow the project's current build and fixture instructions. Keep expected and actual output separate.
+For the unchanged starter's first build and fixture check, follow [Start with Java and Maven](../start/by-hand.md).
 
 ## Good to know
 

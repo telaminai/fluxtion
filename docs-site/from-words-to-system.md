@@ -8,6 +8,10 @@ hide:
 
 <p class="lead">AI helps you design it. It doesn't run it.</p>
 
+!!! tip "Try it yourself"
+    Install Claude and the Analyser first: [Start with Claude on a Mac](start/with-claude.md). On Linux or Windows, or with another assistant, follow the [Java and Maven route](start/by-hand.md).
+
+
 **Ben has paid. Why was he turned away?**
 
 <figure class="story-shot evidence-shot hero-evidence" id="ben-before"><p class="shot-hint">Original screenshot · open full size for detail; swipe sideways on phones</p><div class="shot-scroll" tabindex="0" role="region" aria-label="Version 1: Ben is refused as full, though Ana alone is inside. Scroll to inspect the full screenshot."><img src="../assets/gym/2-why-was-ben-refused.png" width="1848" height="925" style="--shot-width:1848px" loading="eager" alt="Three callouts link record 10 to the Door node and its logged values: member m2, paid true, inside 2, REFUSED, full: 2 of 2 inside. The assistant explains that Ana was counted twice."></div><figcaption><strong>Version 1: Ben is refused as full, though Ana alone is inside.</strong><br>Inspect the original: <a href="../assets/gym/2-why-was-ben-refused.png">open it at full size</a>.</figcaption></figure>
@@ -191,7 +195,7 @@ These gym runs were started, exported and stopped by Claude, using the starter's
 
 The yellow bar is accurate: console sign-in is off in this local example. Configure sign-in before making a deployment available beyond this local setup.
 
-The first and corrected versions each produced the expected seven door decisions. Export from the running corrected server yielded fourteen records: one log-control record and the thirteen events of the day. The server was still listening after export. In a separate live check, appending `LEAVE m2` produced Ben's departure and a count of one within three seconds.
+Each version gave exactly the seven decisions agreed for it; the agreement itself was corrected in version 2. Export from the running corrected server yielded fourteen records: one log-control record and the thirteen events of the day. The server was still listening after export. In a separate live check, appending `LEAVE m2` produced Ben's departure and a count of one within three seconds.
 
 The Analyser's record indexes count from zero. Its status bar and the server console count from one: the console's **10 is record 9**, Ana's second tap. The control record makes each business record index match its event number in this thirteen-event day. [Host with Mongoose](run/mongoose.md) · [Audit authoring](observe/audit.md).
 

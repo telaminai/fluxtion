@@ -1,5 +1,7 @@
 # Host with Mongoose
 
+Runs inside your application, or in Mongoose: [choose deployment and resilience responsibilities](deployment-and-resilience.md).
+
 <div class="example-page"></div>
 
 <p class="lead">Download the gym application, run both versions as local servers, and export their audit records.</p>

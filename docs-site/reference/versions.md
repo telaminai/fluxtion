@@ -83,7 +83,7 @@ This comparison is a generation-input check. It does not prove application corre
 | Generated Java/class | The dispatch the application runs |
 | Node classes and dependencies | The business behaviour dispatch calls |
 | GraphML and any generated diagram | Inspect the matching build's structure |
-| Saved fingerprint (request stamp) and build configuration | Decide reuse and reproduce the selected generation inputs |
+| Saved fingerprint and build configuration | Decide reuse and reproduce the selected generation inputs |
 | Tests, inputs and recorded results | Check the behaviour you intend |
 
 [Integrate the build into Maven](../build/existing-maven.md), [embed it in your application](../run/embedding.md), and use the [matching versions](../reference/versions.md). [R13](../rules/index.md#r13) scopes comparisons between supported processor forms; it does not establish equivalence between arbitrary separately authored graphs.
