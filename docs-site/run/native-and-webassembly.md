@@ -46,29 +46,29 @@ The tested native executable was about 14 MB. This is an example size, not a gen
 
 Fluxtion generates Java processor code. [TeaVM](https://teavm.org) compiles the application to WebAssembly; a host passes events in and results out. The public example uses JSON at that boundary.
 
-### Build the public example
+### Build the current example
 
-Use Java 21, Maven and a Node version with WebAssembly GC. The probes were checked with Node 22.18.0 and 25.9.0.
+Use Java 21, Maven, Node with WebAssembly GC, Python 3 and a browser with WebAssembly GC. The example uses runtime **1.2.0**, builder/compiler **1.1.0** and TeaVM **0.14.1**; Node **22.18.0 / 25.9.0** and Chrome **159** were checked.
+
+From a new directory:
 
 ```sh
 git clone https://github.com/telaminai/fluxtion-wasm.git
 cd fluxtion-wasm
-mvn install
-node examples/capabilities/probe/run-probes.mjs
+mvn -pl examples/hello-current -am verify
+python3 -m http.server 8000 --bind 127.0.0.1 --directory examples/hello-current/web
 ```
 
-The [checked example](https://github.com/telaminai/fluxtion-wasm/tree/b589b8a0c42308057d3c0e3f4b97a963d615aca3) ships its generated processor and pins runtime and builder 1.0.9; the generated source identifies generator 1.0.49. All 14 probes passed.
+Open **http://127.0.0.1:8000**. Send a trade or choose **Run all six examples**. Each result shows the sink, call order and an expandable audit record. Repeating a trade skips the trigger and service; changing it runs both. Quantity **13** deliberately throws: cleanup runs and the next event succeeds.
 
-For a browser host, serve `examples/capabilities/web` over HTTP and open it in a browser with WebAssembly GC. Chrome 159 was checked.
+The [example](https://github.com/telaminai/fluxtion-wasm/tree/2a480f127cae46396a5253ab516044b5e539663c/examples/hello-current) ships its generated processor, so its normal build needs no compiler sign-in. After changing graph wiring, use the example's optional regeneration profile with your [compiler sign-in](../build/sign-in.md), then rebuild.
 
-The repository's [older example developer guide](https://github.com/telaminai/fluxtion-wasm/blob/b589b8a0c42308057d3c0e3f4b97a963d615aca3/docs/getting-started.md) describes its host and build setup. Its cloud-key and Node 20 instructions are historical. Use the current [generation](../build/compile.md) and [sign-in](../build/sign-in.md) instructions for a new processor.
+### What was checked
 
-### What was checked on the current runtime
-
-With runtime 1.2.0, one small graph produced the same outputs and audit text for six inputs, including a deliberate failure, on the JVM, Node 22 and 25, and Chrome 159, with its application clock fixed. Test your own graph in the host you choose.
+The build runs [six expected-result cases and a JVM/Node comparison](https://github.com/telaminai/fluxtion-wasm/blob/2a480f127cae46396a5253ab516044b5e539663c/examples/hello-current/test/compare.mjs), including a deliberate failure; the browser was checked with the same inputs. Outputs and audit text match with the application clock fixed; test your own graph in the host you choose.
 
 ### Services and host boundaries
 
-For service injection that needs reflective access, TeaVM may need a `ReflectionSupplier` plus its `META-INF/services/org.teavm.classlib.ReflectionSupplier` entry. In the service-using test, omitting it caused a `dereferencing a null pointer` trap. Adapt the public [supplier example](https://github.com/telaminai/fluxtion-wasm/blob/b589b8a0c42308057d3c0e3f4b97a963d615aca3/examples/capabilities/src/main/java/com/telamin/fluxtion/wasm/cap/generated/CapabilitiesProcessorReflectionSupplier.java) and [registration](https://github.com/telaminai/fluxtion-wasm/blob/b589b8a0c42308057d3c0e3f4b97a963d615aca3/examples/capabilities/src/main/resources/META-INF/services/org.teavm.classlib.ReflectionSupplier) to your graph's class names and method descriptors.
+Adapt the example's [service reflection metadata](https://github.com/telaminai/fluxtion-wasm/blob/2a480f127cae46396a5253ab516044b5e539663c/examples/hello-current/src/main/java/com/acme/hello/ServiceReflection.java) and its registration when changing service types.
 
-The processor does not bring Mongoose feeds, connections or thread management into the browser. Its host supplies inputs and carries out supported effects. File access, network access, reflection and other library requirements need target-specific integration and tests. A working Node or browser example does not establish compatibility with every edge platform.
+The host supplies threads, file and network I/O, feeds and external services. Libraries with reflection or other JVM dependencies need target-specific integration and tests.
