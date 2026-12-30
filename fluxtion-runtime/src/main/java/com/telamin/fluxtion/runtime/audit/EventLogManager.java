@@ -82,6 +82,8 @@ public class EventLogManager implements Auditor {
      */
     public boolean recordEndTime = true;
     private LogLevel logLevel = LogLevel.INFO;
+    // Only a build-time choice belongs to the node's configuration, never a live control event.
+    private LogLevel initialEntryLevel;
 
 
     public EventLogManager() {
@@ -150,8 +152,25 @@ public class EventLogManager implements Auditor {
      * @return this manager
      */
     public EventLogManager logLevel(LogLevel level) {
-        logLevel = level == null ? LogLevel.INFO : level;
+        setInitialEntryLevel(level);
         return this;
+    }
+
+    /**
+     * The configured non-default entry threshold, or null for the default (INFO).
+     * This is the construction setting, not the current level of any live logger.
+     */
+    public LogLevel getInitialEntryLevel() {
+        return initialEntryLevel;
+    }
+
+    /**
+     * Bean form of {@link #logLevel(LogLevel)} for reconstructing a configured manager.
+     * Set before node registration. Null restores INFO. Does not enable method tracing.
+     */
+    public void setInitialEntryLevel(LogLevel level) {
+        logLevel = level == null ? LogLevel.INFO : level;
+        initialEntryLevel = logLevel == LogLevel.INFO ? null : logLevel;
     }
 
     public EventLogManager printEventToString(boolean printEventToString) {
