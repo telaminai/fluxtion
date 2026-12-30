@@ -47,6 +47,8 @@ The versioned [AOT module POM](https://github.com/telaminai/fluxtion-examples/bl
 | `compile` | Compile staged source and hosts, then promote the generated package |
 | `test` and `package` | Test behaviour and package the application |
 
+For an existing application, [Maven integration provides a complete standalone staged POM](existing-maven.md#staged-build), including the first build without generated classes.
+
 Keep these executions, exclusions and profiles together when adapting this advanced pipeline. Promotion happens before tests, so review or restore generated changes after a failed test. Clean after class or package renames. The `regen` profile belongs to this versioned example; the smaller [first-processor plugin block](existing-maven.md#complete-generation-plugin-block) uses two builds instead.
 
 ## Good to know

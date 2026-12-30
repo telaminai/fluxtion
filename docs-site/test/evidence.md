@@ -39,6 +39,19 @@ The test parses the written log, checks lifecycle records and zero-based record 
 
 A separate check of the released Analyser **1.43.0** verified the menu labels and exercised loading, the Topology tab and real record-selection listeners in a hidden window. Records 3, 4 and 5 showed 2, 3 and 1 invoked components. File loading used the released action executor: the two native file dialogs themselves were not exercised. This establishes the documented labels and loaded views, not a completed manual chooser walkthrough.
 
+## Staged Maven bootstrap {#maven-staged-bootstrap}
+
+On **30 December 2026**, the [complete staged POM](../build/existing-maven.md#staged-build) was checked with Java 21, runtime **1.2.0**, compiler **1.1.0** and Maven plugin **1.3.5**, using the first processor's unchanged authored classes and test.
+
+| Check | Result |
+|---|---|
+| No generated files, public POM, signed out | Graph classes compiled; generation stopped with FLX-1022 |
+| No generated files, local compiler | One `clean package` generated and compiled the processor and host; one test passed and the main printed all eight expected lines |
+| Exact public POM, generated files present | A clean build reused the processor without sign-in; one test and the same eight output lines passed |
+| Graph limit changed from 100 to 200 | One `package` compiled the new processor and failed the unchanged output test before packaging; the compiled main produced seven lines, without the alert |
+
+The successful jar contained the generated class, graph and request stamp; its resources matched the promoted files. The changed-graph test expectation was not edited. These runs used a warm dependency cache, isolated settings and networking denied. Only the private generation fixture added the local compiler's libraries; the public Maven phases and plugin configuration were unchanged. Hosted generation, browser sign-in and an empty-cache build were outside this check.
+
 ## Five-second window {#five-second-window}
 
 The [scheduled-window example](../build/groups.md#sum-each-key-over-a-time-window) belongs to the [v1.2.0-docs.1 WindowCasesTest suite](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/reference/src/test/java/com/telamin/fluxtion/example/reference/WindowCasesTest.java). Its ten-test acceptance run used local checking infrastructure, including the five-second delay. It was not a hosted sign-in test and is outside the default counts above. The documented public command needs compiler sign-in and makes one model construction.

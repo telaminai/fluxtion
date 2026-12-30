@@ -1,14 +1,47 @@
 # Add Fluxtion to an existing Maven project
 
-<p class="lead">Start with the first processor's working Maven configuration, then adapt its graph and host to your application.</p>
+<p class="lead">Generate the processor before compiling the application code that uses it.</p>
 
-Use Java 21 and Maven. The complete configuration below comes from the [compiled first processor](../start/first-processor.md): runtime **1.2.0**, builder **1.1.0** with `provided` scope, and Maven plugin **1.3.5**. For an existing POM, merge the repositories, plugin repositories, dependencies and build plugins into their corresponding sections. The [current BOM](../reference/versions.md#current-documentation-baseline) can supply the dependency versions; the Maven plugin keeps its own version.
-
-## Complete Maven configuration {#complete-generation-plugin-block}
+Use Java 21 and Maven. Both complete configurations below use runtime **1.2.0**, builder **1.1.0** with `provided` scope, and Maven plugin **1.3.5**. In an existing POM, merge the repositories, plugin repositories, dependencies and build plugins into their corresponding sections. The [current BOM](../reference/versions.md#current-documentation-baseline) can supply dependency versions; the Maven plugin keeps its own version.
 
 <span id="what-changes-in-an-existing-project"></span>
 
-Run [the first processor](../start/first-processor.md) unchanged before adapting it. This simple configuration starts with its generated Java already present for the first compile; use the [staged configuration](compile.md#staged-build) when the host depends on classes that still need to be generated.
+## No generated processor yet: use stages {#staged-build}
+
+Use this configuration when your application refers to a processor that still needs to be generated. It compiles the graph first, then generates or reuses the processor and compiles the application in the same Maven invocation. It also handles later graph changes before running tests.
+
+The POM uses the [first processor's authored classes](../start/first-processor.md#read-the-complete-files), including `Graph` and `Main` in `com.acme.first`. The check started with **no generated Java, GraphML or request stamp**. [Download this complete POM](../assets/examples/staged-first-processor-pom.xml) or copy it below:
+
+<!-- public-code:staged-first-pom -->
+
+When adapting it, keep the execution order and make these two names match your project:
+
+- Set `generatedPackage` to the package chosen by your graph builder: `com.acme.first.generated` here.
+- The first compile excludes `**/*Main.java`; the host compile includes it. Extend **both** patterns to cover every class that refers to the generated processor, such as your service adapters or runners. Graph definitions and their component types must compile without those classes.
+
+For the first hosted generation, [sign in to the compiler](sign-in.md), then build:
+
+```sh
+mvn fluxtion:login
+mvn clean package
+```
+
+Approve the browser sign-in. Later unchanged builds reuse the committed processor with `mvn clean package`, without sign-in. After a graph change, the same staged build regenerates when signed in; signed out, it stops with FLX-1022. No `regen` profile is required by this POM. Skipping Fluxtion cannot supply a processor that does not exist yet.
+
+| Phase | Result |
+|---|---|
+| `initialize` | Clear the previous staging directory |
+| `process-resources` | Compile graph/component classes, then scan them and write or reuse generated source in staging |
+| `compile` | Compile the staged processor, compile the host, then promote generated files into their source/resource locations and compiled resources |
+| `test` and `package` | Test the newly compiled behaviour and package it |
+
+Promotion precedes tests. If a test fails, review or restore the generated changes before committing; a failed build must not be released. Keep the generated Java, GraphML and saved fingerprint together, as described below.
+
+The [30 December 2026 check](../test/evidence.md#maven-staged-bootstrap) generated from an empty generated package, passed the unchanged test, and reused the result with this exact public POM. Changing the limit from 100 to 200 then failed the original test in the **same** Maven invocation: the test saw the new behaviour. Generation in that check used compiler 1.1.0 locally; it did not exercise hosted sign-in.
+
+## Generated Java already present: the smaller POM {#complete-generation-plugin-block}
+
+Use this smaller configuration when the generated Java is already present for the first compile, and your build process follows the two-build procedure after generation described below. It is the complete POM from [Your first processor](../start/first-processor.md).
 
 <!-- public-code:first-pom -->
 
@@ -30,7 +63,7 @@ Keep graph definitions and node types in named packages. The builder chooses the
 
 For another processor, these names become `<Processor>.java`, `<Processor>.graphml` and `<Processor>.fluxtion-request.json` in its generated package. Keep all three in version control; do not ignore the generated package. Other recreated resources and the `.fluxtion-reused` marker are not the request stamp. [Generate and reuse](compile.md#saved-fingerprint) explains the reuse check.
 
-## Why this project needs two builds after generation {#maven-stage-order}
+## Why the smaller POM needs two builds after generation {#maven-stage-order}
 
 | Maven phase | What happens with this plugin block |
 |---|---|
@@ -39,7 +72,7 @@ For another processor, these names become `<Processor>.java`, `<Processor>.graph
 | `test` and `package` | Test and package the classes compiled earlier in this build |
 
 !!! warning "A successful first build can package the old processor"
-    After a graph change, this POM generates new Java **after compilation**. The same build can report success, pass a test against the old processor and package its old classes. Do not run or ship that jar. Compile the generated source in a second clean build, or use the staged configuration below.
+    After a graph change, this POM generates new Java **after compilation**. The same build can report success, pass a test against the old processor and package its old classes. Do not run or ship that jar. Compile the generated source in a second clean build, or use the [staged configuration above](#staged-build).
 
 An unchanged processor builds normally with `mvn clean package`. After changing the graph:
 
@@ -69,7 +102,7 @@ The guard deliberately checks the committed generation artifacts, not temporary 
 
 In the **29 December 2026** local generation check with compiler **1.1.0**, runtime **1.2.0** and plugin **1.3.5**, changing the configured limit from 100 to 200 made the first build succeed and its original test pass. The processor source changed to 200; the generated-file guard returned **1**, which fails the CI step. That check exercised Maven's phases with a local generator, without compiler sign-in or a hosted generation request.
 
-Choose the [staged configuration](compile.md#staged-build) if your pipeline must generate and compile the changed processor before testing and packaging in a single Maven invocation. Transfer that whole configuration; adding its profile name to the POM above does not create its stages.
+Choose the [staged configuration above](#staged-build) to generate and compile the changed processor before testing and packaging in one Maven invocation. Transfer its executions and exclusions together.
 
 ## Check the adaptation
 
