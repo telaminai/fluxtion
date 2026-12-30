@@ -22,6 +22,8 @@ Runtime 1.2.0 and compiler 1.1.0 belong together: BOM 1.1.2 selects both with Mo
 
 BOM 1.1.2 keeps runtime/API 1.2.0, compiler 1.1.0 and Mongoose 1.4.0, and selects the managed Mongoose plugins at 1.4.1. Import the BOM and remove explicit Mongoose or managed-plugin version overrides that only compensated for an older BOM. Runtime and compiler versions are unchanged; test the complete application with the updated plugins after upgrading.
 
+Upgrade to pick up the managed plugins' newer third-party dependencies, including Jackson **2.18.11** and Log4j **2.25.5**. The [plugin 1.4.1 release notes](https://github.com/telaminai/mongoose-plugins/blob/v1.4.1/docs/release/1.4.1.md) list the changes.
+
 The [Java starter](../start/by-hand.md) uses this combination. Its signed-out build and six-line fixture passed from an empty dependency cache; an upgrade of the previous starter also passed. The [current example tags](../test/examples.md#current-example-releases) update their dependency pins while retaining the same Java sources, generated processors and tests. [Recorded checks](../test/evidence.md) give the scope of these results.
 
 ## BOM 1.1.1

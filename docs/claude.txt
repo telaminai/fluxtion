@@ -2,7 +2,7 @@
 
 Orientation for writing or modifying Fluxtion code: the core model, the authoring surfaces, compile shapes and common errors. Everything else is a pointer.
 
-Full site text: https://telaminai.github.io/fluxtion/claude-full.txt (631,232 bytes).
+Full site text: https://telaminai.github.io/fluxtion/claude-full.txt (631,399 bytes).
 
 This file is the canonical author-orientation document maintained by Telamin AI. It is intentionally written for an LLM cold-start — the structure is symptom-organised so you can scan it.
 
