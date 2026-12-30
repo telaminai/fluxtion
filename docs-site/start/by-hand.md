@@ -22,7 +22,7 @@ From the extracted project directory:
 
 The checked first build reused the included processor without compiler sign-in. Next, check the example's output with the fixture below.
 
-The archive includes `mvnw` for a POSIX shell and `mvnw.cmd` for Windows. The [recorded route](../test/evidence.md#java-scaffold) used the starter's wrapper on macOS; Windows and Linux execution were not checked in that run.
+The archive includes `mvnw` for a POSIX shell and `mvnw.cmd` for Windows. The [recorded checks](../test/evidence.md#java-scaffold) ran on macOS; Windows and Linux execution were not checked.
 
 ## 3. Check the six outputs
 
@@ -53,9 +53,9 @@ Changing the graph requires regeneration on the hosted compiler and a one-time b
 
 ## Versions and evidence
 
-The starter renewed on **29 December 2026** uses BOM **1.1.1**, runtime **1.2.0**, builder/compiler **1.1.0**, Maven plugin **1.3.5**, and Mongoose and its plugins **1.4.0**. Keep these included versions together.
+The starter renewed on **30 December 2026** uses BOM **1.1.2**, runtime **1.2.0**, builder/compiler **1.1.0**, Maven plugin **1.3.5**, Mongoose **1.4.0** and its managed plugins **1.4.1**. Keep these included versions together.
 
-The signed-out check used Java **21.0.5** on macOS (Apple silicon) and the starter's Maven wrapper. The build and in-process fixture passed; a separate real-server run produced the same six expected lines and stopped cleanly. [Recorded checks and their scope](../test/evidence.md#java-scaffold).
+The signed-out check used Java **21.0.5** and Maven **3.9.9** on macOS **27.0.1** (Apple silicon), starting with an empty dependency cache. It invoked Maven directly; the supplied wrapper selects the same Maven version. The build reused the included processor, and the in-process fixture matched all six expected lines. A separate upgrade check changed only the previous starter's BOM and plugin version numbers; it also built and ran signed out. [Recorded checks and their scope](../test/evidence.md#java-scaffold) keep these results separate from the earlier real-server run.
 
 [Understand what Fluxtion does →](../understand/what-fluxtion-does.md) · [Read the execution rules →](../rules/index.md)
 

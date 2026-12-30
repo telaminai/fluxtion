@@ -32,7 +32,7 @@ Its test checks that `Child:triggered` appears once, last, after the calculation
 
 ## Run a host action in an event cycle
 
-The [published host-event-cycle project](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1/compiler/host-event-cycle) compares a successful host action, a throwing host action and a throwing node. From the v1.2.0-docs.1 checkout, with Java 21 and Maven:
+The [published host-event-cycle project](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.3/compiler/host-event-cycle) compares a successful host action, a throwing host action and a throwing node. From the v1.2.0-docs.3 checkout, with Java 21 and Maven:
 
 ```sh
 mvn -pl compiler/host-event-cycle -am clean package

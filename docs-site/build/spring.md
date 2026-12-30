@@ -8,7 +8,7 @@ Spring here is a graph-authoring tool. The generated host runs without a Spring 
 
 ## Run the example
 
-From the [v1.2.0-docs.1 examples checkout](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1), with Java 21 and Maven:
+From the [v1.2.0-docs.3 examples checkout](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.3), with Java 21 and Maven:
 
 ```sh
 mvn -pl compiler/spring-xml-graph -am clean package
@@ -33,7 +33,7 @@ The `ref="prefix"` constructor argument wires `greeting` to `prefix`. The graph 
 
 <!-- public-code:spring-host -->
 
-The [complete project](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1/compiler/spring-xml-graph) includes Java components, POM, generated source, saved fingerprint and test. Changing the selected graph requires the project's `-Pregen` profile, [compiler sign-in](sign-in.md) and potentially one generation. Do not edit generated source by hand.
+The [complete project](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.3/compiler/spring-xml-graph) includes Java components, POM, generated source, saved fingerprint and test. Changing the selected graph requires the project's `-Pregen` profile, [compiler sign-in](sign-in.md) and potentially one generation. Do not edit generated source by hand.
 
 ## Validate a larger declaration
 
@@ -43,4 +43,4 @@ Inspect the generated graph and test a run after wiring changes. Keep supplier-o
 
 ## Versions and evidence
 
-Runtime **1.2.0**, compiler **1.1.0**, examples tag **v1.2.0-docs.1**. See the [recorded checks](../test/evidence.md#complete-projects) for this module and tag.
+Runtime **1.2.0**, compiler **1.1.0**, examples tag **v1.2.0-docs.3**. See the [recorded checks](../test/evidence.md#complete-projects) for this module and tag.

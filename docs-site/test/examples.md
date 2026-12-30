@@ -4,9 +4,22 @@
 
 <p class="lead">Build the public examples and check their outputs before adapting one for your application.</p>
 
+## Current example releases
+
+These tags update dependency versions and README instructions. Java sources, generated processors and tests are unchanged from the preceding tags. Keep each checkout's dependency versions together.
+
+| Repository | Version |
+|---|---|
+| Fluxtion examples | [v1.2.0-docs.3](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.3) |
+| Mongoose examples | [v1.4.0-docs.2](https://github.com/telaminai/mongoose-examples/tree/v1.4.0-docs.2) |
+| Diamond example | [v1.2.0-docs.1](https://github.com/telaminai/fluxtion-diamond/tree/v1.2.0-docs.1) |
+| Playground sample | [v1.2.0-docs.1](https://github.com/telaminai/fluxtion-playground-sample/tree/v1.2.0-docs.1) |
+
+[Recorded checks](evidence.md#complete-projects) give the default-build results and separate standalone rechecks, and distinguish this dependency update from earlier runs and captures.
+
 ## Start with the new complete projects
 
-The published **v1.2.0-docs.1** additions have complete source, generated processors, saved fingerprints and tests. Choose a page for the exact module commands:
+The **v1.2.0-docs.3** checkout includes complete source, generated processors, saved fingerprints and tests. Choose a page for the exact module commands:
 
 | Project | What its test checks |
 |---|---|
@@ -16,7 +29,7 @@ The published **v1.2.0-docs.1** additions have complete source, generated proces
 | [Spring XML](../build/spring.md) | Selected beans, shared reference, omitted handler and exact greeting |
 | [Supplier jar](../build/vendor-components.md) | Two artifact versions and their different outputs |
 | [Five-second grouped sum](../build/groups.md#sum-each-key-over-a-time-window) | One scheduled tick and the exact per-key sum; explicitly opt-in |
-| [Gym server, v1/v2](../run/mongoose.md) | Seven decisions, live audit export and clean stop; mongoose-examples v1.4.0-docs.1 |
+| [Gym server, v1/v2](../run/mongoose.md) | Seven decisions, live audit export and clean stop; mongoose-examples v1.4.0-docs.2 |
 
 The standalone first processor is independently copyable; the other modules need their repository root. [Recorded checks](evidence.md) collects test counts, versions and the scope of each run, including the separate opt-in window test.
 

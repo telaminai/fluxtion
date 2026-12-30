@@ -21,7 +21,7 @@ For a free developer account, [Telamin's Products page](https://telamin.com/prod
 
 **Default rights to free-tier generated code are not yet published.** [Telamin's licensing page](https://telamin.com/licensing/) marks them TBD and says: “Default rights for generated source and executable outputs need a published legal/product decision.” Ask Telamin for the applicable terms before relying on use or redistribution rights.
 
-The published `fluxtion-examples` source is **GPL-3.0-only**; see its [versioned licence](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/LICENSE). These example-source terms are separate from the runtime and generated-output terms above.
+The published `fluxtion-examples` source is **GPL-3.0-only**; see its [versioned licence](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.3/LICENSE). These example-source terms are separate from the runtime and generated-output terms above.
 
 ## Which builds contact the compiler?
 

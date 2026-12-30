@@ -65,11 +65,11 @@ The fixture reports failure; this demonstration contacts no real payment service
 
 ## Run it signed out
 
-Use **Java 21 and Maven**. [Download examples v1.2.0-docs.2](https://codeload.github.com/telaminai/fluxtion-examples/zip/refs/tags/v1.2.0-docs.2), extract it, and open `use-cases/ai-refund-gate`. Run from that directory so it finds `data/events.txt`:
+Use **Java 21 and Maven**. [Download examples v1.2.0-docs.3](https://codeload.github.com/telaminai/fluxtion-examples/zip/refs/tags/v1.2.0-docs.3), extract it, and open `use-cases/ai-refund-gate`. Run from that directory so it finds `data/events.txt`:
 
 <!-- public-code:gate-run -->
 
-The generated processor, graph and request stamp are included. The unchanged build reuses them without compiler sign-in; a fresh Maven cache needs public dependency downloads. The eight tests check the decisions, requests, audit and replay. Expected output:
+This checkout selects BOM **1.1.2**; its Java sources, generated processor and tests are unchanged from the recorded version below. The generated processor, graph and request stamp are included. The unchanged build reuses them without compiler sign-in; a fresh Maven cache needs public dependency downloads. The eight tests check the decisions, requests, audit and replay. Expected output:
 
 <!-- public-code:gate-output -->
 
@@ -91,6 +91,6 @@ Duplicate history and waiting approvals disappear after a crash unless the host 
 
 `Host.accept` is the integration point. Your assistant adapter supplies **only `RefundProposed`**. Separate host adapters authenticate the person supplying `ApprovalGiven` and the service supplying `PaymentResult`; do not expose the fixture's three event kinds as one assistant-controlled input. Queue external responses until the current event returns.
 
-[Read the source and tests](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.2/use-cases/ai-refund-gate) · [Audit settings](../observe/audit.md) · [Licence and cost](../start/licence-and-cost.md)
+[Read the source and tests](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.3/use-cases/ai-refund-gate) · [Audit settings](../observe/audit.md) · [Licence and cost](../start/licence-and-cost.md)
 
-*Recorded on 29 December 2026: runtime 1.2.0, compiler 1.1.0, BOM 1.1.1, Maven plugin 1.3.5. The example source is [GPL-3.0-only](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/LICENSE).*
+*The log was recorded on 29 December 2026 from examples v1.2.0-docs.2: runtime 1.2.0, compiler 1.1.0, BOM 1.1.1, Maven plugin 1.3.5. The example source is [GPL-3.0-only](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/LICENSE).*

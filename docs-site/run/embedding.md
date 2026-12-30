@@ -6,7 +6,7 @@
 
 ## Run the complete host
 
-From the [v1.2.0-docs.1 examples checkout](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1), with Java 21 and Maven:
+From the [v1.2.0-docs.3 examples checkout](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.3), with Java 21 and Maven:
 
 ```sh
 mvn -pl compiler/embedding-host -am clean package
@@ -17,7 +17,7 @@ It prints `Processed DEMO`. The generated processor and matching saved fingerpri
 
 <!-- public-code:lifecycle-host -->
 
-The [complete module](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1/compiler/embedding-host) contains the node, graph, generated class and test. `EmbeddingTest` checks the exact callback sequence `init`, `start`, `onEvent:DEMO`, `stop`, `tearDown`, once each, and the single output line. The nested `finally` blocks ensure teardown is attempted after the inner work, including a failing stop; initialization itself is outside those blocks.
+The [complete module](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.3/compiler/embedding-host) contains the node, graph, generated class and test. `EmbeddingTest` checks the exact callback sequence `init`, `start`, `onEvent:DEMO`, `stop`, `tearDown`, once each, and the single output line. The nested `finally` blocks ensure teardown is attempted after the inner work, including a failing stop; initialization itself is outside those blocks.
 
 ## Connect it to your application
 

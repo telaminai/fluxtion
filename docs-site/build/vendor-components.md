@@ -8,7 +8,7 @@ This example has two real local Maven modules: `com.acme.examples:greeting-compo
 
 ## Build and run the first version
 
-From the [v1.2.0-docs.1 examples checkout](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1), with Java 21 and Maven:
+From the [v1.2.0-docs.3 examples checkout](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.3), with Java 21 and Maven:
 
 ```sh
 mvn -f compiler/vendor-components/pom.xml clean package
@@ -50,4 +50,4 @@ If you supply components, document their inputs, units, state, root node, constr
 
 ## Versions and evidence
 
-The [complete supplier/application project](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1/compiler/vendor-components) uses runtime **1.2.0** and compiler **1.1.0**. The default build selects v1; the [evidence page](../test/evidence.md#complete-projects) records checks of both versions. The example code is [GPL-3.0-only](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/LICENSE); apply your own supplier's licence and compatibility terms.
+The [complete supplier/application project](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.3/compiler/vendor-components) uses runtime **1.2.0** and compiler **1.1.0**. The default build selects v1; the [evidence page](../test/evidence.md#complete-projects) records checks of both versions. The example code is [GPL-3.0-only](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.3/LICENSE); apply your own supplier's licence and compatibility terms.

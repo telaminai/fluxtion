@@ -47,7 +47,7 @@ Use this smaller configuration when the generated Java is already present for th
 
 <!-- public-code:first-pom -->
 
-[View the same POM in the versioned example](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/pom.xml).
+[View the same POM in the versioned example](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.3/getting-started/first-processor/pom.xml).
 
 ## Declare a builder
 

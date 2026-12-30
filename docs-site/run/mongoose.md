@@ -8,7 +8,7 @@ Ana, Ben and Cleo visit a gym with room for two. The first version counts Ana's 
 
 ## Download and build
 
-Use **Java 21, Maven and Bash**. [Download mongoose-examples v1.4.0-docs.1](https://codeload.github.com/telaminai/mongoose-examples/zip/refs/tags/v1.4.0-docs.1) and extract the whole repository. Keep the root POM: `gym-audit-story` uses it as its parent. From the repository root:
+Use **Java 21, Maven and Bash**. [Download mongoose-examples v1.4.0-docs.2](https://codeload.github.com/telaminai/mongoose-examples/zip/refs/tags/v1.4.0-docs.2) and extract the whole repository. Keep the root POM: `gym-audit-story` uses it as its parent. From the repository root:
 
 ```sh
 mvn -f gym-audit-story/pom.xml clean package
@@ -33,7 +33,7 @@ Wait for all **seven decisions** before exporting the whole day. Export keeps th
 | 3: Ana taps again | Admitted and counted twice | Refused: already inside |
 | 4: Ben enters | Refused: full | Admitted |
 
-The other five decisions are identical. The [published input and expected-output files](https://github.com/telaminai/mongoose-examples/tree/v1.4.0-docs.1/gym-audit-story/v1/src/main/resources/gym) let you inspect the whole day.
+The other five decisions are identical. The [published input and expected-output files](https://github.com/telaminai/mongoose-examples/tree/v1.4.0-docs.2/gym-audit-story/v1/src/main/resources/gym) let you inspect the whole day.
 
 ## Open the matching log and graph
 
@@ -60,7 +60,7 @@ The example's `ClosingWebAdminService` explicitly closes the local listener at s
 
 ## Understand the host configuration
 
-The [complete server configuration](https://github.com/telaminai/mongoose-examples/blob/v1.4.0-docs.1/gym-audit-story/host/src/main/resources/gym/server.yml) declares:
+The [complete server configuration](https://github.com/telaminai/mongoose-examples/blob/v1.4.0-docs.2/gym-audit-story/host/src/main/resources/gym/server.yml) declares:
 
 | Setting | Meaning in this example |
 |---|---|
@@ -76,6 +76,6 @@ The [original story screenshots](../from-words-to-system.md#run-on-a-server) sho
 
 ## Versions and limits
 
-The published tag uses runtime **1.2.0**, compiler **1.1.0** and Mongoose **1.4.0**; see the [current dependency set](../reference/versions.md#current-documentation-baseline). The full [example README](https://github.com/telaminai/mongoose-examples/blob/v1.4.0-docs.1/gym-audit-story/README.md) owns the commands and supported changes.
+The published tag uses runtime **1.2.0**, compiler **1.1.0** and Mongoose **1.4.0**; see the [current dependency set](../reference/versions.md#current-documentation-baseline). The full [example README](https://github.com/telaminai/mongoose-examples/blob/v1.4.0-docs.2/gym-audit-story/README.md) owns the commands and supported changes.
 
 This is a local demonstration. Unknown entry is refused, but an unmatched leave still says LEFT. It has no saved membership state, restart recovery, exactly-once guarantee or remote authentication. Test deployment, load and recovery separately. The console's Replay displays records; [application reruns](state-replay.md) have additional requirements. Graph changes require sign-in and can generate both variants; unchanged builds use neither hosted generation nor sign-in.

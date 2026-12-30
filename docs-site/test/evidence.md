@@ -34,6 +34,19 @@ This set has **no cases for filters, equal objects, push references or the retur
 
 ## Complete public projects {#complete-projects}
 
+On **30 December 2026**, the updated example repositories passed these default builds, with **no failures, errors or skips**:
+
+| Source | Passing tests in its default build |
+|---|---:|
+| [Fluxtion examples v1.2.0-docs.3](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.3) | 25 |
+| [Mongoose examples v1.4.0-docs.2](https://github.com/telaminai/mongoose-examples/tree/v1.4.0-docs.2) | 31 |
+| [Diamond v1.2.0-docs.1](https://github.com/telaminai/fluxtion-diamond/tree/v1.2.0-docs.1) | 13 |
+| [Playground sample v1.2.0-docs.1](https://github.com/telaminai/fluxtion-playground-sample/tree/v1.2.0-docs.1) | 1 |
+
+These are **70 tests** across the four root builds. Separate standalone builds repeated the first processor's one test, the audited processor's one test and the refund gate's eight tests; all passed. That makes **80 passing test executions**, including those ten rechecks. Test names and counts matched the checks before the dependency update. Only POMs and READMEs changed; Java sources, generated processors and tests stayed unchanged. These results check the named projects, not every application using the dependencies.
+
+The earlier results below retain their original tags and conditions:
+
 | Source | Recorded result | Conditions |
 |---|---|---|
 | [Fluxtion examples v1.2.0-docs.1](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.1) | 17 default tests; no failures, errors or skips | Java 21, warm dependency cache; committed processors reused without hosted generation or sign-in |
@@ -86,9 +99,15 @@ The [scheduled-window example](../build/groups.md#sum-each-key-over-a-time-windo
 
 ## Java scaffold {#java-scaffold}
 
-The [Java authoring scaffold](../start/by-hand.md) renewed on **29 December 2026** uses BOM **1.1.1**, runtime **1.2.0**, builder/compiler **1.1.0**, Maven plugin **1.3.5**, and Mongoose and its plugins **1.4.0**. Its signed-out check used Java **21.0.5** on macOS (Apple silicon) and the starter's own Maven wrapper. The included processor was reused; the build and in-process fixture passed, with all six expected word-count lines matching.
+On **30 December 2026**, the renewed [Java authoring scaffold](../start/by-hand.md) was checked with BOM **1.1.2**, runtime **1.2.0**, builder/compiler **1.1.0**, Maven plugin **1.3.5**, Mongoose **1.4.0** and its managed plugins **1.4.1**. A download from the exact release candidate built signed out with Java **21.0.5** and Maven **3.9.9** on macOS **27.0.1** (Apple silicon), starting with an empty dependency cache. This build invoked Maven directly; a separate version-only check confirmed the starter's wrapper also selects Maven 3.9.9. It reused the included processor; the fixture matched all six expected word-count lines, and all 73 original project files stayed unchanged.
 
-A separate real-server check used a copy of that fresh project with only its admin port changed. It produced the same six exact output lines and stopped cleanly. After publication, the live starter's archive members matched the checked candidate. The public Java download's POM and six expected lines were inspected again for this documentation update.
+A separate upgrade check used the previous public starter ZIP. Only its POM changed: BOM **1.1.1 → 1.1.2** and managed plugins **1.4.0 → 1.4.1**. The signed-out build reused the processor and the fixture passed. The shipped processor, graph and saved request stamp were unchanged by this release. These checks did not exercise initial compiler sign-in or hosted regeneration.
+
+### Previous starter checks
+
+The starter renewed on **29 December 2026** used BOM **1.1.1**, runtime **1.2.0**, builder/compiler **1.1.0**, Maven plugin **1.3.5**, and Mongoose and its plugins **1.4.0**. Its signed-out check used Java **21.0.5** on macOS (Apple silicon) and the starter's own Maven wrapper. The included processor was reused; the build and in-process fixture passed, with all six expected word-count lines matching.
+
+A separate real-server check used a copy of that 29 December project with only its admin port changed. It produced the same six exact output lines and stopped cleanly. After that publication, the live starter's archive members matched its checked candidate.
 
 Initial compiler sign-in, hosted regeneration and Windows/Linux execution were outside this starter check. The fixture requires Bash and Python 3; the inspected archive has no native Windows fixture launcher or `run-server.cmd`. The separate Analyser-bundle empty-cache result is not a Java-starter empty-cache result.
 

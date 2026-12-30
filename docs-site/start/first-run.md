@@ -8,20 +8,20 @@ This is an audited version of [Your first processor](first-processor.md): Price 
 
 ## What the audited version adds
 
-The original example stays unchanged. The [audited project](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.2/getting-started/first-processor-audited) adds capture around the same calculations:
+The original example stays unchanged. The [audited project](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.3/getting-started/first-processor-audited) adds capture around the same calculations:
 
 | Your first processor | Audited version |
 |---|---|
-| Graph declares the four nodes | [Graph](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/getting-started/first-processor-audited/src/main/java/com/acme/firstaudited/Graph.java#L16) also enables invocation tracing with `cfg.addEventAudit(LogLevel.INFO, true, false)` |
-| Nodes print their calls | Nodes also extend `EventLogNode` and log their values; [Risk](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/getting-started/first-processor-audited/src/main/java/com/acme/firstaudited/Risk.java#L18) adds `auditLog.info("value", value).info("limit", limit)` |
-| Main runs the four inputs | [Main](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/getting-started/first-processor-audited/src/main/java/com/acme/firstaudited/Main.java#L14-L31) installs a file sink before `init`, writes each completed record as a YAML document, and closes it after stop and tear-down |
-| Test checks eight console lines | [RiskAuditTest](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/getting-started/first-processor-audited/src/test/java/com/acme/firstaudited/RiskAuditTest.java#L19-L56) checks those lines and the calls and values in the written log |
+| Graph declares the four nodes | [Graph](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.3/getting-started/first-processor-audited/src/main/java/com/acme/firstaudited/Graph.java#L16) also enables invocation tracing with `cfg.addEventAudit(LogLevel.INFO, true, false)` |
+| Nodes print their calls | Nodes also extend `EventLogNode` and log their values; [Risk](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.3/getting-started/first-processor-audited/src/main/java/com/acme/firstaudited/Risk.java#L18) adds `auditLog.info("value", value).info("limit", limit)` |
+| Main runs the four inputs | [Main](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.3/getting-started/first-processor-audited/src/main/java/com/acme/firstaudited/Main.java#L14-L31) installs a file sink before `init`, writes each completed record as a YAML document, and closes it after stop and tear-down |
+| Test checks eight console lines | [RiskAuditTest](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.3/getting-started/first-processor-audited/src/test/java/com/acme/firstaudited/RiskAuditTest.java#L19-L56) checks those lines and the calls and values in the written log |
 
 Here `INFO` enables method tracing at INFO level; `true` includes the event's `toString()` text in the record, and `false` omits the thread name.
 
 ## Run it
 
-Use **Java 21 and Maven**. [Download the v1.2.0-docs.2 examples](https://codeload.github.com/telaminai/fluxtion-examples/zip/refs/tags/v1.2.0-docs.2), extract the archive, and copy the whole `getting-started/first-processor-audited` folder into an empty directory. It has its own POM. From that copied folder:
+Use **Java 21 and Maven**. [Download the v1.2.0-docs.3 examples](https://codeload.github.com/telaminai/fluxtion-examples/zip/refs/tags/v1.2.0-docs.3), extract the archive, and copy the whole `getting-started/first-processor-audited` folder into an empty directory. It has its own POM. From that copied folder:
 
 <!-- public-code:first-audited-run -->
 
