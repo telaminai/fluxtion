@@ -51,6 +51,8 @@ For an existing application, [Maven integration provides a complete standalone s
 
 Keep these executions, exclusions and profiles together when adapting this advanced pipeline. Promotion happens before tests, so review or restore generated changes after a failed test. Clean after class or package renames. The `regen` profile belongs to this versioned example; the smaller [first-processor plugin block](existing-maven.md#complete-generation-plugin-block) uses two builds instead.
 
+Check that [configured node values survive generation](../reference/limits.md#preserve-configured-values): inspect the generated Java and test non-default values.
+
 ## Good to know
 
 - Interpreted and DSL builds also use the model-service boundary; see [what compilation sends](sign-in.md#what-compilation-sends).
