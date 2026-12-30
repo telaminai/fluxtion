@@ -33,13 +33,15 @@ Use an **API token (`FLUXTION_API_TOKEN`)** from the CI secret store; do not run
 
 ## Self-hosting
 
-**Self-hosting the Fluxtion compiler is in development.** Ask [Telamin](mailto:hello@telamin.com) about availability and terms before designing a deployment around it. `FLUXTION_COMPILER_URL` selects an explicitly agreed compiler endpoint other than the public managed service; it does not make a private generator available. See [Telamin's licensing page](https://telamin.com/licensing/).
+**Self-hosting the Fluxtion compiler is in development.** If configured values mustn't leave your own domain, ask [Telamin](mailto:hello@telamin.com) about a compiler hosted there under a commercial agreement. Check availability and terms before designing a deployment around it. `FLUXTION_COMPILER_URL` selects an explicitly agreed compiler endpoint other than the public managed service; it does not make a private generator available. See [Telamin's licensing page](https://telamin.com/licensing/).
 
 ## What compilation sends
 
 **Your source code stays with you.** The hosted compiler receives a description of the graph: names, types, method signatures, connections, settings and the values you configure in nodes. This compilation request never contains source files, method bodies, compiled classes, runtime events or audit records.
 
 **Private instance fields can be included.** Transient fields and fields marked `@FluxtionIgnore` are left out. A value excluded by one route can still enter through a constructor or serialisation; an exclusion annotation is not a secrecy boundary. **Do not put credentials or other secrets in configured node fields.** Supply them through [registered services](services.md) or runtime injection after the processor is built.
+
+If configured values mustn't leave your own domain, ask [Telamin](mailto:hello@telamin.com) about a compiler hosted there under a commercial agreement. This is [in development](#self-hosting).
 
 Compilation requests are **encrypted in transit over HTTPS**. The builder refuses plain HTTP except for localhost testing. The compiler sign-in or API token travels in the `Authorization` header, not in the model body. A separate assistant or hosting product has its own data handling boundary.
 
