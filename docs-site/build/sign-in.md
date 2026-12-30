@@ -47,6 +47,6 @@ The published builder has no local generator. Already generated processors execu
 
 ## How long the service keeps it {#retention}
 
-The [published privacy notice](https://fluxtion-playground.dev/privacy), checked **29 December 2026**, says: **“We do not keep the graph or source you send for generation.”** The usage ledger stores a request hash rather than the submitted content. A generated result remains downloadable for **24 hours**, so a retry after a lost response can collect it.
+The [published privacy notice](https://fluxtion-playground.dev/privacy), checked **30 December 2026**, says: **“We do not keep the graph description you send for generation; your source code is never sent.”** The usage ledger stores a request hash rather than the submitted content. A generated result remains downloadable for **24 hours**, so a retry after a lost response can collect it.
 
 After that window, download access ends; a regular cleanup deletes the stored result, running ten minutes after the preceding cleanup finishes. **The 24-hour retrieval window is not a hard deletion deadline.** Database backups, **“kept for up to 89 days for recovery”**, can contain results present when the backup was taken. Read the notice for account and usage-record retention as well as generated results.

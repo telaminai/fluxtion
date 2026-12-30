@@ -34,7 +34,7 @@ The published `fluxtion-examples` source is **GPL-3.0-only**; see its [versioned
 
 [Generation and reuse](../build/compile.md) explains the build stages; [what compilation sends](../build/sign-in.md#what-compilation-sends) describes the model boundary. Skipping generation is only suitable for an unchanged processor you already have.
 
-The [privacy notice](https://fluxtion-playground.dev/privacy) says submitted graphs and source are not retained; the usage ledger records a request hash. Generated results can be retrieved for **24 hours**. Deletion follows periodic cleanup, and recovery backups can retain results for up to **89 days**. See [the retention details](../build/sign-in.md#retention); the download window is not a deletion guarantee.
+The [privacy notice](https://fluxtion-playground.dev/privacy) says submitted graph descriptions are not retained; the usage ledger records a request hash. Generated results can be retrieved for **24 hours**. Deletion follows periodic cleanup, and recovery backups can retain results for up to **89 days**. See [the retention details](../build/sign-in.md#retention); the download window is not a deletion guarantee.
 
 ## Pricing and evaluation
 
