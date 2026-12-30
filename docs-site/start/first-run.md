@@ -4,7 +4,7 @@
 
 <p class="lead">Why did one trade raise an alert and the other not? Open the graph and its log together, then ask the assistant to show you.</p>
 
-This is an audited version of [Your first processor](first-processor.md): Price and Position feed Risk; Risk feeds Alert. It uses the same four inputs and the same limit of **100**. The two pictures below come from a real run and conversation on **29 December 2026**, using **Analyser 1.43.0**.
+This is an audited version of [Your first processor](first-processor.md): Price and Position feed Risk; Risk feeds Alert. It sends price 10, trade 5, trade 10, then price 10 again, with a limit of **100**. The two pictures below come from a real run and conversation on **29 December 2026**, using **Analyser 1.43.0**.
 
 ## What the audited version adds
 
@@ -17,13 +17,19 @@ The original example stays unchanged. The [audited project](https://github.com/t
 | Main runs the four inputs | [Main](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/getting-started/first-processor-audited/src/main/java/com/acme/firstaudited/Main.java#L14-L31) installs a file sink before `init`, writes each completed record as a YAML document, and closes it after stop and tear-down |
 | Test checks eight console lines | [RiskAuditTest](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/getting-started/first-processor-audited/src/test/java/com/acme/firstaudited/RiskAuditTest.java#L19-L56) checks those lines and the calls and values in the written log |
 
+Here `INFO` enables method tracing at INFO level; `true` includes the event's `toString()` text in the record, and `false` omits the thread name.
+
 ## Run it
 
 Use **Java 21 and Maven**. [Download the v1.2.0-docs.2 examples](https://codeload.github.com/telaminai/fluxtion-examples/zip/refs/tags/v1.2.0-docs.2), extract the archive, and copy the whole `getting-started/first-processor-audited` folder into an empty directory. It has its own POM. From that copied folder:
 
 <!-- public-code:first-audited-run -->
 
-The generated Java, matching GraphML and saved fingerprint are included. An unchanged build reuses them without compiler sign-in or hosted generation; a fresh machine may download public dependencies. The [recorded check](../test/evidence.md#first-processor-audited) passed the log/output test and produced the original eight console lines.
+The main prints:
+
+<!-- public-code:first-audited-output -->
+
+The generated Java, matching GraphML and [saved fingerprint](../build/compile.md#saved-fingerprint) are included. An unchanged build reuses them without compiler sign-in or hosted generation; a fresh machine may download public dependencies. The [recorded check](../test/evidence.md#first-processor-audited) passed the log/output test and produced the original eight console lines.
 
 Open these two files from your copy together:
 
@@ -34,11 +40,13 @@ Each run replaces that log. Add `-Dexec.args=logs/another-run.yaml` to the secon
 
 ## Open the graph and log
 
-In **Analyser 1.43.0**, after running the example:
+[Install the Analyser](https://telaminai.github.io/fluxtionauditlog-analyser/install/) if needed. In **Analyser 1.43.0**, after running the example:
 
 1. Choose **Audit log → Open log…**, select `logs/first-processor.yaml`, then **Open**. You will see eight records, with `recordIndex` from 0 to 7.
 2. Open the graph explicitly: **Sources → Open GraphML…**, then select the `RiskProcessor.graphml` named above and choose **Open**. The **Topology** tab shows the dependencies. **Graph** is a different tab, for charts. Opening the log alone did not discover its graph in the checked session.
 3. In **Records**, click the row with `recordIndex` **3**, then **4**, then **5**, keeping Topology selected. The graph shows **2**, **3** and **1** components that ran, respectively. The **Record detail → Logical** view shows their logged values. Use `recordIndex`, not the row's position after filtering.
+
+GraphML also contains the framework's own nodes. With scaffolding hidden, Topology shows the four business nodes and the two event inputs.
 
 Those three records answer both questions below without an assistant. The [Analyser's guided tour](https://telaminai.github.io/fluxtionauditlog-analyser/start/tour-and-sample/) explains the rest of the window.
 
@@ -70,12 +78,16 @@ In the recorded conversation below, the assistant built and ran the example, the
 > - 2, second trade (record 4, quantity 10): positions add up, so the position became 15 and the risk 150. Alert ran and logged 150.
 > - 3, Risk: this is the gate. It ran on both trades, and its calc() method ends with return value > limit (Risk.java:21). That was false for 50 and true for 150.
 > - 4, Alert: the processor calls it only when Risk returns true.
->
+
+**Editorial correction:** the quoted `Risk.java:21` is the closing brace; the return statement is at [Risk.java:19](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/getting-started/first-processor-audited/src/main/java/com/acme/firstaudited/Risk.java#L19).
+
+**Answer continued:**
+
 > The missing Alert entry does mean Alert never ran, because this example traces every node call. The log doesn't record the true/false result itself; that part comes from the source code.
 >
 > Build and run: the build and its test passed, and the run printed the expected eight lines. The graph matches the log: it declares all four nodes that logged.
 
-**Editorial correction:** the quoted `Risk.java:21` points to the closing brace. The return statement is at [Risk.java:19](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/getting-started/first-processor-audited/src/main/java/com/acme/firstaudited/Risk.java#L19). The explanation of the two results is unchanged. This is [R6: answers control propagation](../rules/index.md#r6), with Alert activated by its parent under [R8](../rules/index.md#r8).
+In this graph, [R6](../rules/index.md#r6) means true passes a change on and false stops it; [R8](../rules/index.md#r8) lets Risk's true answer activate Alert.
 
 ## Why did Risk not run on the last price?
 
@@ -110,7 +122,7 @@ You can check the cited [price comparison](https://github.com/telaminai/fluxtion
 
 ## Find the same records
 
-`recordIndex` counts from **0 in the unfiltered exported log**. It is not a row's position after filtering. Records 0 and 1 are Init and Start; 6 and 7 are Stop and TearDown.
+`recordIndex` is the Analyser's count of the file's audit-record documents, starting at **0**; it is not a field stored in the YAML or a row's position after filtering. Records 0 and 1 are Init and Start; 6 and 7 are Stop and TearDown.
 
 | recordIndex | Input | Recorded calls and values |
 |---|---|---|

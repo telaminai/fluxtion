@@ -401,5 +401,15 @@
     "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/getting-started/first-processor-audited/README.md",
     "version": "v1.2.0-docs.2",
     "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
+  },
+  "first-audited-output": {
+    "file": "updates/v1.2.0-docs.2/getting-started/first-processor/README.md",
+    "language": "text",
+    "index": 1,
+    "source_sha256": "8b0dc8d0a35fa61006f95472e28976d4d3b0809a528e8ad30da3546cfdf2badb",
+    "code_sha256": "a26370fa49f9d436f3d563f094b934295f0296d711f3603b5a80372d712665ea",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/getting-started/first-processor/README.md",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
   }
 }
