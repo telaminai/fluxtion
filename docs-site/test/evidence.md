@@ -2,7 +2,35 @@
 
 <p class="lead">Which version ran, what passed and what that check covered.</p>
 
-The guides give commands and expected results. This page collects the recorded checks behind them, as of **29 December 2026**. Each result belongs to its named source and environment; use your own application tests to check your changes. Building this documentation verifies pinned source and output inclusions; it does not run the Java examples again.
+The guides give commands and expected results. This page collects the recorded checks behind them, as of **30 December 2026**. Each result belongs to its named source and environment; use your own application tests to check your changes. Building this documentation verifies pinned source and output inclusions; it does not run the Java examples again.
+
+## Worked-case results {#worked-case-results}
+
+On **29 December 2026**, **339 of 340 cases passed in all nine tested settings**, using runtime and builder API **1.2.0** and builder **1.1.0**. Generation ran locally, not on the hosted service. Some cases have more than one variant: there were **3,573 runs, with 3,564 passes and 9 failures**.
+
+The one failing case failed in all nine settings: two `@OnParentUpdate` methods both found the same parent **by type**, but only one was called. Name the parent's field explicitly in each method to work around [this limitation](../reference/limits.md#parent-update-by-type).
+
+| Public rule | Cases that name it | Of these, passing in all nine settings |
+|---|---:|---:|
+| R1 | 107 | 106 |
+| R2 | 74 | 74 |
+| R3 | 30 | 30 |
+| R4 | 111 | 110 |
+| R5 | 18 | 18 |
+| R6 | 70 | 69 |
+| R7 | 47 | 46 |
+| R8 | 143 | 142 |
+| R9 | 57 | 56 |
+| R10 | 146 | 146 |
+| R11 | 64 | 64 |
+| R12 | 111 | 111 |
+| R13 | 4 | 4 |
+
+**Do not add the rows:** a case can name several rules. Another **27 cases** name no numbered rule; they concern what counts as a node, start and stop, or an extension. These counts record which rules the cases name, not how much of each rule is covered. Read the [public rules](../rules/index.md) alongside the results.
+
+The nine settings are **not nine independent implementations**. Only four cases name R13, but every case ran in all nine settings, providing wider evidence across settings. The setting intended to split large handlers split nothing in graphs this small.
+
+This set has **no cases for filters, equal objects, push references or the return values of exported service methods**. These are tests of the stated graphs, events and checks, not proof of every application or every input.
 
 ## Complete public projects {#complete-projects}
 

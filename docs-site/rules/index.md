@@ -507,7 +507,7 @@ The caller gets the node's own exception. A `stop()` asked for during the failed
 Myth: one throw breaks the processor.
 
 !!! info "Versions and evidence"
-    Fluxtion is **tested against more than 300 worked cases on version 1.2.0**. See the [known limits](../reference/limits.md). The public examples above report the same output across supported forms for runtime 1.2.0 / compiler 1.1.0; this page reuses those recorded results. Testing these cases does not establish arbitrary application correctness.
+    Fluxtion is **[tested against more than 300 worked cases on version 1.2.0](../test/evidence.md#worked-case-results)**. See the [known limits](../reference/limits.md). The public examples above report the same output across supported forms for runtime 1.2.0 / compiler 1.1.0; this page reuses those recorded results. Testing these cases does not establish arbitrary application correctness.
 
 ## Apply the rules
 

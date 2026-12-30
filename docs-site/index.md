@@ -95,4 +95,4 @@ An assistant can help write the components while the compiler handles their coor
 [Sign off the build](from-words-to-system.md#sign-off) · [Execution rules](rules/index.md) · [Failed events](run/events.md)
 
 !!! info "Versions and evidence"
-    The graph above ran on runtime **1.2.0** with compiler **1.1.0**. Fluxtion is **tested against more than 300 worked cases on version 1.2.0**; see the [known limits](reference/limits.md). The Java starter has its own [recorded version and result](start/by-hand.md#versions-and-evidence).
+    The graph above ran on runtime **1.2.0** with compiler **1.1.0**. Fluxtion is **[tested against more than 300 worked cases on version 1.2.0](test/evidence.md#worked-case-results)**; see the [known limits](reference/limits.md). The Java starter has its own [recorded version and result](start/by-hand.md#versions-and-evidence).

@@ -4,7 +4,7 @@ This page scopes the runtime **1.2.0 / compiler 1.1.0** baseline. A workaround b
 
 | Limit | Practical response |
 |---|---|
-| Two parent-update methods finding one parent by type: only one is called | Name the parent's field explicitly in each; [extensions](../rules/extensions.md#parent-update-is-a-separate-role) |
+| <span id="parent-update-by-type"></span>Two parent-update methods finding one parent by type: only one is called | Name the parent's field explicitly in each; [extensions](../rules/extensions.md#parent-update-is-a-separate-role) |
 | A join after a sliding window of a custom mutable aggregate emits unchanged values on each full-window roll | Prefer immutable result values or supported JDK collections; [groups](../build/groups.md) |
 | Change filters cannot deep-copy arbitrary mutable objects, custom collections or every JDK wrapper/view | Test the exact value type; use immutable values when changes must be compared |
 | A quiet feed skips two or more tumbling periods: the last closed bucket is empty and the earlier values are not published | Deliver a tick at least once per period on the owning thread; [windows and clocks](../build/windows.md) |
@@ -19,7 +19,7 @@ This page scopes the runtime **1.2.0 / compiler 1.1.0** baseline. A workaround b
 
 Execution rules do not supply thread safety, durable transactions, rollback, exactly-once effects or deterministic external services. [Embedding](../run/embedding.md), [state and replay](../run/state-replay.md) and [application tests](../test/own-application.md) describe those responsibilities.
 
-The public execution contract was **tested against more than 300 worked cases on version 1.2.0**. That is versioned evidence for those cases, not proof of arbitrary application correctness. The [upgrade guide](../releases/upgrade-1.2.0.md) is the source for release-specific behaviour changes.
+The public execution contract was **[tested against more than 300 worked cases on version 1.2.0](../test/evidence.md#worked-case-results)**. That is versioned evidence for those cases, not proof of arbitrary application correctness. The [upgrade guide](../releases/upgrade-1.2.0.md) is the source for release-specific behaviour changes.
 
 ---
 
