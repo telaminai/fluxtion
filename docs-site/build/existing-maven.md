@@ -19,6 +19,8 @@ When adapting it, keep the execution order and make these two names match your p
 - Set `generatedPackage` to the package chosen by your graph builder: `com.acme.first.generated` here.
 - The first compile excludes `**/*Main.java`; the host compile includes it. Extend **both** patterns to cover every class that refers to the generated processor, such as your service adapters or runners. Graph definitions and their component types must compile without those classes.
 
+To find candidate host classes, search `src/main/java` for your generated package name (for example, `grep -rlF 'com.acme.first.generated' src/main/java`), then review the matches before extending both patterns.
+
 For the first hosted generation, [sign in to the compiler](sign-in.md), then build:
 
 ```sh
