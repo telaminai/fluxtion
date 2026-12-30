@@ -2,7 +2,7 @@
 
 Orientation for writing or modifying Fluxtion code: the core model, the authoring surfaces, compile shapes and common errors. Everything else is a pointer.
 
-Full site text: https://telaminai.github.io/fluxtion/claude-full.txt (646,130 bytes).
+Full site text: https://telaminai.github.io/fluxtion/claude-full.txt (654,351 bytes).
 
 This file is the canonical author-orientation document maintained by Telamin AI. It is intentionally written for an LLM cold-start — the structure is symptom-organised so you can scan it.
 
@@ -25,6 +25,8 @@ Node configuration is sent: configured node instance field values, private field
 
 - Starter to build an application (zip): https://fluxtion-playground.dev/start/scaffold?template=java-authoring - a Maven project with a word-count example and its included generated processor, ready to build signed out and check six expected output lines. It selects BOM 1.1.2, runtime 1.2.0, builder/compiler 1.1.0, Maven plugin 1.3.5, Mongoose 1.4.0 and managed plugins 1.4.1. Author the graph in plain Java; its processor can run in Mongoose (https://telaminai.github.io/mongoose/), the event server that supplies feeds, sinks, threads and admin. Download: `curl -L -o java-authoring.zip "https://fluxtion-playground.dev/start/scaffold?template=java-authoring" && unzip java-authoring.zip` (unpacks to `java-authoring/`; optional group, artifact and basePackage parameters name the project). The JBang quickstarts in the docs run single-file examples to explore the API; an application starts from this starter.
 - Embedded starter (zip), only to embed a processor in your own JVM application: https://fluxtion-playground.dev/start/scaffold?template=fluxtion-embedded - its main interprets the graph at startup, so it builds the graph on the hosted compiler every time it starts.
+
+HTTP request/reply: https://telaminai.github.io/fluxtion/run/http-requests/ — a tested included processor in an existing Java server or a custom Mongoose source. One owner runs the graph; each request gets a bounded wait on its own future. A timeout does not undo a started call. svc-admin-rest exposes fixed admin-command routes, not arbitrary JSON business endpoints.
 
 ## The mental model in 60 seconds
 
