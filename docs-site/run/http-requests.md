@@ -42,7 +42,7 @@ Two requests can wait concurrently, but this one processor runs them serially. E
 
 `MongooseHost` uses a custom `AbstractEventSourceService<Request>` and exactly one subscriber. HTTP handlers enqueue envelopes; one publisher thread calls `output.tryPublish(request, null)`. Mongoose's processor group delivers them to the host adapter, which calls the included generated processor on that group's thread and completes the matching future.
 
-The source must call `output.startComplete()` from its `startComplete()` callback. Without it, `tryPublish` keeps requests in the startup cache. This omission was caught by the example's request/reply tests before the guide was written. The feed explicitly uses `PAUSE`; a false result means retain the same envelope and retry later. A true result means accepted by the publisher, **not** that the graph has finished: only the reply future establishes this example's completion.
+The source must call `output.startComplete()` from its `startComplete()` callback. Without it, `tryPublish` keeps requests in the startup cache. The feed explicitly uses `PAUSE`; a false result means retain the same envelope and retry later. A true result means accepted by the publisher, **not** that the graph has finished: only the reply future establishes this example's completion.
 
 This is an in-memory request source, without source positions or crash recovery. Use one subscriber for this request/reply pattern; broadcasting the same request to multiple processors could execute it more than once and race to answer. Start accepting HTTP only after the host is ready. Stop admission, settle or fail outstanding replies, and then stop the host; do not let a new request race in during teardown.
 
