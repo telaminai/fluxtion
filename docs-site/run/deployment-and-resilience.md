@@ -6,7 +6,7 @@
 
 | The processor | What surrounds it |
 |---|---|
-| Calls your components in the order selected for its build | Delivers events serially on the owning thread |
+| Calls your components in the order fixed for its build | Delivers events serially on the owning thread |
 | Holds application state in its node objects | Chooses what is saved, where and when |
 | Calls configured outputs | Carries out database writes, messages and other effects |
 | Emits the audit records enabled by its configuration | Retains those records and their matching build |
@@ -39,17 +39,23 @@ An external payment or email is a different boundary. A crash between sending it
 
 ## The starter's optional PersistentNode
 
-The Java starter includes the `svc-cache` dependency. Its node tool can create a subclass of `PersistentNode<State>` with `tools/new-node.sh Name --persist appState`. The subclass supplies `state()`, `restore(saved)` and `stateKey()`, and registers the named cache service. It saves **the state you return**, not every field or the whole graph.
+The Java starter has a ready component for the second design, `PersistentNode`. You say which state to save; after a restart it puts that back and skips deliveries it has already saved. **It survives an ordinary restart; it is not built to survive a power cut.**
 
-For Mongoose **1.4.0** with plugins **1.4.1**, the saved record contains the JSON state plus each feed's source epoch and position. With a positioned delivery, `@AfterEvent` registers a completion callback: the write happens when the delivery, including queued events, finishes, before acknowledgement. It is not a write after each nested event. Without a positioned delivery, it saves in the event-cycle cleanup instead.
+Start each state-changing or publishing handler with `if (replayed()) return false;`. Use one `PersistentNode` per processor, or independent nodes: dependent nodes saved separately can restore inconsistent positions after a crash.
 
-Start each state-changing or publishing handler with `if (replayed()) return false;`. The guard recognises a delivery whose feed, epoch and position are already covered by the saved state. It does not compare event contents or undo an external effect. A new source epoch or an event without a source position is not skipped. Queued work within a new delivery still runs. Restoring an older state format without trusted epoch information does not enable the skip guard.
+??? info "Details and limits"
 
-Use synchronous `JsonFileCache` writes (`asyncWrite: false`) without moving the cache onto an agent group. Each node writes its own record. Use one `PersistentNode` per processor, or independent nodes: a crash between dependent nodes' saves can otherwise restore inconsistent positions and skip work a downstream node still needs.
+    The Java starter includes the `svc-cache` dependency. Its node tool can create a subclass of `PersistentNode<State>` with `tools/new-node.sh Name --persist appState`. The subclass supplies `state()`, `restore(saved)` and `stateKey()`, and registers the named cache service. It saves **the state you return**, not every field or the whole graph.
 
-The cache writes a temporary file and replaces the destination. It falls back to a non-atomic replacement if the filesystem does not support atomic moves; this code does not force the file or directory to stable storage. Do not infer a power-loss guarantee from a successful return. Test the actual filesystem and failure policy you intend to use.
+    For Mongoose **1.4.0** with plugins **1.4.1**, the saved record contains the JSON state plus each feed's source epoch and position. With a positioned delivery, `@AfterEvent` registers a completion callback: the write happens when the delivery, including queued events, finishes, before acknowledgement. It is not a write after each nested event. Without a positioned delivery, it saves in the event-cycle cleanup instead.
 
-Generated and interpreted processors are the supported hosts for this pattern. The source explicitly excludes reliable persistence after a partial failure retried through a handwritten wrapper. Read the [released PersistentNode contract](https://github.com/telaminai/mongoose-plugins/blob/4c945d1617fbdc570593ba305af25ae269faaa7d/service/svc-cache/src/main/java/com/telamin/mongoose/plugin/svc/cache/PersistentNode.java) and [cache implementation](https://github.com/telaminai/mongoose-plugins/blob/4c945d1617fbdc570593ba305af25ae269faaa7d/service/svc-cache/src/main/java/com/telamin/mongoose/plugin/svc/cache/JsonFileCache.java) before relying on this pattern.
+    Start each state-changing or publishing handler with `if (replayed()) return false;`. The guard recognises a delivery whose feed, epoch and position are already covered by the saved state. It does not compare event contents or undo an external effect. A new source epoch or an event without a source position is not skipped. Queued work within a new delivery still runs. Restoring an older state format without trusted epoch information does not enable the skip guard.
+
+    Use synchronous `JsonFileCache` writes (`asyncWrite: false`) without moving the cache onto an agent group. Each node writes its own record. Use one `PersistentNode` per processor, or independent nodes: a crash between dependent nodes' saves can otherwise restore inconsistent positions and skip work a downstream node still needs.
+
+    The cache writes a temporary file and replaces the destination. It falls back to a non-atomic replacement if the filesystem does not support atomic moves; this code does not force the file or directory to stable storage. Do not infer a power-loss guarantee from a successful return. Test the actual filesystem and failure policy you intend to use.
+
+    Generated and interpreted processors are the supported hosts for this pattern. The source explicitly excludes reliable persistence after a partial failure retried through a handwritten wrapper. Read the [released PersistentNode contract](https://github.com/telaminai/mongoose-plugins/blob/4c945d1617fbdc570593ba305af25ae269faaa7d/service/svc-cache/src/main/java/com/telamin/mongoose/plugin/svc/cache/PersistentNode.java) and [cache implementation](https://github.com/telaminai/mongoose-plugins/blob/4c945d1617fbdc570593ba305af25ae269faaa7d/service/svc-cache/src/main/java/com/telamin/mongoose/plugin/svc/cache/JsonFileCache.java) before relying on this pattern.
 
 ## Before relying on recovery
 
