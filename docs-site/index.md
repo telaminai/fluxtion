@@ -1,10 +1,10 @@
 ---
+title: Java event processing with Fluxtion
 hide:
   - toc
   - navigation
 ---
 <div class="hero hero-story">
-<p class="eyebrow">FLUXTION · JAVA EVENT PROCESSING</p>
 <h1>Deterministic execution.<br>Automated and compiled.</h1>
 <p class="hero-lead">Published rules. Predictable behaviour. Audit records that show what ran.</p>
 <p class="hero-note">Describe your application in ordinary words. AI helps you build it. Compiled Java runs it, following published rules.</p>

@@ -1,7 +1,5 @@
 # Current limitations
 
-Runs inside your application, or in Mongoose: [choose deployment and resilience responsibilities](../run/deployment-and-resilience.md).
-
 This page scopes the runtime **1.2.0 / compiler 1.1.0** baseline. A workaround belongs to the named case, not every graph of a similar shape.
 
 | Limit | Practical response |
@@ -109,6 +107,8 @@ Choose [Mongoose](../run/mongoose.md) if you want its feed, scheduling and opera
 
 
 Nodes, aggregates and windows can all hold state. Fluxtion's graph does not automatically persist or restore it. A checkpoint service is one way to give persistence its own boundary; [registering a service](../build/services.md) lets a test substitute an in-memory implementation.
+
+Choosing a recovery design and assigning its responsibilities: [Deployment and resilience](../run/deployment-and-resilience.md).
 
 ### Decide what a checkpoint means
 

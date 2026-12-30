@@ -1,5 +1,5 @@
 site_name: Fluxtion
-site_description: Declare dependencies. Compile the calling order. Check the result.
+site_description: "Java event processing: declare dependencies. Compile the calling order. Check the result."
 site_url: https://telaminai.github.io/fluxtion/
 repo_url: https://github.com/telaminai/fluxtion
 repo_name: telaminai/fluxtion
