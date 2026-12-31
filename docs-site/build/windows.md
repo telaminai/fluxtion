@@ -21,15 +21,9 @@ Use `setClockStrategy` **after each `init()`**: initialisation restores the wall
 
 ### Schedule a host tick
 
-For a 250 ms window, this host fragment schedules a tick every 100 ms. `processor` is an already generated and initialised processor; its graph includes the window. Use the same executor for business events so calls stay serial.
+The [five-second grouped-window example](groups.md#sum-each-key-over-a-time-window) delivers its three inputs, hands the processor to a scheduler for one tick, waits for that task and closes the scheduler before teardown. Its test checks the exact two-key sum. Use it to see how delivered work observes a changed processor clock.
 
-```java
-ScheduledExecutorService owner = Executors.newSingleThreadScheduledExecutor();
-ScheduledFuture<?> ticks = owner.scheduleAtFixedRate(
-        () -> processor.onEvent(new Object()), 100, 100, TimeUnit.MILLISECONDS);
-```
-
-Submit business inputs with `owner.execute(() -> processor.onEvent(trade))`. Import these scheduling types from `java.util.concurrent`. On shutdown, cancel the tick, arrange `stop()` and `tearDown()` on the owning thread, then shut down the executor and wait for it to finish. Handle delivery failures according to the host's policy: an exception escaping a scheduled task stops that task's future executions. This is a scheduling fragment, not a measured timing guarantee.
+A continuously running host must also serialise business events and recurring ticks, handle delivery failures, stop accepting work and close its resources. An exception escaping a scheduled task stops that task's future executions. Test those host policies separately; a one-shot window test establishes no deadline guarantee.
 
 ## A deterministic window example
 
@@ -95,7 +89,7 @@ For simultaneous publish and reset, and reset's effect on the time grid, use [tr
 
 ## Grouped windows
 
-`groupByTumbling` sums or otherwise aggregates separately for each key in a time bucket. [The complete `TumblingGroupBySample`](groups.md#sum-each-key-over-a-time-window) uses 250 ms buckets; use `5_000` for five seconds. `groupByTumblingEventTime` is the event-time variant; `groupBySliding` provides grouped sliding windows.
+`groupByTumbling` sums or otherwise aggregates separately for each key in a time bucket. [The complete `TumblingGroupBySample`](groups.md#sum-each-key-over-a-time-window) now includes a checked five-second case; the older 250 ms clock sequence below remains useful for multiple buckets. `groupByTumblingEventTime` is the event-time variant; `groupBySliding` provides grouped sliding windows.
 
 The checked example advances an `AtomicLong` clock, delivers an `Object` tick to roll the prior bucket, and then delivers the trade:
 

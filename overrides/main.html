@@ -1,3 +1,2 @@
 {% extends "base.html" %}
 {% block announce %}{% if config.extra.private_preview %}<span class="draft-dot"></span> Draft, not published <span class="draft-divider">/</span> Private local preview{% endif %}{% endblock %}
-{% block content %}<div class="page-status">FLUXTION DOCUMENTATION{% if config.extra.private_preview %} <span>Draft, not published</span>{% endif %}</div>{{ super() }}{% endblock %}

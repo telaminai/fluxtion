@@ -2,7 +2,7 @@
 
 ## Check the generated artifact first
 
-Confirm that the package and class named by the application are the ones the build generated. Compare graph inputs and the request stamp. Do not patch generated dispatch to make a stale processor compile; follow [generation and reuse](../build/compile.md).
+Confirm that the package and class named by the application are the ones the build generated. Compare graph inputs and the saved fingerprint. Do not patch generated dispatch to make a stale processor compile; follow [generation and reuse](../build/compile.md).
 
 The starter's prepare/scan/compile/promote sequence is deliberate. If adapting an existing project, retain the [complete Maven ordering](../build/existing-maven.md). `-DskipFluxtion` skips generation and its check; it cannot fix a changed graph. Sign in before a forced regeneration, inspect promoted changes even if later tests fail, and clean after a rename to remove stale packaged classes/resources.
 

@@ -1,6 +1,19 @@
 # Why Fluxtion
 
+Read this if you want to see what work Fluxtion takes off your hands.
+
 <p class="lead">Three things you no longer have to arrange for yourself: calling order, repeatable calls and generation before the application runs.</p>
+
+## Choose what to read
+
+| Page | What it helps you decide |
+|---|---|
+| This page | Read this if you want to see what work Fluxtion takes off your hands. |
+| [What Fluxtion does](what-fluxtion-does.md) | Read this if you want to understand components, dependencies and the generated processor. |
+| [Why let a compiler do it?](why-compile.md) | Read this if you are weighing generated coordination against maintaining calling order yourself. |
+| [Why AI fits](why-with-ai.md) | Read this if you want an assistant to build parts of the application while you agree and check its behaviour. |
+| [When to use Fluxtion](fit.md) | Read this if you are deciding whether Fluxtion suits your application’s responsibilities and constraints. |
+| [We build our own products with it](our-products.md) | Read this if you want to see how Mongoose and the Analyser use Fluxtion in real products. |
 
 ## The order is worked out for you
 
@@ -57,7 +70,7 @@ Running recorded events again can help investigate a problem. Replay needs captu
 
 ### Find out why
 
-“What count did this apple event reach?” This excerpt from the [starter's recorded fixture](../start/by-hand.md) names the handler and the result:
+“What count did this apple event reach?” This excerpt from an [earlier Java-starter fixture](../test/evidence.md#java-scaffold) names the handler and the result:
 
 ```yaml
 event: Word

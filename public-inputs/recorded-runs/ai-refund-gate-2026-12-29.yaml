@@ -1,0 +1,124 @@
+eventLogRecord: 
+    eventTime: 1798580338217
+    logTime: 1798580338217
+    groupingId: null
+    event: RefundProposed
+    eventToString: RefundProposed[id=R1, pence=4000]
+    thread: com.acme.refunds.Main.main()
+    nodeLogs: 
+        - refundGate: { thread: com.acme.refunds.Main.main(), method: propose, annotation: OnEventHandler, refundId: R1, pence: 4000, rule: within_automatic_limit, decision: PAYMENT_REQUESTED}
+        - approvalDesk: { thread: com.acme.refunds.Main.main(), method: fromProposal, annotation: OnTrigger, refundId: R1, reason: within_automatic_limit}
+        - outcome: { thread: com.acme.refunds.Main.main(), method: request, annotation: OnTrigger, refundId: R1, reason: within_automatic_limit, outcome: PAYMENT_REQUESTED}
+    endTime: 1798580338223
+eventLogRecord: 
+    eventTime: 1798580338223
+    logTime: 1798580338223
+    groupingId: null
+    event: PaymentResult
+    eventToString: PaymentResult[id=R1, paid=true]
+    thread: com.acme.refunds.Main.main()
+    nodeLogs: 
+        - outcome: { thread: com.acme.refunds.Main.main(), method: payment, annotation: OnEventHandler, refundId: R1, reason: payment_confirmed, outcome: PAID}
+    endTime: 1798580338225
+eventLogRecord: 
+    eventTime: 1798580338225
+    logTime: 1798580338225
+    groupingId: null
+    event: RefundProposed
+    eventToString: RefundProposed[id=R2, pence=40000]
+    thread: com.acme.refunds.Main.main()
+    nodeLogs: 
+        - refundGate: { thread: com.acme.refunds.Main.main(), method: propose, annotation: OnEventHandler, refundId: R2, pence: 40000, rule: above_automatic_limit, decision: APPROVAL_REQUIRED}
+        - approvalDesk: { thread: com.acme.refunds.Main.main(), method: fromProposal, annotation: OnTrigger, refundId: R2, reason: above_automatic_limit}
+        - outcome: { thread: com.acme.refunds.Main.main(), method: request, annotation: OnTrigger, refundId: R2, reason: above_automatic_limit, outcome: APPROVAL_REQUIRED}
+    endTime: 1798580338225
+eventLogRecord: 
+    eventTime: 1798580338225
+    logTime: 1798580338225
+    groupingId: null
+    event: ApprovalGiven
+    eventToString: ApprovalGiven[id=R2, person=Alice, approved=true]
+    thread: com.acme.refunds.Main.main()
+    nodeLogs: 
+        - approvalDesk: { thread: com.acme.refunds.Main.main(), method: approve, annotation: OnEventHandler, refundId: R2, person: Alice, reason: approved_by=Alice}
+        - outcome: { thread: com.acme.refunds.Main.main(), method: request, annotation: OnTrigger, refundId: R2, reason: approved_by=Alice, outcome: PAYMENT_REQUESTED}
+    endTime: 1798580338227
+eventLogRecord: 
+    eventTime: 1798580338227
+    logTime: 1798580338227
+    groupingId: null
+    event: PaymentResult
+    eventToString: PaymentResult[id=R2, paid=true]
+    thread: com.acme.refunds.Main.main()
+    nodeLogs: 
+        - outcome: { thread: com.acme.refunds.Main.main(), method: payment, annotation: OnEventHandler, refundId: R2, reason: payment_confirmed, outcome: PAID}
+    endTime: 1798580338227
+eventLogRecord: 
+    eventTime: 1798580338227
+    logTime: 1798580338227
+    groupingId: null
+    event: RefundProposed
+    eventToString: RefundProposed[id=R3, pence=40000]
+    thread: com.acme.refunds.Main.main()
+    nodeLogs: 
+        - refundGate: { thread: com.acme.refunds.Main.main(), method: propose, annotation: OnEventHandler, refundId: R3, pence: 40000, rule: above_automatic_limit, decision: APPROVAL_REQUIRED}
+        - approvalDesk: { thread: com.acme.refunds.Main.main(), method: fromProposal, annotation: OnTrigger, refundId: R3, reason: above_automatic_limit}
+        - outcome: { thread: com.acme.refunds.Main.main(), method: request, annotation: OnTrigger, refundId: R3, reason: above_automatic_limit, outcome: APPROVAL_REQUIRED}
+    endTime: 1798580338227
+eventLogRecord: 
+    eventTime: 1798580338227
+    logTime: 1798580338227
+    groupingId: null
+    event: ApprovalGiven
+    eventToString: ApprovalGiven[id=R3, person=Morgan, approved=false]
+    thread: com.acme.refunds.Main.main()
+    nodeLogs: 
+        - approvalDesk: { thread: com.acme.refunds.Main.main(), method: approve, annotation: OnEventHandler, refundId: R3, person: Morgan, reason: refused_by=Morgan}
+        - outcome: { thread: com.acme.refunds.Main.main(), method: request, annotation: OnTrigger, refundId: R3, reason: refused_by=Morgan, outcome: REFUSED}
+    endTime: 1798580338227
+eventLogRecord: 
+    eventTime: 1798580338227
+    logTime: 1798580338227
+    groupingId: null
+    event: RefundProposed
+    eventToString: RefundProposed[id=R4, pence=400000]
+    thread: com.acme.refunds.Main.main()
+    nodeLogs: 
+        - refundGate: { thread: com.acme.refunds.Main.main(), method: propose, annotation: OnEventHandler, refundId: R4, pence: 400000, rule: above_maximum, decision: REFUSED}
+        - approvalDesk: { thread: com.acme.refunds.Main.main(), method: fromProposal, annotation: OnTrigger, refundId: R4, reason: above_maximum}
+        - outcome: { thread: com.acme.refunds.Main.main(), method: request, annotation: OnTrigger, refundId: R4, reason: above_maximum, outcome: REFUSED}
+    endTime: 1798580338227
+eventLogRecord: 
+    eventTime: 1798580338227
+    logTime: 1798580338227
+    groupingId: null
+    event: RefundProposed
+    eventToString: RefundProposed[id=R5, pence=4000]
+    thread: com.acme.refunds.Main.main()
+    nodeLogs: 
+        - refundGate: { thread: com.acme.refunds.Main.main(), method: propose, annotation: OnEventHandler, refundId: R5, pence: 4000, rule: within_automatic_limit, decision: PAYMENT_REQUESTED}
+        - approvalDesk: { thread: com.acme.refunds.Main.main(), method: fromProposal, annotation: OnTrigger, refundId: R5, reason: within_automatic_limit}
+        - outcome: { thread: com.acme.refunds.Main.main(), method: request, annotation: OnTrigger, refundId: R5, reason: within_automatic_limit, outcome: PAYMENT_REQUESTED}
+    endTime: 1798580338227
+eventLogRecord: 
+    eventTime: 1798580338227
+    logTime: 1798580338227
+    groupingId: null
+    event: PaymentResult
+    eventToString: PaymentResult[id=R5, paid=false]
+    thread: com.acme.refunds.Main.main()
+    nodeLogs: 
+        - outcome: { thread: com.acme.refunds.Main.main(), method: payment, annotation: OnEventHandler, refundId: R5, reason: payment_failed, outcome: NOT_PAID_NEEDS_PERSON}
+    endTime: 1798580338227
+eventLogRecord: 
+    eventTime: 1798580338227
+    logTime: 1798580338227
+    groupingId: null
+    event: RefundProposed
+    eventToString: RefundProposed[id=R1, pence=4000]
+    thread: com.acme.refunds.Main.main()
+    nodeLogs: 
+        - refundGate: { thread: com.acme.refunds.Main.main(), method: propose, annotation: OnEventHandler, refundId: R1, pence: 4000, rule: original=PAID, decision: DUPLICATE}
+        - approvalDesk: { thread: com.acme.refunds.Main.main(), method: fromProposal, annotation: OnTrigger, refundId: R1, reason: original=PAID}
+        - outcome: { thread: com.acme.refunds.Main.main(), method: request, annotation: OnTrigger, refundId: R1, reason: original=PAID, outcome: DUPLICATE}
+    endTime: 1798580338227

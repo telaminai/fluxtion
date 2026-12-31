@@ -74,18 +74,18 @@ def on_page_markdown(markdown, **kwargs):
             return '```yaml\n'+selected+'\n```'
         markdown=re.sub(r'<!-- gym-config:([a-zA-Z,]+) -->',include,markdown)
     rendered=content.render(markdown)
-    if 'DataFlowBuilder' in rendered and ('.build(' in rendered or 'FluxtionInterpreter.interpret(' in rendered):
+    # Explain a hosted construction at the first code block that actually calls it.
+    # A name in prose, a source link or a catalogue entry is not a call site.
+    noted=False
+    def hosted_note(match):
+        nonlocal noted
+        indent,code=match.group(1,2)
+        builds_flow='DataFlowBuilder' in code and re.search(r'\.build\s*\(',code)
+        interprets=re.search(r'FluxtionInterpreter\.interpret\s*\(',code)
+        if noted or not (builds_flow or interprets):return match[0]
+        noted=True
         parent=posixpath.dirname(kwargs['page'].file.src_uri)
-        compile_link=posixpath.relpath('build/compile.md',parent or '.')
-        embed_link=posixpath.relpath('run/embedding.md',parent or '.')
-        note=('<!-- hosted-build-boundary -->\n'
-              '`DataFlowBuilder...build()` and `FluxtionInterpreter.interpret(...)` call the hosted compiler. '
-              'For deployment, put the same graph declarations in `FluxtionGraphBuilder.buildGraph`, '
-              f'[generate during the Maven build]({compile_link}), and [run the generated class]({embed_link}).\n\n')
-        if '</p>' in rendered:
-            index=rendered.index('</p>')+4
-            rendered=rendered[:index]+'\n\n'+note+rendered[index:].lstrip('\n')
-        else:
-            first,rest=rendered.split('\n',1)
-            rendered=first+'\n\n'+note+rest.lstrip('\n')
-    return rendered
+        signin=posixpath.relpath('build/sign-in.md',parent or '.')
+        note=f'This graph-construction call uses the hosted compiler; [sign in before running it]({signin}).'
+        return match[0]+'\n\n'+indent+note+'\n'
+    return re.sub(r'(?ms)^([ \t]*)```java[^\n]*\n(.*?)^\1```[ \t]*$',hosted_note,rendered)

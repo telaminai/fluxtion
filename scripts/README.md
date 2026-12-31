@@ -8,6 +8,7 @@ python3 scripts/check_versions.py
 python3 scripts/check_example_gate.py
 python3 scripts/check_link_policy.py
 python3 scripts/check_javadoc_validation.py
+python3 scripts/check_assistant_guide.py
 mkdocs build --strict
 python3 scripts/install_javadoc.py --site=site
 python3 scripts/sync_api_index.py
@@ -30,9 +31,11 @@ The final command makes unauthenticated requests to public links. It neither sig
 
 The default `mkdocs.yml` builds the public site from `docs-site/` into `site/`. CI uses that same command and configuration. For an optional labelled local preview, run `mkdocs build --strict -f mkdocs.preview.yml`; check it with `python scripts/check_site.py --preview --site=site-preview`. `mkdocs.public-candidate.yml` remains a compatibility alias for a public build in a separate output directory.
 
-After changing rendered documentation, build the public site, run `python scripts/sync_legacy_claude.py --write`, and commit `docs/claude.txt` with the change. CI checks that this retained raw assistant entry point matches the site's text. `docs/README.md` describes the other retained legacy paths. The old `scripts/check-doc-versions.py` applies to the former layout; current checks are the commands above.
+`docs/claude.txt` is the curated assistant authoring guide. The build copies it to `/claude.txt` and generates the complete rendered-site text separately at `/claude-full.txt`. After changing rendered documentation, build the public site, run `python scripts/sync_legacy_claude.py --write`, and commit the resulting full-text byte-count update in `docs/claude.txt`. That command changes only the pointer's size and copies the curated guide to the site; it never replaces the guide with the full text. CI requires identical raw and site guides, at most 60,000 bytes, and all 29 original headings in their original order, recorded in `assistant-guide-headings.json`. `docs/README.md` describes the other retained legacy paths. The old `scripts/check-doc-versions.py` applies to the former layout; current checks are the commands above.
 
 Build reports, example checkouts and rendered output are ignored by Git.
+
+The assistant-guide check also rejects a missing or zero full-text byte count and the withdrawn unqualified determinism, audit and latency claims. Its regression checks exercise those failures as well as size overflow, missing or renamed headings, and accidental whole-site replacement.
 
 ## Versioned Javadoc and exact destinations
 

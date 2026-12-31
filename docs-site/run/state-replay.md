@@ -2,6 +2,8 @@
 
 <p class="lead">Check an application checkpoint that skips old file lines and processes newly appended ones.</p>
 
+Choosing between the ways to survive a restart: [Deployment and resilience](deployment-and-resilience.md).
+
 After the [interpreted-test prerequisites](../test/examples.md#build-and-run), run:
 
 ```sh

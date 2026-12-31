@@ -4,6 +4,8 @@
 
 For a thermostat, a useful criterion is: for each included temperature, `heating` is true exactly when `celsius < 18`. Log the sensor identifier, the numeric temperature and the Boolean decision separately. A sentence containing all three is harder to query and compare.
 
+See an audit record in your browser with the [WebAssembly tester](https://fluxtion-playground.dev/fluxtion-wasm/tester); read its [version and host limits](../run/native-and-webassembly.md#webassembly).
+
 ## Choose what gets recorded
 
 A node can extend `EventLogNode` or implement `EventLogSource.setLogger(EventLogger)`. If implementing the interface, initialise the field to `NullEventLogger.INSTANCE`; extending the base already provides the safe no-op logger. Use typed `info`, `warn` and other level methods for values. Use `infoText` and its counterparts when an identifier must remain text even if it looks numeric. Let the runtime encode it; do not add quote characters yourself.
@@ -18,6 +20,10 @@ There are separate choices for installing the auditor, admitting value levels, e
 | `addEventAudit(LogLevel.DEBUG)` | Tracing appears only when the entry level admits DEBUG or finer |
 
 `setAuditLogLevel` changes admission at runtime; it does not add tracing to a graph built without it. Audit is switched on by the application. A passing build does not show that the desired record was captured.
+
+The argument to `addEventAudit(level)` sets the tracing level, not the threshold that admits business entries; the [configuration limits](../reference/limits.md#audit-configuration) explain the difference. Before relying on a non-default build-time entry threshold or a custom monitoring publisher, check the [configuration limits](../reference/limits.md#audit-configuration) and test the generated processor.
+
+With tracing off and no admitted values, a successful event may emit no record. Enabling the event auditor alone does not guarantee a record for every event.
 
 ## A complete published example
 
@@ -67,7 +73,7 @@ public class AuditLogHello {
 
         DataFlow flow = Fluxtion.compile(cfg -> {
             cfg.addNode(new Thermostat(), "thermostat");   // the name becomes the instanceId
-            cfg.addEventAudit();                           // (2) install the audit auditor
+            cfg.addEventAudit();                           // (2) switch the audit on
         });
         flow.init();
         flow.setAuditLogLevel(EventLogControlEvent.LogLevel.INFO);
@@ -118,12 +124,12 @@ Method entries identify callback roles in the current producer. Cleanup entries 
 
 For binary capture, install `BinaryLogWriter` as the auditor's sink after construction and **before `init()`**. Buffer the output stream when appropriate and close it at shutdown; durability remains your choice. The [FLXA format](../reference/flxa-format.md) owns encoding, units and dictionary limits. `AuditLogTool --stats` exposes incomplete reads and missing dictionary values before you interpret a filtered result.
 
-!!! warning "Producer and reader versions"
-    The 1.2.0 upgrade guide records that Analyser **1.42.3** does not correctly display the new binary exception tag and can collapse consecutive calls. Use a reader whose compatibility is established for your producer; the older capture is not evidence that a later reader fixes it. Missing `endTime` under an audit profile means not recorded, not a zero-duration event.
+!!! info "Reader for runtime 1.2.0"
+    Use Analyser **1.43.0 or later** for runtime **1.2.0** logs. The [1.43.0 release](https://github.com/telaminai/fluxtionauditlog-analyser/releases/tag/v1.43.0) corrects binary exception display and preserves separate entries for consecutive calls on one node. Analyser **1.42.3** shows those cases incorrectly. Retain the original bytes when upgrading the reader. Missing `endTime` under an audit profile means not recorded, not a zero-duration event.
 
 ## Turn a record into a check
 
-Keep the matching graph/source, versions, inputs, starting state and capture configuration with the run. Then [test your application](../test/own-application.md) against explicit criteria. For opening, querying and presenting records, use [the Analyser](analyser.md). Ordinary framework/application logging belongs on [logging configuration](logging.md).
+The audit record does not identify the build or prove which build ran. Keep the matching build, graph/source, versions, inputs, starting state and capture configuration with the run. Then [test your application](../test/own-application.md) against explicit criteria. For opening, querying and presenting records, use [the Analyser](analyser.md). Ordinary framework/application logging belongs on [logging configuration](logging.md).
 
 ---
 

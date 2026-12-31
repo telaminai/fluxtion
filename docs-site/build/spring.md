@@ -1,45 +1,46 @@
 # Author with Spring
 
-<p>Spring here means wiring the Fluxtion graph in XML. It is not a Spring Boot hosting guide.</p>
+<div class="example-page"></div>
 
-<p class="lead">Validate a Spring graph declaration, then generate and run the Java components it connects.</p>
+<p class="lead">Describe components in XML, select the graph's nodes, then run the generated Java.</p>
 
-Here is a short wiring excerpt from **Mongoose v1.3.1**. Constructor references declare which components a node depends on:
+Spring here is a graph-authoring tool. The generated host runs without a Spring application context.
 
-<!-- public-code:spring-wiring -->
+## Run the example
 
-`controlInputs` depends on `controlState`; `effectOutcomes` depends on both. The [complete public XML](https://github.com/telaminai/mongoose/blob/ce6b20c9eee62b19a63897303fd53bf3a47a2b63/src/main/fluxtion/control/control-processor.xml) also declares the state and selects the graph's nodes. This is an excerpt from that version, not a standalone application.
-
-## Validate your declaration
-
-In a Spring authoring project, read its `RUNBOOK.md`, then run its setup and validation scripts:
-
-<!-- public-code:spring-validate -->
-
-## What you see
-
-Validation writes `target/fluxtion-validation.json`. Open it through **Sources → Open producer diagnostics…** in the Analyser. Findings identify declaration problems such as a selected bean that does not exist. “No findings” means the XML check passed; generate and test the application next.
-
-Use the Analyser's [Spring authoring guide](https://telaminai.github.io/fluxtionauditlog-analyser/spring-authoring-getting-started/) to obtain a project. Its published walkthrough records starter **1.0.74**; keep the versions and scripts from your chosen download together. Spring is an authoring choice after either [starting route](../start/by-hand.md), not another installation route.
-
-## Generate and run a standalone project
-
-<!-- public-code:spring-generate -->
-
-Implement the agreed business behaviour in the node classes before expecting business outputs. Generation needs [compiler sign-in](sign-in.md). Review reconciled source changes and test the outputs after each change.
-
-## Host the Spring project
-
-The hosted template uses its server launcher:
+From the [v1.2.0-docs.3 examples checkout](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.3), with Java 21 and Maven:
 
 ```sh
-./run-server.sh
+mvn -pl compiler/spring-xml-graph -am clean package
+mvn -pl compiler/spring-xml-graph exec:java -Dexec.mainClass=com.acme.springdemo.SpringGraphMain
 ```
 
-Follow that project's hosting runbook, then [inspect the running server and its records](../run/mongoose.md). The Analyser displays designs and evidence; your own tools perform builds and runs.
+The output is `Hello DEMO`. The shipped processor is reused without compiler sign-in or hosted generation.
 
-## Good to know
+## Declare and select the beans
 
-- Beans name components, constructor references declare dependencies, and `FluxtionSpringConfig.nodeBeans` selects nodes; read the [authoring contract](https://telaminai.github.io/fluxtionauditlog-analyser/spring-authoring/).
-- Check event/service declarations against Java callbacks and inspect generated GraphML plus an actual run; a declaration view alone does not describe execution.
-- Keep supplier classes in their jars and preserve implemented bodies during reconciliation; follow [Spring diagnostics](../reference/diagnostics.md) instead of deleting ownership records.
+`src/main/resources/greeting.xml` creates three beans:
+
+<!-- public-code:spring-xml -->
+
+The `ref="prefix"` constructor argument wires `greeting` to `prefix`. The graph builder explicitly selects two beans:
+
+<!-- public-code:spring-graph -->
+
+`unselected` has a handler, but is not part of this graph and produces no output. `SpringGraphTest` checks the selected names, shared reference, omitted bean and exact output. The context can close here because these beans own no live resources; resource-owning beans need an explicit ownership policy.
+
+## Run the generated class
+
+<!-- public-code:spring-host -->
+
+The [complete project](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.3/compiler/spring-xml-graph) includes Java components, POM, generated source, saved fingerprint and test. Changing the selected graph requires the project's `-Pregen` profile, [compiler sign-in](sign-in.md) and potentially one generation. Do not edit generated source by hand.
+
+## Validate a larger declaration
+
+This small example uses ordinary Spring bean references and explicit Java selection. The Analyser's [Spring authoring contract](https://telaminai.github.io/fluxtionauditlog-analyser/spring-authoring/) also describes `FluxtionSpringConfig.nodeBeans`, declaration validation and reconciliation. Follow the chosen project's own scripts and [diagnostics](../reference/diagnostics.md); the small project's commands above do not assume those extra tools.
+
+Inspect the generated graph and test a run after wiring changes. Keep supplier-owned classes in their jars. For hosting, choose [plain Java](../run/embedding.md) or [Mongoose](../run/mongoose.md); this page does not provide a Spring Boot host.
+
+## Versions and evidence
+
+Runtime **1.2.0**, compiler **1.1.0**, examples tag **v1.2.0-docs.3**. See the [recorded checks](../test/evidence.md#complete-projects) for this module and tag.

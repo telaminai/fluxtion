@@ -4,6 +4,7 @@ from html import escape, unescape
 from html.parser import HTMLParser
 import json,posixpath,re,shutil
 ROOT=Path(__file__).resolve().parents[1]
+PUBLIC='https://telaminai.github.io/fluxtion/'
 class Ids(HTMLParser):
     def __init__(self):super().__init__();self.ids=set()
     def handle_starttag(self,tag,attrs):
@@ -31,7 +32,8 @@ def on_post_build(config,**kwargs):
         payload=json.dumps(mapped,ensure_ascii=True).replace('<','\\u003c')
         # Meta refresh is inside noscript: it cannot race the hash-aware JS redirect.
         html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page moved — Fluxtion</title>'
-        html+='<link rel="canonical" href="'+escape(base,quote=True)+'"><noscript><meta http-equiv="refresh" content="0;url='+escape(base,quote=True)+'"></noscript></head><body><p>This page has moved. <a href="'+escape(base,quote=True)+'">Continue to Fluxtion documentation</a>.</p>'
+        full=escape(PUBLIC+new,quote=True)
+        html+='<link rel="canonical" href="'+escape(base,quote=True)+'"><noscript><meta http-equiv="refresh" content="0;url='+escape(base,quote=True)+'"></noscript></head><body><p>This page has moved to <a href="'+full+'">'+full+'</a>.</p>'
         html+='<script>(()=>{const links='+payload+';let hash="";try{hash=decodeURIComponent(location.hash.slice(1))}catch(e){}const url=new URL(links[hash]||'+json.dumps(base)+',location.href);url.search=location.search;location.replace(url.href)})();</script></body></html>'
         out.parent.mkdir(parents=True,exist_ok=True);out.write_text(html)
         report.append(dict(source=old,target=new,action='redirect',anchors=anchors))
@@ -45,15 +47,16 @@ def on_post_build(config,**kwargs):
     if windows.exists():
         target=site/'images/tumbling_vs_sliding_windows.png';target.parent.mkdir(exist_ok=True);shutil.copyfile(windows,target)
     owners=['rules/','rules/extensions/','reference/limits/','reference/versions/','build/sign-in/','start/with-claude/','start/by-hand/','from-words-to-system/']
-    public='https://telaminai.github.io/fluxtion/'
+    public=PUBLIC
     search=json.loads((site/'search/search_index.json').read_text())
     class Plain(HTMLParser):
         def __init__(self):super().__init__();self.parts=[]
         def handle_data(self,value):self.parts.append(value)
-    text=['Fluxtion documentation — generated from canonical rendered pages', 'Runtime 1.2.0; compiler/builder/BOM 1.1.0; Maven plugin 1.3.5.', 'Read rules and limits first. Historical pages retain their dates and versions.', '', *[public+value for value in owners], '']
+    text=['Fluxtion documentation — generated from canonical rendered pages', 'Read rules, limits and the current version table first. Historical pages retain their dates and versions.', '', *[public+value for value in owners], '']
     for entry in search['docs']:
         plain=Plain();plain.feed(entry['text'])
-        text+=['## '+entry['title'],public+entry['location'],unescape(' '.join(plain.parts)),'']
-    (site/'claude.txt').write_text('\n'.join(text)+'\n')
+        text+=['## '+entry['title'],public+entry['location'],unescape(' '.join(plain.parts)).rstrip(),'']
+    (site/'claude-full.txt').write_text('\n'.join(text)+'\n')
+    shutil.copyfile(ROOT/'docs/claude.txt',site/'claude.txt')
     report_dir=site.parent/'build-reports';report_dir.mkdir(exist_ok=True)
     (report_dir/'LEGACY-ROUTE-CHECKS.json').write_text(json.dumps(report,indent=2)+'\n')

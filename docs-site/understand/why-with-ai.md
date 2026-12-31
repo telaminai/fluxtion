@@ -1,5 +1,7 @@
 # Why AI and Fluxtion fit together
 
+Read this if you want an assistant to build parts of the application while you agree and check its behaviour.
+
 <p class="lead">Describe the outcome. Let an assistant help write the parts. Keep the result open to inspection.</p>
 
 An assistant can work on a small component with a clear job and named dependencies. Fluxtion gives that work a useful boundary: the component holds its logic, and the compiler supplies coordination under a short set of [public rules](../rules/index.md). The assistant does not have to maintain the whole sequence of calls as a second piece of application code. You still need to review the components and test the application; there is no measured reduction in AI mistakes here.

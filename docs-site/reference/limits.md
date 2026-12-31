@@ -4,22 +4,46 @@ This page scopes the runtime **1.2.0 / compiler 1.1.0** baseline. A workaround b
 
 | Limit | Practical response |
 |---|---|
-| Two parent-update methods finding one parent by type: only one is called | Name the parent's field explicitly in each; [extensions](../rules/extensions.md#parent-update-is-a-separate-role) |
+| <span id="parent-update-by-type"></span>Two parent-update methods finding one parent by type: only one is called | Name the parent's field explicitly in each; [extensions](../rules/extensions.md#parent-update-is-a-separate-role) |
+| Configured node values may be lost or transformed in generated execution | Use the tested configuration forms and check the generated processor; [configured values](#preserve-configured-values) |
 | A join after a sliding window of a custom mutable aggregate emits unchanged values on each full-window roll | Prefer immutable result values or supported JDK collections; [groups](../build/groups.md) |
 | Change filters cannot deep-copy arbitrary mutable objects, custom collections or every JDK wrapper/view | Test the exact value type; use immutable values when changes must be compared |
 | A quiet feed skips two or more tumbling periods: the last closed bucket is empty and the earlier values are not published | Deliver a tick at least once per period on the owning thread; [windows and clocks](../build/windows.md) |
 | A host action in `runInEventCycle` requests `stop()` and then throws | Do not rely on that queued stop; the host must arrange cleanup. Retained stops in R12 concern node failures |
+| One method is both an exported service method and `@OnTrigger`, while a parent exports the same service method | Use two separate methods; [combined roles](#combined-service-trigger) |
 | Parallel trigger hints run sequentially | Remove the hint to silence FLX-1048; use separate host-owned processors for concurrency |
 | `@NoPropagateFunction` on an interface method differs between generated and interpreted forms | Put it on the implementation; [services](../build/services.md) |
 | Reading dirty state after calculation differs between forms | Read at the documented point or assert an explicit output; [context](../run/context.md) |
 | Nested processors have queue, cleanup, sink and change-report boundaries | Do not assume flattening equivalence; [processors as nodes](../build/processors-as-nodes.md) |
-| Analyser 1.42.3 misdisplays 1.2.0 binary failures and consecutive calls | Use a reader with established compatibility; retain the original bytes; [audit](../observe/audit.md) |
+| Analyser 1.42.3 misdisplays 1.2.0 binary failures and consecutive calls | Use Analyser **1.43.0 or later**; [1.43.0 fixes](https://github.com/telaminai/fluxtionauditlog-analyser/releases/tag/v1.43.0). Retain the original bytes; [audit](../observe/audit.md) |
 | Generated method/class size is bounded by JVM limits | Follow [FLX-1059](../troubleshooting/errors/FLX-1059.md); smaller parts need their own composition tests |
 | Binary records omit some source identity and callback detail, and have bounded dictionaries | Keep provenance beside the file; inspect loss/damage; [FLXA](flxa-format.md) |
 
 Execution rules do not supply thread safety, durable transactions, rollback, exactly-once effects or deterministic external services. [Embedding](../run/embedding.md), [state and replay](../run/state-replay.md) and [application tests](../test/own-application.md) describe those responsibilities.
 
-The public execution contract was **tested against more than 300 worked cases on version 1.2.0**. That is versioned evidence for those cases, not proof of arbitrary application correctness. The [upgrade guide](../releases/upgrade-1.2.0.md) is the source for release-specific behaviour changes.
+The public execution contract was **[tested against more than 300 worked cases on version 1.2.0](../test/evidence.md#worked-case-results)**. That is versioned evidence for those cases, not proof of arbitrary application correctness. The [upgrade guide](../releases/upgrade-1.2.0.md) is the source for release-specific behaviour changes.
+
+## Keep the exported service and trigger roles separate {#combined-service-trigger}
+
+A method that is both an exported service method and the node's `@OnTrigger` can give the wrong final answer when a parent exports the same service method and the service is called. Use two methods, one for each role; both may call the same private method. Found with runtime **1.2.0** and compiler **1.1.0**; to be corrected in a coming version.
+
+## Preserve configured values when generating a processor {#preserve-configured-values}
+
+**Use a public assignable field, a plain JavaBean setter or a matching constructor that assigns the supplied value unchanged. Then test the generated processor with non-default configuration.** The generated processor is Java you can open: look for the configured value there as well. A test of the builder's live object alone does not show that the generated processor keeps those values.
+
+With runtime **1.2.0** and builder/compiler **1.1.0**, local checks found that ordinary private configuration without a matching setter could be lost: a number became its default, lists and maps became empty, and another-node reference became null. A setter or constructor that transforms its input could transform an already configured value again. No warning appeared in captured output. Separate diagnostic captures for the private-value and transforming-setter/constructor examples were also empty.
+
+The public-field and plain-setter workarounds were tested for a scalar in interpretation, dispatcher-only execution and the default compiled form. A plain matching constructor preserved that scalar in all eight tested forms. **Equivalent workarounds for lists, maps and node references have not been tested in these checks.** This is not a guarantee for arbitrary constructors or setters.
+
+Do not put required build-time configuration in transient fields or fields marked `@FluxtionIgnore`: those are deliberately excluded. A configured value can be sent to the compiler without being preserved in the resulting processor, so the [warning about secrets in node values](../build/sign-in.md#what-compilation-sends) still applies.
+
+### Check non-default audit settings too {#audit-configuration}
+
+The same versions were checked with non-default business-entry thresholds set through `addLowLatencyEventLog(...)` or `EventLogManager.logLevel(...)`. Compiled execution used the default INFO threshold: ERROR and WARN configurations admitted INFO entries, while DEBUG configurations lost DEBUG entries. This was observed for the tested text and binary routes.
+
+The argument to `addEventAudit(level)` or `addAuditedEventLog(level)` is a **tracing level**, a different setting. Those calls were not failures in these checks. Test the entries your application relies on after generation; do not treat tracing and entry admission as the same choice.
+
+If you supply a custom publisher to the example `MonitoringAuditor`, test that it receives the expected event and node callbacks from the generated processor. A supplied custom publisher received callbacks in interpretation but none after compilation; the shipped example uses the same stateless publisher as its default, so that check does not establish changed output for the shipped example.
 
 ---
 
@@ -83,6 +107,8 @@ Choose [Mongoose](../run/mongoose.md) if you want its feed, scheduling and opera
 
 
 Nodes, aggregates and windows can all hold state. Fluxtion's graph does not automatically persist or restore it. A checkpoint service is one way to give persistence its own boundary; [registering a service](../build/services.md) lets a test substitute an in-memory implementation.
+
+Choosing a recovery design and assigning its responsibilities: [Deployment and resilience](../run/deployment-and-resilience.md).
 
 ### Decide what a checkpoint means
 

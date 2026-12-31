@@ -38,5 +38,390 @@
     "code_sha256": "b271ff7e277389dcd6f8e73ada45659474076e2f075d317c9dd7e042406924ca",
     "source_url": "https://github.com/telaminai/mongoose/blob/ce6b20c9eee62b19a63897303fd53bf3a47a2b63/src/main/fluxtion/control/control-processor.xml",
     "version": "Mongoose v1.3.1"
+  },
+  "first-tick": {
+    "file": "updates/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Tick.java",
+    "language": "java",
+    "lines": [
+      2,
+      3
+    ],
+    "source_sha256": "9d82815ba7705108f7928754e25ff7ae60eb0954c83a9f88b05b205ee191f50d",
+    "code_sha256": "4704431bf208800c9ff20c9f6d96f51a6d291ff214237b7d2d8e07ff800d67ca",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Tick.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "first-trade": {
+    "file": "updates/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Trade.java",
+    "language": "java",
+    "lines": [
+      2,
+      3
+    ],
+    "source_sha256": "9e4f2f8c7a667eac84f88895fe7fabe4d88a15010390952649859ebb533f0ceb",
+    "code_sha256": "0c79e3cff6a0bccc34ed21d0211bed2f12b18400e369283b1eb01999568a69c0",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Trade.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "first-price": {
+    "file": "updates/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Price.java",
+    "language": "java",
+    "lines": [
+      2,
+      12
+    ],
+    "source_sha256": "5afd23240a3b4aba09a9d82a515114908918e18fc162267a5734d95395e411d6",
+    "code_sha256": "36635abd4e9d6986b4cb0146da0f411df3bd9326e1c81c3b086d18f52d31d45c",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Price.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "first-position": {
+    "file": "updates/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Position.java",
+    "language": "java",
+    "lines": [
+      2,
+      11
+    ],
+    "source_sha256": "eecdb24fde49827646b082cbb94e2e4ac93ca557a2a615040d9bdde2ccfa119e",
+    "code_sha256": "2d533cef2daaf347a3e0d7dafa30f16faf651ad34fb1459a4f6c2ba7de72c4a1",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Position.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "first-risk": {
+    "file": "updates/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Risk.java",
+    "language": "java",
+    "lines": [
+      2,
+      19
+    ],
+    "source_sha256": "b8286c341e8c7640e7f4b4dc52a8675df2ee674359d71ab9be3bfd012623dd8f",
+    "code_sha256": "29505507a052950a5a276931ea69a3bb40b6d1cedbd29c22defa7d1eeec20d30",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Risk.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "first-alert": {
+    "file": "updates/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Alert.java",
+    "language": "java",
+    "lines": [
+      2,
+      12
+    ],
+    "source_sha256": "bb88a7584df735116a7ceb802304ea58ae0d82d75d8c8310b8283abc4b09ae88",
+    "code_sha256": "fa80e0b7ff8e137bce4c5a5ac9e7024e7612a9fa2f806b8d34ae1082fdfd7909",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Alert.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "first-graph": {
+    "file": "updates/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Graph.java",
+    "language": "java",
+    "lines": [
+      2,
+      19
+    ],
+    "source_sha256": "703b8d1441687fd6478e45d8079925bd311eaafaa82a299f2af844e0a26046df",
+    "code_sha256": "f6f2d5e4ccab635dc39220666f5e3e62d2664baafd82132102d12a0926324b75",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Graph.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "first-main": {
+    "file": "updates/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Main.java",
+    "language": "java",
+    "lines": [
+      2,
+      18
+    ],
+    "source_sha256": "65ea569a2f7631b41014bf69d31dc375deb1ebf829af7668533b2eb867c3e587",
+    "code_sha256": "5119495d85b0cf6904abf82cb01ecfc4b640ceb8a878f4e4972b2375857e4c86",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/main/java/com/acme/first/Main.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "first-test": {
+    "file": "updates/v1.2.0-docs.1/getting-started/first-processor/src/test/java/com/acme/first/RiskTest.java",
+    "language": "java",
+    "lines": [
+      2,
+      19
+    ],
+    "source_sha256": "7c4f24c6ba1dffc757eda103151d70105bbc6e214e8706e69fa34a033bf5a7ab",
+    "code_sha256": "e9dacd7c8c9fa613194fffd40bab5aac01a993bf0ebffaa2e386f1b61eb61b06",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/src/test/java/com/acme/first/RiskTest.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "first-pom": {
+    "file": "updates/v1.2.0-docs.1/getting-started/first-processor/pom.xml",
+    "language": "xml",
+    "lines": [
+      3,
+      92
+    ],
+    "source_sha256": "74cd1e32493019599fa656ae3b85f00cca166bba7e335ff85add40a60bb20649",
+    "code_sha256": "23bdc2dce958da9f4a13967bcc9f7df19b73c8a2503ccbf37c31b8a6298c96c1",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/pom.xml",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "lifecycle-host": {
+    "file": "updates/v1.2.0-docs.1/compiler/embedding-host/src/main/java/com/acme/embedding/EmbeddingMain.java",
+    "language": "java",
+    "lines": [
+      1,
+      21
+    ],
+    "source_sha256": "bb04068207814771b2fb154e5176f1753622e66edbc283e0b52067db455b563a",
+    "code_sha256": "1ba395f0fb570db134b45ee2ae0bb6b29e1ed10f3e53c66727e5b8fd23d83744",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/compiler/embedding-host/src/main/java/com/acme/embedding/EmbeddingMain.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "host-cycle": {
+    "file": "updates/v1.2.0-docs.1/compiler/host-event-cycle/src/main/java/com/acme/cycles/HostCycleMain.java",
+    "language": "java",
+    "lines": [
+      6,
+      52
+    ],
+    "source_sha256": "b4f44d67599efc3e256d1f6c32f3291e4d68aeaca32fdcb02d84307194feb41e",
+    "code_sha256": "7f96ce36e92cb481e6c43952e120b26f8238eace2044eebddad92d0b64e7b89d",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/compiler/host-event-cycle/src/main/java/com/acme/cycles/HostCycleMain.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "spring-graph": {
+    "file": "updates/v1.2.0-docs.1/compiler/spring-xml-graph/src/main/java/com/acme/springdemo/SpringGraph.java",
+    "language": "java",
+    "lines": [
+      1,
+      15
+    ],
+    "source_sha256": "38019500d3b7513e283ca761c787bec282827bd9f450c9bd1d40b96fcd3ece25",
+    "code_sha256": "9fd0fea93997d29d041db5eef391a9b006aebe65b97baf75a1df3e9591f0b5e2",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/compiler/spring-xml-graph/src/main/java/com/acme/springdemo/SpringGraph.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "spring-xml": {
+    "file": "updates/v1.2.0-docs.1/compiler/spring-xml-graph/src/main/resources/greeting.xml",
+    "language": "xml",
+    "lines": [
+      3,
+      8
+    ],
+    "source_sha256": "153bf8e290c614c93c9f4366c99af95d2e4901bb6300adcec3fa423ddf886a68",
+    "code_sha256": "46e335cd798b1d625e474b8219f22022737b8e32c85191ca855db8870927eb10",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/compiler/spring-xml-graph/src/main/resources/greeting.xml",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "spring-host": {
+    "file": "updates/v1.2.0-docs.1/compiler/spring-xml-graph/src/main/java/com/acme/springdemo/SpringGraphMain.java",
+    "language": "java",
+    "lines": [
+      1,
+      12
+    ],
+    "source_sha256": "4f85fbdd6311f24c5e75b9e5187daeca3b4f04f756380a06e2181e7f1fb561db",
+    "code_sha256": "6dd4f3d5c78baa5b4bb4377ede9f9b445cd7e462515cd6d2c766478925c5da59",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/compiler/spring-xml-graph/src/main/java/com/acme/springdemo/SpringGraphMain.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "supplier-host": {
+    "file": "updates/v1.2.0-docs.1/compiler/vendor-components/application/src/main/java/com/acme/vendorapp/ComponentMain.java",
+    "language": "java",
+    "lines": [
+      1,
+      12
+    ],
+    "source_sha256": "17f2270976e672657902163a6de052db0d1b03d8a57c6ff51f99c9dd564efe12",
+    "code_sha256": "ef087a850fbe8bc643a450a3eec9d1f8724aba63bfa8a81b1fce76f32d60de3c",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/compiler/vendor-components/application/src/main/java/com/acme/vendorapp/ComponentMain.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "supplier-graph": {
+    "file": "updates/v1.2.0-docs.1/compiler/vendor-components/application/src/main/java/com/acme/vendorapp/ComponentGraph.java",
+    "language": "java",
+    "lines": [
+      1,
+      10
+    ],
+    "source_sha256": "c2c07d4b1456270d42da33d9f0ab62608dee658bc573a5e081709972d37e086c",
+    "code_sha256": "1b55f6a3c5041461dc7559984cd466d9189d9bfdd1fb7d0835342e7a9daa6a5d",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/compiler/vendor-components/application/src/main/java/com/acme/vendorapp/ComponentGraph.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "supplier-first": {
+    "file": "updates/v1.2.0-docs.1/compiler/vendor-components/supplier/src/main/java/com/acme/components/GreetingComponent.java",
+    "language": "java",
+    "lines": [
+      5,
+      7
+    ],
+    "source_sha256": "677b77d4b44ca62cf40f4977fed2a5535e37d410eedb7a356cf0beab57877dcb",
+    "code_sha256": "9ba64ad94a3725adb4fcd19686454ca636729c85718d995b1f8f7d6947dc9653",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/compiler/vendor-components/supplier/src/main/java/com/acme/components/GreetingComponent.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "supplier-upgrade": {
+    "file": "updates/v1.2.0-docs.1/compiler/vendor-components/supplier/src/upgrade/java/com/acme/components/GreetingComponent.java",
+    "language": "java",
+    "lines": [
+      5,
+      7
+    ],
+    "source_sha256": "23d4cfa97ced553f0a1bcff7b220c4b56d4069f50ae152db98e5469160764882",
+    "code_sha256": "71bd115d4cc1326ab453bc470b71431ae7adb8f91e66df399ffe1d33c1048ca5",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/compiler/vendor-components/supplier/src/upgrade/java/com/acme/components/GreetingComponent.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "five-second-window": {
+    "file": "updates/v1.2.0-docs.1/reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/TumblingGroupBySample.java",
+    "language": "java",
+    "lines": [
+      50,
+      73
+    ],
+    "source_sha256": "0126af64d3292252bbf7a5aa59806e0672b1b0a2d59081716f047ff10a9be057",
+    "code_sha256": "c77dbd6f894ee7fedde956896f02d3faa0ae12963e9cca6223bfe900188a7afe",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/TumblingGroupBySample.java",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "first-plugin": {
+    "file": "updates/v1.2.0-docs.1/getting-started/first-processor/pom.xml",
+    "language": "xml",
+    "lines": [
+      70,
+      89
+    ],
+    "source_sha256": "74cd1e32493019599fa656ae3b85f00cca166bba7e335ff85add40a60bb20649",
+    "code_sha256": "cb285060d6e3b9a09f6ab1e22a07d52bec78139d56b1687624bb12079a7349a4",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.1/getting-started/first-processor/pom.xml",
+    "version": "v1.2.0-docs.1",
+    "source_commit": "b482ae1aa171d0378f3988c5bac8fa6b7a995de9"
+  },
+  "gate-run": {
+    "file": "updates/v1.2.0-docs.2/use-cases/ai-refund-gate/README.md",
+    "language": "sh",
+    "index": 0,
+    "source_sha256": "c10bdf2d7a5d153b510f152afe7f6fb7a32dee778eb429334efbb8bd2f26a430",
+    "code_sha256": "df20014827b44fdda2e86e5f3b0869ad5e391ee289c3d91f4292ec381de6df77",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/use-cases/ai-refund-gate/README.md",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
+  },
+  "gate-output": {
+    "file": "updates/v1.2.0-docs.2/use-cases/ai-refund-gate/README.md",
+    "language": "text",
+    "index": 0,
+    "source_sha256": "c10bdf2d7a5d153b510f152afe7f6fb7a32dee778eb429334efbb8bd2f26a430",
+    "code_sha256": "a099025479b12e0cd2a0e138c93412c6e7882e03e221c19489d8fef007b92a11",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/use-cases/ai-refund-gate/README.md",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
+  },
+  "gate-refusal": {
+    "file": "recorded-runs/ai-refund-gate-2026-12-29.yaml",
+    "language": "yaml",
+    "lines": [
+      87,
+      87
+    ],
+    "source_sha256": "198c65ecee642a7b752c2d2ed0d63956675cbf30767db60fac21e500e7d3cb50",
+    "code_sha256": "6fc2ca2514c838d1c9d73203592313fe2660b621b184546c2114d88f6cee3d4b",
+    "produced_by": "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/Main.java",
+    "recorded_date": "2026-12-29",
+    "source_kind": "Recorded output from the published example, not a file committed in its tag",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
+  },
+  "gate-approval": {
+    "file": "recorded-runs/ai-refund-gate-2026-12-29.yaml",
+    "language": "yaml",
+    "lines": [
+      43,
+      44
+    ],
+    "source_sha256": "198c65ecee642a7b752c2d2ed0d63956675cbf30767db60fac21e500e7d3cb50",
+    "code_sha256": "46cc2c6720f1445d8b86979d7ede66930d4362a75785aa4ae4da59c9415a9a05",
+    "produced_by": "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/Main.java",
+    "recorded_date": "2026-12-29",
+    "source_kind": "Recorded output from the published example, not a file committed in its tag",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
+  },
+  "gate-payment-request": {
+    "file": "recorded-runs/ai-refund-gate-2026-12-29.yaml",
+    "language": "yaml",
+    "lines": [
+      101,
+      101
+    ],
+    "source_sha256": "198c65ecee642a7b752c2d2ed0d63956675cbf30767db60fac21e500e7d3cb50",
+    "code_sha256": "c8ce679ded2dc77361b8aea130148f0aaf1063bba7906c771637a16a72cea758",
+    "produced_by": "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/Main.java",
+    "recorded_date": "2026-12-29",
+    "source_kind": "Recorded output from the published example, not a file committed in its tag",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
+  },
+  "gate-payment-failed": {
+    "file": "recorded-runs/ai-refund-gate-2026-12-29.yaml",
+    "language": "yaml",
+    "lines": [
+      111,
+      111
+    ],
+    "source_sha256": "198c65ecee642a7b752c2d2ed0d63956675cbf30767db60fac21e500e7d3cb50",
+    "code_sha256": "e520893a053186ff0fe464b1b8e3664214336247913e9ae0106e519f8c30bb73",
+    "produced_by": "use-cases/ai-refund-gate/src/main/java/com/acme/refunds/Main.java",
+    "recorded_date": "2026-12-29",
+    "source_kind": "Recorded output from the published example, not a file committed in its tag",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
+  },
+  "first-audited-run": {
+    "file": "updates/v1.2.0-docs.2/getting-started/first-processor-audited/README.md",
+    "language": "sh",
+    "index": 0,
+    "source_sha256": "bdc6fe1d617b3048b7a25aaf47f4ab09303802f49145c6cd0ccc7ef167b037cd",
+    "code_sha256": "f6717099dc9ec7ad9f6c9cd3755b48287eeb83a03700d0ebe7912d900863e797",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/getting-started/first-processor-audited/README.md",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
+  },
+  "first-audited-output": {
+    "file": "updates/v1.2.0-docs.2/getting-started/first-processor/README.md",
+    "language": "text",
+    "index": 1,
+    "source_sha256": "8b0dc8d0a35fa61006f95472e28976d4d3b0809a528e8ad30da3546cfdf2badb",
+    "code_sha256": "a26370fa49f9d436f3d563f094b934295f0296d711f3603b5a80372d712665ea",
+    "source_url": "https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.2/getting-started/first-processor/README.md",
+    "version": "v1.2.0-docs.2",
+    "source_commit": "8bf8eb9c4d7d01a9e75aeb499f793047c2d8a240"
+  },
+  "staged-first-pom": {
+    "file": "maven/staged-first-processor/pom.xml",
+    "language": "xml",
+    "lines": [
+      1,
+      158
+    ],
+    "source_sha256": "d64cbe3f1a540866d552be6a629b6728719e1c1d739550ae91b5323d2c131881",
+    "code_sha256": "6c1bb12ff4dda7c74642c568a9c9c2ce945e166f680aa15b45a44893c49b6c85",
+    "version": "runtime 1.2.0; builder 1.1.0; Maven plugin 1.3.5",
+    "source_note": "Standalone documentation configuration, adapted from the published v1.2.0 staged AOT pipeline and v1.2.0-docs.1 first processor; checked from no generated processor."
   }
 }

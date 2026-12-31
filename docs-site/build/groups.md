@@ -32,11 +32,27 @@ The inputs total 17. The example prints both the keyed sums and the reduced sum 
 
 ## Sum each key over a time window
 
-Use `groupByTumbling(key, value, aggregateFactory, bucketSizeMillis)`. The published `TumblingGroupBySample` sums `amountTraded` for each `symbol` in 250 ms buckets:
+`groupByTumbling(key, value, aggregateFactory, bucketSizeMillis)` keeps one aggregate per key. The published five-second case uses `symbol` as the key and sums `amountTraded`:
 
-<!-- checked:tumbling-group -->
+<!-- public-code:five-second-window -->
 
-For five-second buckets, set the last argument to `5_000`. The example's checked run uses 250 ms and a controlled clock; adjust the clock inputs when testing a different period. [Windows and clocks](windows.md#grouped-windows) explains clock advancement, ticks and quiet-feed limits.
+The three trades contribute 10 + 20 to DEMO_A and 7 to DEMO_B. A scheduled input observes the clock at 5,000 ms and prints:
+
+```text
+volume:{DEMO_A=30, DEMO_B=7}
+```
+
+This controls the **processor clock**, not timestamps carried by trades. The source comment's “event time” means that supplied clock value here; `groupByTumblingEventTime` is the separate timestamp-based API. Inputs finish before the scheduler takes over, so calls are serial. The scheduler closes before teardown. This one-shot demonstration is not a continuous delivery queue or a timer-accuracy guarantee.
+
+From the [v1.2.0-docs.3 checkout](https://github.com/telaminai/fluxtion-examples/tree/v1.2.0-docs.3), after its default build and [compiler sign-in](sign-in.md), opt into this test:
+
+```sh
+mvn -Pcheck-interpreted -pl reference -Dtest=WindowCasesTest#aScheduledTickPublishesTheFiveSecondGroupedWindow test
+```
+
+This test requests **one model construction** and is excluded from the default build. [Complete source](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.3/reference/src/main/java/com/telamin/fluxtion/example/reference/groupby/TumblingGroupBySample.java) · [Output test](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.3/reference/src/test/java/com/telamin/fluxtion/example/reference/WindowCasesTest.java) · [Recorded check](../test/evidence.md#five-second-window).
+
+[Windows and clocks](windows.md#grouped-windows) explains clock advancement, quiet feeds and the older 250 ms case.
 
 ## Good to know
 

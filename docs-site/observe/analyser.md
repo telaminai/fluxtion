@@ -4,6 +4,8 @@
 
 [![The assistant selects Ben's refused entry and the corresponding Door values](../assets/gym/2-why-was-ben-refused.png)](../assets/gym/2-why-was-ben-refused.png)
 
+To reproduce the two versions, [download the gym project, export its audit and open its matching graph](../run/mongoose.md#download-and-build). The picture above retains the original recorded run.
+
 ## What you see
 
 Ben has paid, but the recorded Door values say `inside: 2` and `REFUSED`. The assistant placed these three spotlights through the Analyser tools. The [gym story](../from-words-to-system.md#understand) follows the earlier record that explains why.
@@ -68,5 +70,5 @@ Begin with the build/version and capture coverage, then find the relevant input 
 
 - Match the build/graph and check capture coverage before drawing a conclusion; an absent value can mean “cannot tell”.
 - Spotlights are temporary assistant annotations; the values are the record's. Save findings as flags or reports.
-- Observe the [binary reader limitation](audit.md#read-in-recorded-order-and-check-coverage) for runtime 1.2.0 logs.
+- Use the [compatible binary reader](audit.md#read-in-recorded-order-and-check-coverage) for runtime 1.2.0 logs.
 - Project edits, builds and server actions require the assistant's separate project tools and permissions.

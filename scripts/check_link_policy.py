@@ -11,6 +11,7 @@ class LinkPolicyChecks(unittest.TestCase):
         for url in ['https://telaminai.github.io/fluxtion/',
                     'https://fluxtion-playground.dev/',
                     'https://github.com/telaminai/fluxtion',
+                    'https://codeload.github.com/telaminai/fluxtion-examples/zip/refs/tags/v1.2.0-docs.1',
                     'https://raw.githubusercontent.com/telaminai/fluxtion/main/docs/claude.txt',
                     'https://repo.repsy.io/mvn/fluxtion/fluxtion-public/']:
             with self.subTest(url=url):
@@ -29,6 +30,7 @@ class LinkPolicyChecks(unittest.TestCase):
 
     def test_github_ownership_uses_the_exact_namespace(self):
         self.assertFalse(owned_address('https://github.com/telaminai-other/project'))
+        self.assertFalse(owned_address('https://codeload.github.com/telaminai-other/project'))
         self.assertFalse(owned_address('https://example.org/telaminai/project'))
 
     def test_optional_strict_mode_and_refused_urls_block(self):

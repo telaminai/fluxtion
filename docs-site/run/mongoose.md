@@ -1,85 +1,83 @@
 # Host with Mongoose
 
-<p class="lead">Start the gym application as a local server, inspect it in the console, and export its audit records.</p>
+<div class="example-page"></div>
 
-From the built gym project's directory, with Java 21:
+<p class="lead">Download the gym application, run both versions as local servers, and export their audit records.</p>
 
-<div class="run-choices"><section><h3>Do it yourself</h3><pre><code>./run-server.sh</code></pre></section><section><h3>Ask your assistant</h3><p>“Start the gym server, export its audit log and open it in the Analyser.”</p></section></div>
+Ana, Ben and Cleo visit a gym with room for two. The first version counts Ana's second entry twice and wrongly refuses Ben; the corrected version recognises that Ana is already inside. These are the fictional people and thirteen inputs from [From words to a system](../from-words-to-system.md).
 
+Which part Mongoose takes on, and what stays with your application: [Deployment and resilience](deployment-and-resilience.md).
 
-## What you see
+## Download and build
 
-The server opens its console at `http://127.0.0.1:8217` in this example. It shows `marketProcessor`, an input file, one processor agent and an output file. Use the [current host/runtime pair](../reference/versions.md#current-documentation-baseline).
-
-[![Mongoose console showing the running gym processor and the full local authentication-disabled warning](../assets/gym/8-server-overview.png)](../assets/gym/8-server-overview.png)
-
-[From words to a system](../from-words-to-system.md#run-on-a-server) walks through the application and the seven decisions it produced. These commands belong to that project's launcher; run them from its directory after building the jar.
-
-## Connect your own application
-
-In `config/server-config.yml`, change the processor supplier, input mapper and paths to match your project. These are the gym starter's declarations, with comments omitted.
-
-### 1. Processor and its threads
-
-<!-- gym-config:eventHandlers,agentThreads -->
-
-`processor-agent` runs the processor; `feeds-agent` runs the input feed. Both use a sleeping idle strategy here.
-
-### 2. Input
-
-<!-- gym-config:eventFeeds -->
-
-`broadcast: true` delivers to every processor on the server; `agentName` selects the feed's thread, not its recipients. `COMMITED` is the API's spelling. It resumes at the saved read pointer; the fixture tools reset that pointer for a fresh run.
-
-### 3. Output
-
-<!-- gym-config:eventSinks -->
-
-Publish to the sink named `output`. This sink has no separate `agentName` in the file. It writes one JSON line per value to `data/run/output.txt`.
-
-### How does the assistant know what to do?
-
-1. Your project carries its own instructions: how to build, start, stop, export and deploy. They are ordinary files under version control, next to the scripts.
-2. The Analyser tells the assistant which instructions the project has, through its MCP tool `analyser_context`.
-3. The assistant reads them and runs the project's own scripts, **with the permissions you give it**.
-
-The MCP tool shows the assistant which instructions and scripts your project has: their name, description and path. **It does not hand over their contents, and the Analyser never runs them or controls the server.** Instructions stay in your repository, where a person reviews every change. The Java starter has eight pointers, including `run-mongoose-server` and `host-operations`.
-
-[Runbooks, glossary and saved analyses](https://telaminai.github.io/fluxtionauditlog-analyser/ai-and-runbooks/) explains how this works.
-
-??? info "What the assistant receives: runbook pointers"
-
-    This JSON fragment is from the public runbooks guide:
-
-    ```json
-    "runbooks": [
-      {"name": "deploy",  "path": "ops/deploy.md",  "resolved": "/work/quote/ops/deploy.md",  "exists": true,  "from": "project",
-       "note": "a pointer — read the file from the repository; the analyser stores no instructions and executes nothing"},
-      {"name": "restart", "path": "ops/restart.md", "resolved": "/work/quote/ops/restart.md", "exists": false, "from": "project", "note": "…"}
-    ],
-    ```
-
-These gym runs were started, exported and stopped by Claude, using the starter's scripts.
-
-## Export while it runs
+Use **Java 21, Maven and Bash**. [Download mongoose-examples v1.4.0-docs.2](https://codeload.github.com/telaminai/mongoose-examples/zip/refs/tags/v1.4.0-docs.2) and extract the whole repository. Keep the root POM: `gym-audit-story` uses it as its parent. From the repository root:
 
 ```sh
-./export-audit.sh
+mvn -f gym-audit-story/pom.xml clean package
+bash gym-audit-story/run-server.sh v1 gym-audit-story/v1/target/demo-run
 ```
 
-The gym run exported `logs/audit-marketProcessor.yaml` with fourteen records: one log-control record and thirteen inputs. The server kept running. Open the exported file in the [Analyser](../observe/analyser.md).
+The included generated processors and stamps are reused without compiler sign-in. The server stays in that terminal. A new run directory is required each time, with an existing parent; choose another name if `demo-run` already exists.
 
-## Stop the server
+## Read the decisions and export
+
+In another terminal, from the same repository root:
 
 ```sh
-./stop-server.sh
+cat gym-audit-story/v1/target/demo-run/output.txt
+bash gym-audit-story/export-audit.sh v1 gym-audit-story/v1/target/demo-run
 ```
 
-The local check closed Chronicle capture and removed the server's registry entry.
+Wait for all **seven decisions** before exporting the whole day. Export keeps the server running and writes `audit-export.yaml` inside the run directory. The complete export has fourteen records: one control record followed by thirteen business inputs.
 
-## Good to know
+| Decision | First version | Corrected version |
+|---|---|---|
+| 3: Ana taps again | Admitted and counted twice | Refused: already inside |
+| 4: Ben enters | Refused: full | Admitted |
 
-- The console has sign-in disabled in this local example; enable authentication before making it available beyond the local setup. See [deployment](../from-words-to-system.md#deploy).
-- The starter's normal port is 8181; this run used 8217 because 8181 was occupied. Keep paths, ports and JVM flags in the project's launcher and configuration.
-- The console's **Replay** displays audit records; application reruns and restart recovery have [different requirements](state-replay.md).
-- Feed/thread ownership, blocking plugins and resource closure are [host responsibilities](../reference/versions.md#host-compatibility). The gym check used one local machine; test remote deployment, load and failover separately.
+The other five decisions are identical. The [published input and expected-output files](https://github.com/telaminai/mongoose-examples/tree/v1.4.0-docs.2/gym-audit-story/v1/src/main/resources/gym) let you inspect the whole day.
+
+## Open the matching log and graph
+
+Open these two files in the [Analyser](../observe/analyser.md):
+
+```text
+gym-audit-story/v1/target/demo-run/audit-export.yaml
+gym-audit-story/v1/src/main/resources/com/acme/gym/generated/GymProcessor.graphml
+```
+
+Record 9 is Ana's second tap; record 10 is Ben's entry. The Analyser counts from zero. Because the control record comes first, those indexes match the event numbers in this day. Keep the graph and audit from the same variant.
+
+With an assistant connected to the Analyser and access to the downloaded repository, ask: **“Start the gym server, export its audit log and open it in the Analyser.”** The assistant reads and runs the project's own instructions with the permissions you grant. The Analyser displays records; it does not run the scripts or control the server. [Connect an assistant](https://telaminai.github.io/fluxtionauditlog-analyser/connect-an-llm/).
+
+## Stop, then run the correction
+
+```sh
+bash gym-audit-story/stop-server.sh v1 gym-audit-story/v1/target/demo-run
+```
+
+Repeat the start, read, export and stop commands with **v2** in place of v1, using its new run directory and matching graph. Run the variants separately: they use the same class names.
+
+The example's `ClosingWebAdminService` explicitly closes the local listener at stop. [Recorded server checks](../test/evidence.md#gym-server) cover the decisions, export and shutdown.
+
+## Understand the host configuration
+
+The [complete server configuration](https://github.com/telaminai/mongoose-examples/blob/v1.4.0-docs.2/gym-audit-story/host/src/main/resources/gym/server.yml) declares:
+
+| Setting | Meaning in this example |
+|---|---|
+| `gymProcessor` on `processor-agent` | The generated application, supplied by `GymProcessorSupplier` |
+| `input` on `feeds-agent` | A file feed, mapped by `AppLineMapper`, with broadcast delivery |
+| `output` | A JSON-line file sink |
+| Chronicle audit capture | Automatic capture for `gymProcessor` |
+| `127.0.0.1`, port `0` | A loopback-only admin listener on an available port |
+
+The host substitutes paths into `@INPUT@`, `@OUTPUT@` and `@AUDIT@`, and records the selected admin URL in `ready.json`. Keep those paths and lifecycle operations in the project's scripts. `COMMITED` is the feed API's spelling; this example requires a fresh run directory because a saved read pointer alone is not a membership checkpoint.
+
+The [original story screenshots](../from-words-to-system.md#run-on-a-server) show the earlier capture's `marketProcessor` and port 8217. This published bundle uses `gymProcessor` and an allocated port; its tested inputs and seven decisions match that story, while its host setup differs.
+
+## Versions and limits
+
+The published tag uses runtime **1.2.0**, compiler **1.1.0** and Mongoose **1.4.0**; see the [current dependency set](../reference/versions.md#current-documentation-baseline). The full [example README](https://github.com/telaminai/mongoose-examples/blob/v1.4.0-docs.2/gym-audit-story/README.md) owns the commands and supported changes.
+
+This is a local demonstration. Unknown entry is refused, but an unmatched leave still says LEFT. It has no saved membership state, restart recovery, exactly-once guarantee or remote authentication. Test deployment, load and recovery separately. The console's Replay displays records; [application reruns](state-replay.md) have additional requirements. Graph changes require sign-in and can generate both variants; unchanged builds use neither hosted generation nor sign-in.

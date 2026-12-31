@@ -2,7 +2,9 @@
 
 <p class="lead">Build the starter’s included processor, then check a result you can work out yourself.</p>
 
-Use a JDK (21 or later) and Maven.
+For a small standalone project with every Java file and its test, start with [Your first processor](first-processor.md). The scaffold route below adds project tooling and Mongoose hosting around an included word-count example.
+
+Use a JDK (21 or later). The starter includes a Maven wrapper.
 
 ## 1. Get the Java starter
 
@@ -15,12 +17,12 @@ Keep the example graph and POM unchanged. The archive includes the processor gen
 From the extracted project directory:
 
 ```sh
-mvn package
+./mvnw package
 ```
 
-The starter check on 29 December 2026 passed: one included test passed, and the build reported reuse of the processor with no compilation request. Use the project command shown above.
+The checked first build reused the included processor without compiler sign-in. Next, check the example's output with the fixture below.
 
-The included alternatives are `./mvnw package` on macOS/Linux and `.\mvnw.cmd package` on Windows. The check used installed Maven on macOS; wrapper bootstrap and Windows were not tested.
+The archive includes `mvnw` for a POSIX shell and `mvnw.cmd` for Windows. The [recorded checks](../test/evidence.md#java-scaffold) ran on macOS; Windows and Linux execution were not checked.
 
 ## 3. Check the six outputs
 
@@ -30,7 +32,7 @@ With Bash and Python 3 available:
 bash tools/fixture.sh data/input.txt data/example-expected.txt
 ```
 
-The fixture runs in process. The recorded output matched all six expected lines:
+The fixture runs in process. Its six expected lines are:
 
 ```json
 {"word":"apple","count":1}
@@ -47,11 +49,14 @@ Read the values as well as the pass message: each word’s count increases indep
 
 Read the starter’s node classes and builder. If you use an assistant, have it read the included `AGENTS.md` or `CLAUDE.md` first; both direct it to the project’s own instructions.
 
-Changing the graph requires regeneration on the hosted compiler and a one-time browser-approved sign-in. The unchanged build above did not sign in or regenerate. Follow the [published compiler sign-in instructions](../build/sign-in.md) when you are ready for that step.
+Changing the graph requires regeneration on the hosted compiler and a one-time browser-approved sign-in. Follow the [compiler sign-in instructions](../build/sign-in.md) when you are ready for that step.
 
 ## Versions and evidence
 
-!!! info "Starter versions and check"
-    Downloaded on 29 December 2026; runtime/Mongoose **1.1.4**, builder/BOM **1.0.92**, Maven plugin **1.3.5**. The check used macOS, Java 24 and installed Maven, with one test and all six fixture outputs passing. Keep the starter's included versions together. Wrapper bootstrap, compiler sign-in, regeneration and Windows/Linux execution were not tested. The fixture needs Bash and Python 3; the inspected archive has no native Windows fixture script or `run-server.cmd`.
+The starter renewed on **30 December 2026** uses BOM **1.1.2**, runtime **1.2.0**, builder/compiler **1.1.0**, Maven plugin **1.3.5**, Mongoose **1.4.0** and its managed plugins **1.4.1**. Keep these included versions together.
+
+The signed-out check used Java **21.0.5** and Maven **3.9.9** on macOS **27.0.1** (Apple silicon), starting with an empty dependency cache. It invoked Maven directly; the supplied wrapper selects the same Maven version. The build reused the included processor, and the in-process fixture matched all six expected lines. A separate upgrade check changed only the previous starter's BOM and plugin version numbers; it also built and ran signed out. [Recorded checks and their scope](../test/evidence.md#java-scaffold) keep these results separate from the earlier real-server run.
 
 [Understand what Fluxtion does →](../understand/what-fluxtion-does.md) · [Read the execution rules →](../rules/index.md)
+
+On GitHub: [examples](https://github.com/telaminai/fluxtion-examples), [Mongoose](https://github.com/telaminai/mongoose) and [report an issue](https://github.com/telaminai/fluxtion/issues).
