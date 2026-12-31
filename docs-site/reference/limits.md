@@ -1,6 +1,6 @@
 # Current limitations
 
-This page scopes the runtime **1.2.0 / compiler 1.1.0** baseline. A workaround belongs to the named case, not every graph of a similar shape.
+Read these limits with the [runtime 1.3.0 and compiler 1.2.0 upgrade guide](../releases/upgrade-1.3.0.md). Older observations are labelled with the versions tested. A workaround belongs to the named case, not every graph of a similar shape.
 
 | Limit | Practical response |
 |---|---|
@@ -10,7 +10,7 @@ This page scopes the runtime **1.2.0 / compiler 1.1.0** baseline. A workaround b
 | Change filters cannot deep-copy arbitrary mutable objects, custom collections or every JDK wrapper/view | Test the exact value type; use immutable values when changes must be compared |
 | A quiet feed skips two or more tumbling periods: the last closed bucket is empty and the earlier values are not published | Deliver a tick at least once per period on the owning thread; [windows and clocks](../build/windows.md) |
 | A host action in `runInEventCycle` requests `stop()` and then throws | Do not rely on that queued stop; the host must arrange cleanup. Retained stops in R12 concern node failures |
-| One method is both an exported service method and `@OnTrigger`, while a parent exports the same service method | Use two separate methods; [combined roles](#combined-service-trigger) |
+| Older generated code combines service and trigger roles under a parent offering the same service | Regenerate with compiler 1.2.0 or use two separate methods; [combined roles](#combined-service-trigger) |
 | Parallel trigger hints run sequentially | Remove the hint to silence FLX-1048; use separate host-owned processors for concurrency |
 | `@NoPropagateFunction` on an interface method differs between generated and interpreted forms | Put it on the implementation; [services](../build/services.md) |
 | Reading dirty state after calculation differs between forms | Read at the documented point or assert an explicit output; [context](../run/context.md) |
@@ -21,15 +21,17 @@ This page scopes the runtime **1.2.0 / compiler 1.1.0** baseline. A workaround b
 
 Execution rules do not supply thread safety, durable transactions, rollback, exactly-once effects or deterministic external services. [Embedding](../run/embedding.md), [state and replay](../run/state-replay.md) and [application tests](../test/own-application.md) describe those responsibilities.
 
-The public execution contract was **[tested against more than 300 worked cases on version 1.2.0](../test/evidence.md#worked-case-results)**. That is versioned evidence for those cases, not proof of arbitrary application correctness. The [upgrade guide](../releases/upgrade-1.2.0.md) is the source for release-specific behaviour changes.
+The public execution contract was **[tested against more than 300 worked cases on version 1.2.0](../test/evidence.md#worked-case-results)**. That is versioned evidence for those cases, not proof of arbitrary application correctness. For the earlier changes see the [1.2.0 upgrade guide](../releases/upgrade-1.2.0.md).
 
-## Keep the exported service and trigger roles separate {#combined-service-trigger}
+## Check the service and trigger roles after upgrading {#combined-service-trigger}
 
-A method that is both an exported service method and the node's `@OnTrigger` can give the wrong final answer when a parent exports the same service method and the service is called. Use two methods, one for each role; both may call the same private method. Found with runtime **1.2.0** and compiler **1.1.0**; to be corrected in a coming version.
+A method that is both an exported service method and the node's `@OnTrigger` can give the wrong final answer when a parent exports the same service method and the service is called. Use two methods, one for each role; both may call the same private method. This was observed with runtime **1.2.0** and compiler **1.1.0**. After regeneration with compiler **1.2.0**, the service runs before the trigger when both apply. The trigger determines propagation.
 
 ## Preserve configured values when generating a processor {#preserve-configured-values}
 
 **Use a public assignable field, a plain JavaBean setter or a matching constructor that assigns the supplied value unchanged. Then test the generated processor with non-default configuration.** The generated processor is Java you can open: look for the configured value there as well. A test of the builder's live object alone does not show that the generated processor keeps those values.
+
+Builder **1.2.0** stops when it detects that a configured value would be lost. It does not catch every loss or a second transformation. [Check the remedies and remaining limits](../releases/upgrade-1.3.0.md).
 
 With runtime **1.2.0** and builder/compiler **1.1.0**, local checks found that ordinary private configuration without a matching setter could be lost: a number became its default, lists and maps became empty, and another-node reference became null. A setter or constructor that transforms its input could transform an already configured value again. No warning appeared in captured output. Separate diagnostic captures for the private-value and transforming-setter/constructor examples were also empty.
 
@@ -39,7 +41,9 @@ Do not put required build-time configuration in transient fields or fields marke
 
 ### Check non-default audit settings too {#audit-configuration}
 
-The same versions were checked with non-default business-entry thresholds set through `addLowLatencyEventLog(...)` or `EventLogManager.logLevel(...)`. Compiled execution used the default INFO threshold: ERROR and WARN configurations admitted INFO entries, while DEBUG configurations lost DEBUG entries. This was observed for the tested text and binary routes.
+After regeneration with compiler **1.2.0** and runtime **1.3.0**, the configured entry threshold is preserved. This does not copy later live changes.
+
+Runtime **1.2.0** and compiler **1.1.0** were checked with non-default business-entry thresholds set through `addLowLatencyEventLog(...)` or `EventLogManager.logLevel(...)`. Compiled execution used the default INFO threshold: ERROR and WARN configurations admitted INFO entries, while DEBUG configurations lost DEBUG entries. This was observed for the tested text and binary routes.
 
 The argument to `addEventAudit(level)` or `addAuditedEventLog(level)` is a **tracing level**, a different setting. Those calls were not failures in these checks. Test the entries your application relies on after generation; do not treat tracing and entry admission as the same choice.
 

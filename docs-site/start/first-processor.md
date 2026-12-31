@@ -78,7 +78,7 @@ These are the authored files from the [published standalone project](https://git
 
 ### Build: pom.xml
 
-Use the [complete versioned POM](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.3/getting-started/first-processor/pom.xml). [Maven integration](../build/existing-maven.md#complete-generation-plugin-block) owns the copyable plugin block and explains its phase order.
+To reproduce this example, use the [complete versioned POM](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.3/getting-started/first-processor/pom.xml). [Maven integration](../build/existing-maven.md#complete-generation-plugin-block) owns the copyable plugin block and explains its phase order.
 
 The generated calls are in [`generated/RiskProcessor.java`](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.3/getting-started/first-processor/src/main/java/com/acme/first/generated/RiskProcessor.java). Start at `handleEvent(Tick)` and `handleEvent(Trade)`. The plugin also recreates an optional Java resource copy and graph picture; those build outputs are ignored by Git.
 
@@ -119,7 +119,7 @@ That run used an existing valid sign-in; it did not repeat browser authorisation
 
 ## Versions and evidence
 
-The project pins runtime **1.2.0**, builder/compiler **1.1.0** and plugin **1.3.5**. [Recorded checks and their scope](../test/evidence.md#first-processor) are collected on the evidence page.
+The project pins runtime **1.2.0**, builder/compiler **1.1.0** and plugin **1.3.5**. For a new application, use the [current Maven configurations](../build/existing-maven.md) instead of changing one version in this example. [Recorded checks and their scope](../test/evidence.md#first-processor) are collected on the evidence page.
 
 The example source is [GPL-3.0-only](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.3/LICENSE). [Licence and cost](licence-and-cost.md) explains the separate product terms. Test your own changes against explicit expected results; this example establishes these four inputs.
 

@@ -51,9 +51,9 @@ The manual route's recorded build used Java 21 on macOS; Windows and Linux runs 
 
 | Component | Documented version |
 |---|---|
-| BOM | **1.1.1** |
-| Runtime and builder API | **1.2.0** |
-| Builder/compiler | **1.1.0** |
+| BOM | **1.2.0** |
+| Runtime and builder API | **1.3.0** |
+| Builder/compiler | **1.2.0** |
 | Maven plugin | **1.3.5** |
 
 Declare the Fluxtion public Maven repository, `https://repo.repsy.io/mvn/fluxtion/fluxtion-public`. The [complete Maven configuration](https://telaminai.github.io/fluxtion/build/existing-maven/) includes the repositories, dependencies, builder and generation stages, with a guard against packaging stale generated classes. See [versions and compatibility](https://telaminai.github.io/fluxtion/reference/versions/) before upgrading.

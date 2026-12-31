@@ -4,7 +4,7 @@
 
 ## Historical measurements: 9 September 2026
 
-The following Java results are retained from the published four-node price-ladder benchmark. They are **historical**, not measurements of the current runtime 1.2.0 release. Every value is nanoseconds per event; lower is faster within this experiment.
+The following Java results are retained from the published four-node price-ladder benchmark. They are **historical**, not measurements of the current runtime 1.3.0 release. Every value is nanoseconds per event; lower is faster within this experiment.
 
 | Configuration | OpenJDK JIT, ns/event | GraalVM native, ns/event |
 |---|---:|---:|

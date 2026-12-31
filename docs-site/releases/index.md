@@ -7,6 +7,7 @@ What changed in each Fluxtion release, what you need to do, and what is still kn
 
 | release | what it is | do you need to regenerate? |
 |---|---|---|
+| [Runtime 1.3.0, compiler and BOM 1.2.0](upgrade-1.3.0.md) | Some private settings now stop a build; corrected buffered events, service calls and audit levels | Regenerate to pick up the fixes and check the results |
 | [BOM 1.1.2](#bom-112) | Keeps runtime/API 1.2.0, compiler 1.1.0 and Mongoose 1.4.0; selects managed plugins 1.4.1 | Runtime/compiler unchanged; validate the application with the updated plugins |
 | [BOM 1.1.1](#bom-111) | Selects runtime/API 1.2.0, compiler 1.1.0, Mongoose and managed plugins 1.4.0 | No; runtime/compiler unchanged, but test the host upgrade |
 | Runtime 1.2.0, compiler 1.1.0 and BOM 1.1.0: [upgrading](upgrade-1.2.0.md) | results can change: a node's handler runs before its trigger, `@OnParentUpdate` and `@AfterTrigger` follow one rule in both modes, [merge and flatMap order](merge-and-flatmap.md), [DSL fixes](dsl-correctness.md), the [binary audit log](binary-audit-dictionary.md) no longer stops a processor; an exported service of the same processor called inside its own cycle is [refused](../rules/index.md); new: [processors as nodes](../build/processors-as-nodes.md) and failure hooks | Yes: regenerate with compiler 1.1.0 for runtime 1.2.0; a processor generated earlier runs on runtime 1.2.0 mostly as it did ([the exceptions](upgrade-1.2.0.md)) |

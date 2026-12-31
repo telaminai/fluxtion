@@ -135,7 +135,7 @@ def main():
                     raise ValueError(f'Wrong Java declaration: {path}')
                 source_paths.add(path)
     published = set()
-    runtime = site / 'api/1.2.0/runtime'
+    runtime = site / 'api/1.3.0/runtime'
     for path in (runtime / 'com/telamin/fluxtion/runtime/annotations').rglob('*.html'):
         if 'annotation type:' in path.read_text() and '/class-use/' not in path.as_posix():
             published.add(path.relative_to(runtime).as_posix())

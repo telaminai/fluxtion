@@ -8,20 +8,22 @@ Use these current versions together. The version numbers belong to different art
 
 | Artifact | Version | Purpose |
 |---|---|---|
-| `com.telamin.fluxtion:fluxtion-runtime` | **1.2.0** | Execution APIs and runtime |
-| `com.telamin.fluxtion:fluxtion-builder` | **1.1.0** | Compiler client |
-| `com.telamin.fluxtion:fluxtion-builder-api` | **1.2.0** | Open authoring API |
-| Fluxtion compiler | **1.1.0** | Matching generated behaviour |
-| `com.telamin.fluxtion:fluxtion-bom` | **1.1.2** | Matching dependency management |
+| `com.telamin.fluxtion:fluxtion-runtime` | **1.3.0** | Execution APIs and runtime |
+| `com.telamin.fluxtion:fluxtion-builder` | **1.2.0** | Compiler client |
+| `com.telamin.fluxtion:fluxtion-builder-api` | **1.3.0** | Open authoring API |
+| Fluxtion compiler | **1.2.0** | Matching generated behaviour |
+| `com.telamin.fluxtion:fluxtion-bom` | **1.2.0** | Matching dependency management |
 | `com.telamin.fluxtion:fluxtion-maven-plugin` | **1.3.5** | Maven generation and sign-in integration |
 | Mongoose | **1.4.0** | Host released and tested with runtime 1.2.0; [release notes](https://telaminai.github.io/mongoose/release/release-notes-1.4.0/) |
 | Mongoose plugins managed by the BOM | **1.4.1** | Services, connectors and supporting libraries listed in the BOM |
 
-[BOM **1.1.2**](https://repo.repsy.io/mvn/fluxtion/fluxtion-public/com/telamin/fluxtion/fluxtion-bom/1.1.2/fluxtion-bom-1.1.2.pom) selects runtime/API **1.2.0**, compiler **1.1.0**, Mongoose **1.4.0** and its managed plugins **1.4.1** together. Remove separate Mongoose or managed-plugin version overrides that only compensated for the older BOM. [Release notes](../releases/index.md#bom-112).
+[BOM **1.2.0**](https://repo.repsy.io/mvn/fluxtion/fluxtion-public/com/telamin/fluxtion/fluxtion-bom/1.2.0/fluxtion-bom-1.2.0.pom) selects runtime/API **1.3.0** and builder **1.2.0**. It keeps Mongoose **1.4.0** and its managed plugins **1.4.1**. Managing a host version is not a new host qualification. Test your host and plugins before upgrading.
 
 The Fluxtion public repository is `https://repo.repsy.io/mvn/fluxtion/fluxtion-public`; the Maven plugin is published on Maven Central. Use the [Maven integration](../build/existing-maven.md) rather than combining old snippet versions. A builder/runtime mismatch lacking the current event-cycle API is refused by [FLX-1061](../troubleshooting/errors/FLX-1061.md).
 
 ## Recorded combinations are not a universal matrix
+
+Reproduce a recorded run with its own POM and saved processor. The table below identifies the versions actually exercised, not the versions recommended for a new project.
 
 | Evidence | Combination | What it establishes |
 |---|---|---|
@@ -37,7 +39,7 @@ The original Analyser pictures use version 1.42.3; the server-console pictures u
 
 Use JDK 21 or later; the [starter check](../start/by-hand.md#versions-and-evidence) records its tested platform. The versioned source uses Java 21 at the root and a lower source/target setting in the runtime module; that alone does not establish that all resolved runtime dependencies work on an older JVM. Select and test the JDK for the complete application. Old JBang examples that request Java 25 are labelled examples, not a revised minimum for every artifact.
 
-Read [upgrading to 1.2.0](../releases/upgrade-1.2.0.md) before regenerating. Merely replacing the runtime jar does not rewrite previously generated Java. Keep historical [release notes](../releases/index.md) on their original versions, and validate dependencies and behaviour after a deliberate upgrade.
+Read [upgrading to 1.3.0](../releases/upgrade-1.3.0.md) before regenerating. Merely replacing the runtime jar does not rewrite previously generated Java. Keep historical [release notes](../releases/index.md) on their original versions, and validate dependencies and behaviour after a deliberate upgrade.
 
 ---
 

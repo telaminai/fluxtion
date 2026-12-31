@@ -2,8 +2,8 @@
   "schema": 1,
   "source": {
     "repository": "https://github.com/telaminai/fluxtion",
-    "ref": "v1.2.0",
-    "commit": "6eb4f2d49c523895f4973b8ccca2b3f37a8e1972",
+    "ref": "v1.3.0",
+    "commit": "6d4c6b96cab1cce6b22eee4d277c4cf94364221b",
     "files": {
       "fluxtion-builder-api/src/main/java/com/telamin/fluxtion/builder/DataFlowBuilder.java": "c8ef70fe8ce04eeec6272f6da1668b01229fbe65d320d98d3a1f391210201df9",
       "fluxtion-builder-api/src/main/java/com/telamin/fluxtion/builder/flowfunction/AbstractFlowBuilder.java": "102ab5f46946080f4dfd8a238780027db47f369f88e5d329195efe8baa27d9e3",
@@ -57,6 +57,30 @@
     }
   },
   "artifacts": [
+    {
+      "artifact": "fluxtion-runtime",
+      "version": "1.3.0",
+      "url": "https://repo.repsy.io/mvn/fluxtion/fluxtion-public/com/telamin/fluxtion/fluxtion-runtime/1.3.0/fluxtion-runtime-1.3.0-javadoc.jar",
+      "sha256": "f55ada987643daa364427ab1e65c158acdc41b24637ccf2d3a75083ed6b70666",
+      "destination": "api/1.3.0/runtime",
+      "samples": [
+        "index.html",
+        "allclasses-index.html",
+        "com/telamin/fluxtion/runtime/DataFlow.html"
+      ]
+    },
+    {
+      "artifact": "fluxtion-builder-api",
+      "version": "1.3.0",
+      "url": "https://repo.repsy.io/mvn/fluxtion/fluxtion-public/com/telamin/fluxtion/fluxtion-builder-api/1.3.0/fluxtion-builder-api-1.3.0-javadoc.jar",
+      "sha256": "9dc54e2b3d10749cfe0448d8843b485ce6af22c8533c792ba19fd44b3a623692",
+      "destination": "api/1.3.0/builder-api",
+      "samples": [
+        "index.html",
+        "allclasses-index.html",
+        "com/telamin/fluxtion/builder/DataFlowBuilder.html"
+      ]
+    },
     {
       "artifact": "fluxtion-runtime",
       "version": "1.2.0",

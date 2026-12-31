@@ -34,7 +34,7 @@ def render():
     lock = json.loads((ROOT / 'javadoc-lock.json').read_text())
     classes = {}
     for entry in lock['artifacts']:
-        if entry['version'] != '1.2.0':
+        if entry['version'] != '1.3.0':
             continue
         archive = ROOT / 'build-reports/javadoc' / entry['url'].rsplit('/', 1)[1]
         if hashlib.sha256(archive.read_bytes()).hexdigest() != entry['sha256']:

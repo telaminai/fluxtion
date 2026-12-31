@@ -2,7 +2,7 @@
 
 <p class="lead">Place a generated processor inside an outer graph when a separate component boundary is useful.</p>
 
-Use the matching [runtime 1.2.0 / compiler 1.1.0 pair](../reference/versions.md). The required nested-processor API includes `changedOnLastRun`, failure notification and failure callbacks; an older target lacking it is refused with [FLX-1061](../troubleshooting/errors/FLX-1061.md). Artifact version numbers are not a cross-product ordering test.
+Use the matching [runtime 1.3.0 / compiler 1.2.0 pair](../reference/versions.md). The required nested-processor API includes `changedOnLastRun`, failure notification and failure callbacks; an older target lacking it is refused with [FLX-1061](../troubleshooting/errors/FLX-1061.md). Artifact version numbers are not a cross-product ordering test.
 
 This published declaration is a fragment: `PricingProcessor` must already be generated, and `QuoteBook` is an application class holding it.
 

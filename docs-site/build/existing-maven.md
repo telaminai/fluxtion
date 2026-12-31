@@ -2,7 +2,7 @@
 
 <p class="lead">Generate the processor before compiling the application code that uses it.</p>
 
-Use Java 21 and Maven. Both complete configurations below use runtime **1.2.0**, builder **1.1.0** with `provided` scope, and Maven plugin **1.3.5**. In an existing POM, merge the repositories, plugin repositories, dependencies and build plugins into their corresponding sections. The [current BOM](../reference/versions.md#current-documentation-baseline) can supply dependency versions; the Maven plugin keeps its own version.
+Use Java 21 and Maven. Both complete configurations below use runtime **1.3.0**, builder **1.2.0** with `provided` scope, and Maven plugin **1.3.5**. In an existing POM, merge the repositories, plugin repositories, dependencies and build plugins into their corresponding sections. The [current BOM](../reference/versions.md#current-documentation-baseline) can supply dependency versions; the Maven plugin keeps its own version.
 
 <span id="what-changes-in-an-existing-project"></span>
 
@@ -10,9 +10,9 @@ Use Java 21 and Maven. Both complete configurations below use runtime **1.2.0**,
 
 Use this configuration when your application refers to a processor that still needs to be generated. It compiles the graph first, then generates or reuses the processor and compiles the application in the same Maven invocation. It also handles later graph changes before running tests.
 
-The POM uses the [first processor's authored classes](../start/first-processor.md#read-the-complete-files), including `Graph` and `Main` in `com.acme.first`. The check started with **no generated Java, GraphML or saved fingerprint**. [Download this complete POM](../assets/examples/staged-first-processor-pom.xml) or copy it below:
+The POM uses the [first processor's authored classes](../start/first-processor.md#read-the-complete-files), including `Graph` and `Main` in `com.acme.first`. Start with **no generated Java, GraphML or saved fingerprint**. [Download this complete POM](../assets/examples/1.3.0/staged-first-processor-pom.xml) or copy it below:
 
-<!-- public-code:staged-first-pom -->
+<!-- public-code:current-staged-pom -->
 
 When adapting it, keep the execution order and make these two names match your project:
 
@@ -39,15 +39,15 @@ Approve the browser sign-in. Later unchanged builds reuse the committed processo
 
 Promotion precedes tests. If a test fails, review or restore the generated changes before committing; a failed build must not be released. Keep the generated Java, GraphML and saved fingerprint together, as described below.
 
-The [30 December 2026 check](../test/evidence.md#maven-staged-bootstrap) generated from an empty generated package, passed the unchanged test, and reused the result with this exact public POM. Changing the limit from 100 to 200 then failed the original test in the **same** Maven invocation: the test saw the new behaviour. Generation in that check used compiler 1.1.0 locally; it did not exercise hosted sign-in.
+The [30 December 2026 check](../test/evidence.md#maven-staged-bootstrap) generated from an empty generated package, passed the unchanged test, and reused the result with the [earlier POM](../assets/examples/staged-first-processor-pom.xml) for runtime 1.2.0 and builder 1.1.0. Changing the limit from 100 to 200 then failed the original test in the **same** Maven invocation: the test saw the new behaviour. Generation in that check used compiler 1.1.0 locally; it did not exercise hosted sign-in.
 
 ## Generated Java already present: the smaller POM {#complete-generation-plugin-block}
 
-Use this smaller configuration when the generated Java is already present for the first compile, and your build process follows the two-build procedure after generation described below. It is the complete POM from [Your first processor](../start/first-processor.md).
+Use this smaller configuration when the generated Java is already present for the first compile, and your build process follows the two-build procedure after generation described below. [Download this smaller POM](../assets/examples/1.3.0/first-processor-pom.xml). It updates the dependency pair from [Your first processor](../start/first-processor.md). Regenerate with the matching compiler when upgrading.
 
-<!-- public-code:first-pom -->
+<!-- public-code:current-first-pom -->
 
-[View the same POM in the versioned example](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.3/getting-started/first-processor/pom.xml).
+[View the original POM in the versioned example](https://github.com/telaminai/fluxtion-examples/blob/v1.2.0-docs.3/getting-started/first-processor/pom.xml).
 
 ## Declare a builder
 

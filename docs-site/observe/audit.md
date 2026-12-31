@@ -21,7 +21,7 @@ There are separate choices for installing the auditor, admitting value levels, e
 
 `setAuditLogLevel` changes admission at runtime; it does not add tracing to a graph built without it. Audit is switched on by the application. A passing build does not show that the desired record was captured.
 
-The argument to `addEventAudit(level)` sets the tracing level, not the threshold that admits business entries; the [configuration limits](../reference/limits.md#audit-configuration) explain the difference. Before relying on a non-default build-time entry threshold or a custom monitoring publisher, check the [configuration limits](../reference/limits.md#audit-configuration) and test the generated processor.
+`addEventAudit(level)` sets the tracing level, not the threshold for business entries. With runtime **1.3.0** and compiler **1.2.0**, regeneration preserves the configured entry threshold. Check the [earlier behaviour and limits for custom publishers](../reference/limits.md#audit-configuration) and test the entries your application needs.
 
 With tracing off and no admitted values, a successful event may emit no record. Enabling the event auditor alone does not guarantee a record for every event.
 

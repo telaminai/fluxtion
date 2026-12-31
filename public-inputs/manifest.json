@@ -423,5 +423,29 @@
     "code_sha256": "6c1bb12ff4dda7c74642c568a9c9c2ce945e166f680aa15b45a44893c49b6c85",
     "version": "runtime 1.2.0; builder 1.1.0; Maven plugin 1.3.5",
     "source_note": "Standalone documentation configuration, adapted from the published v1.2.0 staged AOT pipeline and v1.2.0-docs.1 first processor; checked from no generated processor."
+  },
+  "current-first-pom": {
+    "file": "maven/1.3.0/first-processor-pom.xml",
+    "language": "xml",
+    "lines": [
+      3,
+      92
+    ],
+    "source_sha256": "4f0dc7a41d752c24a6fe1f45bfda518ebdcad44fc9d8ab92fb5571b2c802b6f0",
+    "code_sha256": "9e15b8d26e7c646072d3ef790ff299a238001b0ee9c6843135b77da5ef67725c",
+    "version": "runtime 1.3.0; builder 1.2.0; Maven plugin 1.3.5",
+    "source_note": "Configuration for new applications. The earlier example receipts use their original versions."
+  },
+  "current-staged-pom": {
+    "file": "maven/1.3.0/staged-first-processor-pom.xml",
+    "language": "xml",
+    "lines": [
+      1,
+      158
+    ],
+    "source_sha256": "9d9ed7a9133183519f706a11b8b042a62c3ae4b60ae8137c0bc8fc40b3568f65",
+    "code_sha256": "004be548bc44fc6541b210d6179f9d4d548a8784af68f5c0801215949825d090",
+    "version": "runtime 1.3.0; builder 1.2.0; Maven plugin 1.3.5",
+    "source_note": "Configuration for new applications. The earlier example receipts use their original versions."
   }
 }

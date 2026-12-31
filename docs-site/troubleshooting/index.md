@@ -14,6 +14,6 @@ Start with the failing boundary and retain the exact version, input and message.
 | Audit is empty or too short | [Capture, levels, framing and coverage](../observe/audit.md) |
 | Binary audit looks different from text | [Reader compatibility](../observe/audit.md#read-in-recorded-order-and-check-coverage), [wire format](../reference/flxa-format.md) |
 | Mongoose jar builds but does not start | [Launchers and matching versions](../run/mongoose.md), then [runtime dependencies](generated-processor.md) |
-| Results changed after upgrading | [1.2.0 migration note](../releases/upgrade-1.2.0.md) and [limits](../reference/limits.md) |
+| Results changed after upgrading | [1.3.0 migration note](../releases/upgrade-1.3.0.md) and [limits](../reference/limits.md) |
 
 Reduce the problem to a reproducible input and independent expected result. Keep the generated class and graph from the failing build. [Testing your application](../test/own-application.md) explains the evidence to record.
