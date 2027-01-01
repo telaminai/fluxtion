@@ -4,6 +4,12 @@
 
 The guides give commands and expected results. This page collects the recorded checks behind them, as of **1 January 2027**. Each result belongs to its named source and environment; use your own application tests to check your changes. Building this documentation verifies pinned source and output inclusions; it does not run the Java examples again.
 
+## Runtime bindings {#runtime-bindings}
+
+On **1 January 2027**, the [runtime bindings download](../build/factories.md) passed **seven tests**, a clean Maven build and its three main programs using runtime **1.3.0**, builder/compiler **1.2.0**, Maven plugin **1.3.5**, JDK **21.0.9** and Maven **3.9.9** on macOS. The tests cover typed/named instance injection and replacement, missing values at initialisation, concrete-class versus interface lookup, factory configuration, late and counted feed subscriptions, feed replacement, filtering and teardown cleanup.
+
+Each main also ran with only the application's compiled classes, the runtime jar and Agrona on its classpath, producing the same output as the Maven command. The three processors were generated through the supplied Maven profile using a local released compiler; clean builds and runs used cached public dependencies, empty Maven settings and networking denied. Hosted sign-in and an empty-cache build were not checked. The feed is a synchronous example, not a tested production transport or recovery implementation.
+
 ## Scheduled timers {#timers}
 
 On **1 January 2027**, both [timer downloads](../run/timers.md) passed a clean Maven build and their main programs ran with runtime **1.3.0**, builder/compiler **1.2.0**, Maven plugin **1.3.5**, JDK **21.0.9** and Maven **3.9.9** on macOS. The hosted project also used Mongoose **1.4.0**. Generation and the two `regenerate` profiles were checked against a local released compiler. Clean builds and runs used cached public dependencies, empty Maven settings and networking denied; browser sign-in, hosted generation and an empty-cache build were not checked.

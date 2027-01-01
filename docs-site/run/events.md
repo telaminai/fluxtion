@@ -56,6 +56,8 @@ The host action's context string is audit context, not another dispatched event.
 
 ## Good to know
 
+To request inputs from a registered feed and clean up its subscriptions, see [manage feed subscriptions](subscriptions.md). Feed delivery still follows the same serial ownership requirement.
+
 - Keep calls serial; `onEvent` is not a concurrency boundary. See [delivery reference](../rules/extensions.md#delivery-reference).
 - Buffering does not roll back mutations: `init()` and `tearDown()` discard pending answers; other closing calls calculate first. See the [batch table](../rules/extensions.md#delivery-reference).
 - A host action can use `runInEventCycle`, but its audit argument is not dispatched and its failure/queue behaviour differs from a node failure. Read the [host-action contract](../rules/extensions.md#delivery-reference) before using it.

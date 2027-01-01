@@ -32,6 +32,8 @@ The node receives that registration through this callback:
 
 ## Good to know
 
+For an object looked up directly from runtime context, use [instance injection](../run/context.md#supply-a-runtime-object). For registering an input feed and balancing its subscriptions, see [feed subscriptions](../run/subscriptions.md).
+
 - Exported methods return only `void` or `boolean`; the Boolean returned to the caller is always true. Use a sink or node value for the business result. See [service reference](../rules/extensions.md#service-reference).
 - Suppress propagation on the interface or implementing method, not the interface method; see [current limitations](../reference/limits.md).
 - Register after initialisation; replacing an implementation does not deregister the old one. Named callback precedence and removal are in the [registration contract](../rules/extensions.md#service-reference).

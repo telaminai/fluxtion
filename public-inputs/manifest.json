@@ -688,5 +688,213 @@
     ],
     "source_sha256": "83f13d34b13f67c83ef4b045dc7d817a2df8aebc50892a4ce7028bee66d44135",
     "code_sha256": "6bb5b150eb5f6060f9fe637e03f03c1b2e86ff51c7dc9fa2c8705251fa823556"
+  },
+  "injection-command": {
+    "file": "runtime-bindings/README.md",
+    "language": "sh",
+    "source_sha256": "0700bd61fd2e4811ed7dbcf512cb6d05006c451dd69703b5b8821f3c55ef7cd8",
+    "index": 0,
+    "code_sha256": "eb17b51ba56a4c89d243e5f25cd0597cabb400a69d7bebfdc38a967cd7119f5c"
+  },
+  "factory-command": {
+    "file": "runtime-bindings/README.md",
+    "language": "sh",
+    "source_sha256": "0700bd61fd2e4811ed7dbcf512cb6d05006c451dd69703b5b8821f3c55ef7cd8",
+    "index": 1,
+    "code_sha256": "476114ac8d302cee81fe925b7889933e01beb9f6821666ede6eb121cc7c7f2f4"
+  },
+  "subscription-command": {
+    "file": "runtime-bindings/README.md",
+    "language": "sh",
+    "source_sha256": "0700bd61fd2e4811ed7dbcf512cb6d05006c451dd69703b5b8821f3c55ef7cd8",
+    "index": 2,
+    "code_sha256": "2dcbd9cc4cf4e626fd6ce38336bb374b558c37097397c3980f3cf3a9fa4553f0"
+  },
+  "bindings-regenerate": {
+    "file": "runtime-bindings/README.md",
+    "language": "sh",
+    "source_sha256": "0700bd61fd2e4811ed7dbcf512cb6d05006c451dd69703b5b8821f3c55ef7cd8",
+    "index": 3,
+    "code_sha256": "7d6ddd8a2b6e57fd2b6bd9e01370e9048373b05c364a2d933d1161cbe5dbc6c6"
+  },
+  "injection-output": {
+    "file": "runtime-bindings/expected-output.txt",
+    "language": "text",
+    "source_sha256": "91d2273bed2502f79a8f8c35d34a155022cf3f390da1698d2671442028283b92",
+    "lines": [
+      1,
+      3
+    ],
+    "code_sha256": "82fa6fc2dac746cfa98f1e8717c3c5098e42fa040001b796c72722ce1f9de98a"
+  },
+  "factory-output": {
+    "file": "runtime-bindings/expected-output.txt",
+    "language": "text",
+    "source_sha256": "91d2273bed2502f79a8f8c35d34a155022cf3f390da1698d2671442028283b92",
+    "lines": [
+      4,
+      4
+    ],
+    "code_sha256": "92c430203e97d37d67c32d6c8415d804bd721eaba457952615974175f42fd205"
+  },
+  "subscription-output": {
+    "file": "runtime-bindings/expected-output.txt",
+    "language": "text",
+    "source_sha256": "91d2273bed2502f79a8f8c35d34a155022cf3f390da1698d2671442028283b92",
+    "lines": [
+      5,
+      9
+    ],
+    "code_sha256": "c2b7fb44bcb6882367239410354ef4b686c41c8371cdd3ad4ca9fab07746dcfb"
+  },
+  "injection-node": {
+    "file": "runtime-bindings/src/main/java/com/acme/bindings/InjectedLabels.java",
+    "language": "java",
+    "lines": [
+      1,
+      24
+    ],
+    "source_sha256": "2a7cd765b6ae3576e0498af21f56cb79daa550b6ccc2b6cee9f73e331650c86d",
+    "code_sha256": "5a00e555715e276739175fbcca61381c3fae4c05332130ec48943d24c06c6b2d"
+  },
+  "injection-host": {
+    "file": "runtime-bindings/src/main/java/com/acme/bindings/InjectionMain.java",
+    "language": "java",
+    "lines": [
+      1,
+      22
+    ],
+    "source_sha256": "af3202ba1acc396c90fdf77dd9da56e203cdd6595820d7eca7786f91f14e61b9",
+    "code_sha256": "c0d35a618bc88ca1e6e0f4cde44739ba3662c513d78d52712334c787cf474c40"
+  },
+  "factory-consumer": {
+    "file": "runtime-bindings/src/main/java/com/acme/bindings/FactoryLabels.java",
+    "language": "java",
+    "lines": [
+      1,
+      16
+    ],
+    "source_sha256": "763f7ad253f1376e3a7f399090e96c62b2a235dd774a01e64620478a8da2a675",
+    "code_sha256": "05f6c34d9f48c348cd284ce425a03b9f6a38fdec33959573031743a5ecdea1d2"
+  },
+  "factory-implementation": {
+    "file": "runtime-bindings/src/main/java/com/acme/bindings/PrefixFactory.java",
+    "language": "java",
+    "lines": [
+      1,
+      14
+    ],
+    "source_sha256": "6aabf9e33c5ce267f378e00d7d6497b629c0d429352d734f9347ca80fd23f47e",
+    "code_sha256": "ed2997edc2ef18549821292ea64917813210c8879956fabec92a97d1caad77c3"
+  },
+  "factory-registration": {
+    "file": "runtime-bindings/src/main/java/com/acme/bindings/FactoryGraph.java",
+    "language": "java",
+    "lines": [
+      1,
+      16
+    ],
+    "source_sha256": "22fd8cba943dc2418af5fbce12273088e94436c5d4be5b2c73cd39192bad6d88",
+    "code_sha256": "63aa5ab257b71f9639d58fbe4887546224b2b04768eadd6aacbe1068465cec09"
+  },
+  "subscription-node": {
+    "file": "runtime-bindings/src/main/java/com/acme/bindings/FeedSubscriptions.java",
+    "language": "java",
+    "lines": [
+      1,
+      37
+    ],
+    "source_sha256": "7279326dc7fcbaaa9ba28aed88abc390c0976578f469291bdd8a3cb48760fab1",
+    "code_sha256": "9617b48b5217a051c1e905aaa00ce2d46542f0de504ff775d32e26797ce23a22"
+  },
+  "injection-interface": {
+    "file": "runtime-bindings/src/main/java/com/acme/bindings/LabelClient.java",
+    "language": "java",
+    "lines": [
+      1,
+      5
+    ],
+    "source_sha256": "536b03386e0a55ab4cda8c2141258dfa6f4397edc5edd1af265bf5bf32e8e5ca",
+    "code_sha256": "946b0699ed008079b448e98bd5da2542105906b3a0b898e4534df5d6cfc9db9e"
+  },
+  "injection-client": {
+    "file": "runtime-bindings/src/main/java/com/acme/bindings/HostLabelClient.java",
+    "language": "java",
+    "lines": [
+      1,
+      8
+    ],
+    "source_sha256": "4e6f5f9409e26a245c54696482e31b7b7207ed7d38b80d6dc5cd209209712dcf",
+    "code_sha256": "86ae327a24919047a6b05f3db5d2d53842db5351f24511040777408d7bb9b31c"
+  },
+  "injection-graph": {
+    "file": "runtime-bindings/src/main/java/com/acme/bindings/InjectionGraph.java",
+    "language": "java",
+    "lines": [
+      1,
+      15
+    ],
+    "source_sha256": "8374fce4b62eb9537e7ab6080f36b160985ee6d02af8d46ad3362e3fb36b6a8f",
+    "code_sha256": "970890589fad99402d51b235f518f2afc5fd6cb2a1f9ec24f84c31628b650948"
+  },
+  "factory-style": {
+    "file": "runtime-bindings/src/main/java/com/acme/bindings/LabelStyle.java",
+    "language": "java",
+    "lines": [
+      1,
+      9
+    ],
+    "source_sha256": "c7ac893a31e56a3224b7f975b5add36b4e46b439fdbeed88b435f65b3cf3077b",
+    "code_sha256": "ecfe9e978b365ab06ba6612a98ebfa6cc5c44dea8cc5ddeea6372e6e4ecced95"
+  },
+  "factory-node": {
+    "file": "runtime-bindings/src/main/java/com/acme/bindings/PrefixNode.java",
+    "language": "java",
+    "lines": [
+      1,
+      14
+    ],
+    "source_sha256": "c58bd47d2afa599ffb8678514af7f15c73def0e8017e934a39b9bf054a605c2a",
+    "code_sha256": "56b5a710592795959dbb38c292d1111af8d6f34b09b2b1db238747dea349a9f5"
+  },
+  "factory-host": {
+    "file": "runtime-bindings/src/main/java/com/acme/bindings/FactoryMain.java",
+    "language": "java",
+    "lines": [
+      1,
+      15
+    ],
+    "source_sha256": "40c63e29065c38fb1749cba8aadca99448f08dacaa4e9e518e0ece658cc4800f",
+    "code_sha256": "7f0664ea2e3e9f38965314291d7374f0da200f4ca03037799704fe3ce0983ff9"
+  },
+  "subscription-graph": {
+    "file": "runtime-bindings/src/main/java/com/acme/bindings/SubscriptionGraph.java",
+    "language": "java",
+    "lines": [
+      1,
+      13
+    ],
+    "source_sha256": "1b6b2d128e80449482b4ff2c6c490b8201b3a002fe7502f92390fcb5d34a7df0",
+    "code_sha256": "ebfa48c9fd9028218fb30d1f0acc812dad0e7385a16bafe70bc124c06ae05c98"
+  },
+  "subscription-feed": {
+    "file": "runtime-bindings/src/main/java/com/acme/bindings/RecordingFeed.java",
+    "language": "java",
+    "lines": [
+      1,
+      56
+    ],
+    "source_sha256": "21f1e623b72a0e929289e773902d311166fa0b68a98030f466feb6bfce17cf50",
+    "code_sha256": "43dcbd1e9f177988259466ce5c6e0615de38c95a1f9721ef65cffa37704b2290"
+  },
+  "subscription-host": {
+    "file": "runtime-bindings/src/main/java/com/acme/bindings/SubscriptionsMain.java",
+    "language": "java",
+    "lines": [
+      1,
+      35
+    ],
+    "source_sha256": "1063aebab9acca160421397d3a28be30b18d2a5b8ef3fbb356f3f492e0682b01",
+    "code_sha256": "9d103e64659bd2f2becc9e6fb58635a92fb4e0fc916d92aaa2b6c989c98234b9"
   }
 }

@@ -1,10 +1,10 @@
-"""Package timer sources, or check that published downloads match them exactly."""
+"""Package checked guide sources, or check that published downloads match them exactly."""
 import argparse
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECTS = {'timers': 'timers-1.3.0.zip', 'mongoose-timers': 'mongoose-timers-1.4.0.zip'}
+PROJECTS = {'timers': 'timers-1.3.0.zip', 'mongoose-timers': 'mongoose-timers-1.4.0.zip', 'runtime-bindings': 'runtime-bindings-1.3.0.zip'}
 
 
 def main():

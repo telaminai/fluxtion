@@ -40,6 +40,8 @@ Choose stable, meaningful node names for sinks, lookup and audit inspection. Two
 
 ## Keep configuration separate from runtime services
 
+For reusable build-time construction, use [node factories](factories.md). To supply a live object after generation, use [runtime instance injection](../run/context.md#supply-a-runtime-object).
+
 Constructor inputs describe the graph's configured state and must be reconstructible for generated code. Public, named classes and accessible construction paths are easier to use across generated packages. A constructor argument is not automatically an event input. Register changing infrastructure at runtime through [services](services.md), and read the [compilation data boundary](sign-in.md#what-compilation-sends) before putting sensitive values in node configuration.
 
 `@OnTrigger(parallelExecution = true)` and DSL `.parallel()` run sequentially in this release and issue [FLX-1048](../troubleshooting/errors/FLX-1048.md). Earlier generated code must be regenerated to get that behaviour.

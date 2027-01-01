@@ -1,0 +1,9 @@
+ready: one | spare: one
+Calls after replacement: 1
+updated: two | spare: two
+built: one
+Late registration: [register, subscribe sensors/room-a]
+After one unsubscribe: 1 active subscription
+After both unsubscribe: 0 active subscriptions
+Values delivered: [1, 2, 5]
+After teardown: 0 active subscriptions
