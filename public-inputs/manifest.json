@@ -502,12 +502,12 @@
   "timer-notice": {
     "file": "timers/src/main/java/com/acme/timers/OneShotNotice.java",
     "language": "java",
-    "source_sha256": "ff48405800d8d6ba2c1f4c3c22dd17234c962a4e5644157e76db35bdba72079c",
     "lines": [
-      29,
-      43
+      1,
+      58
     ],
-    "code_sha256": "2ad3073a97261f0c9e1895ca1822fafe3502a7bc0add88c1222ea4c41be20df9"
+    "source_sha256": "ff48405800d8d6ba2c1f4c3c22dd17234c962a4e5644157e76db35bdba72079c",
+    "code_sha256": "9f57dab2d1b056960b543ac0a0cd460de4e2f508fcded18b16480bf1ba77eedb"
   },
   "timer-register": {
     "file": "timers/src/main/java/com/acme/timers/TimersMain.java",
@@ -522,11 +522,171 @@
   "timer-cancel": {
     "file": "timers/src/main/java/com/acme/timers/GenerationAlarm.java",
     "language": "java",
-    "source_sha256": "9c6bc3f4ef1f68307a884433182674c0748c05afba211f8af06f44773580abe4",
     "lines": [
-      35,
-      53
+      1,
+      72
     ],
-    "code_sha256": "4f80f86341c12156f96a7559c8573f5cefab09cf54ca4d875d2b342484cb84ec"
+    "source_sha256": "9c6bc3f4ef1f68307a884433182674c0748c05afba211f8af06f44773580abe4",
+    "code_sha256": "940bf03390f3cb2663e7e15d5fc9abf8bd335060adb2aba367a2969980139889"
+  },
+  "timer-settings": {
+    "file": "timers/src/main/java/com/acme/timers/ReminderSettings.java",
+    "language": "java",
+    "lines": [
+      1,
+      6
+    ],
+    "source_sha256": "61219d7413219be9fd09852b3e2d2d8c7dbcf3a034cebab8c0aed1db1c9a135e",
+    "code_sha256": "055adf8d81a596a997d478f044bc1892314649fab38883432bf3d761acb2194c"
+  },
+  "timer-guarded-notice": {
+    "file": "timers/src/main/java/com/acme/timers/GuardedNotice.java",
+    "language": "java",
+    "lines": [
+      1,
+      21
+    ],
+    "source_sha256": "31e3b28683f4a529ec2a5a3f8aa9a4301a53a3545473e234168c7b29d649e3ab",
+    "code_sha256": "b46b50f7aae87d768ce41e51ca6a4d1c6ec77f8ac4a49af3198fb9299980e6ee"
+  },
+  "timer-graph-imports": {
+    "file": "timers/src/main/java/com/acme/timers/TimerGraphs.java",
+    "language": "java",
+    "lines": [
+      1,
+      7
+    ],
+    "source_sha256": "c83c244affa1cdcd07a0f3dd883d8a1808d90b072dc327afbb9d8c261731bf36",
+    "code_sha256": "e0fbcd4d3fcaf51cc4295aa941a9c400cae5e0c19a59f83e976732640f03ffad"
+  },
+  "timer-one-shot-graph": {
+    "file": "timers/src/main/java/com/acme/timers/TimerGraphs.java",
+    "language": "java",
+    "lines": [
+      12,
+      21
+    ],
+    "source_sha256": "c83c244affa1cdcd07a0f3dd883d8a1808d90b072dc327afbb9d8c261731bf36",
+    "code_sha256": "cfcf625153049fc2d7a38204d8a3b2d6e858558e42c44f27cbb409c8094371b8"
+  },
+  "timer-guarded-graph": {
+    "file": "timers/src/main/java/com/acme/timers/TimerGraphs.java",
+    "language": "java",
+    "lines": [
+      23,
+      32
+    ],
+    "source_sha256": "c83c244affa1cdcd07a0f3dd883d8a1808d90b072dc327afbb9d8c261731bf36",
+    "code_sha256": "a1b66dee6f3e714c904cd3dda878b01d3c4b1c8bd09868796e37871195998ad1"
+  },
+  "timer-host-imports": {
+    "file": "timers/src/main/java/com/acme/timers/TimersMain.java",
+    "language": "java",
+    "lines": [
+      1,
+      14
+    ],
+    "source_sha256": "a3df28b5bfd202638f684368e46fe67c9317a627df0970bcbddf28ae1d4d5f91",
+    "code_sha256": "f9dcc548053514a0c1e8614ede7e18cd4a860672b864a4699653da6223bc2992"
+  },
+  "timer-capture": {
+    "file": "timers/src/main/java/com/acme/timers/TimersMain.java",
+    "language": "java",
+    "lines": [
+      119,
+      122
+    ],
+    "source_sha256": "a3df28b5bfd202638f684368e46fe67c9317a627df0970bcbddf28ae1d4d5f91",
+    "code_sha256": "6b54727f6492bd8e18e631d9086582451fccd500917339ccde208d2f93b8fea6"
+  },
+  "hosted-timer-settings": {
+    "file": "mongoose-timers/src/main/java/com/acme/hostedtimers/ReminderSettings.java",
+    "language": "java",
+    "lines": [
+      1,
+      5
+    ],
+    "source_sha256": "a43a7278f780f73045c9182c48dbaac040b3f9cd5ae730256006599283d52f48",
+    "code_sha256": "7763c86a0cfebc81c5d38925d13ad936ff4fd8d75788a54f844922835a073846"
+  },
+  "hosted-timer-results": {
+    "file": "mongoose-timers/src/main/java/com/acme/hostedtimers/Results.java",
+    "language": "java",
+    "lines": [
+      1,
+      5
+    ],
+    "source_sha256": "df45933855a7cd82249a86824c64a22505d1c7927bb6e76a46b88350aef54a9e",
+    "code_sha256": "71f3c74c555d8ee8147342edc089ab8f99dd511800e4bb4c0d2dee0b4154807b"
+  },
+  "hosted-timer-notice": {
+    "file": "mongoose-timers/src/main/java/com/acme/hostedtimers/IdleNotice.java",
+    "language": "java",
+    "lines": [
+      1,
+      30
+    ],
+    "source_sha256": "46f7dff2d26bc136e007cc54bd2aafbaf904f2c97ec4f047d0f7bd0d9cb48b5f",
+    "code_sha256": "5b3d55724ce738db807fcdd9efe8f3f0d71ba6aa6e91be0fce786ec2bb56b6f3"
+  },
+  "hosted-timer-alarm": {
+    "file": "mongoose-timers/src/main/java/com/acme/hostedtimers/ReminderAlarm.java",
+    "language": "java",
+    "lines": [
+      1,
+      50
+    ],
+    "source_sha256": "1159c700a3538e5d01596b1a57291cbe33ec4eab40ddcb8c7c22aff8355873b1",
+    "code_sha256": "2feedbbfc33f3b3c8d40d8e04d8e112d5e43c9ebdfd8992bce4e3a355148b645"
+  },
+  "hosted-timer-guarded": {
+    "file": "mongoose-timers/src/main/java/com/acme/hostedtimers/GuardedNotice.java",
+    "language": "java",
+    "lines": [
+      1,
+      40
+    ],
+    "source_sha256": "16a54958f7a3dcc5b22687fc215bf20990cabfa1ea8ef968dce1be7294b2a787",
+    "code_sha256": "856d2b8521511e2ae4e0fde8a3410f6d09db43b37decb0eb1bec29ced54388d2"
+  },
+  "hosted-timer-finish": {
+    "file": "mongoose-timers/src/main/java/com/acme/hostedtimers/FinishNotice.java",
+    "language": "java",
+    "lines": [
+      1,
+      38
+    ],
+    "source_sha256": "a5db5378d80105e1044f82d726e8a7fcd0b26f8e734b77f38ec1c2f67d31a922",
+    "code_sha256": "ad2b34d3ab3e2c64c0562d07893630fde2ed33bf71e77c5344928869a200251f"
+  },
+  "hosted-timer-fixed-settings": {
+    "file": "mongoose-timers/src/main/java/com/acme/hostedtimers/FixedSettings.java",
+    "language": "java",
+    "lines": [
+      1,
+      12
+    ],
+    "source_sha256": "213742a34ebf15bcf6ce593c498e2bab0ede5b4c90446a8a7e3c97c258a007ed",
+    "code_sha256": "e69c2d3ffaa77b0fd3cdfde80105f74bcf2d5eaf614f693f58c3233d3745383a"
+  },
+  "hosted-timer-report": {
+    "file": "mongoose-timers/src/main/java/com/acme/hostedtimers/Report.java",
+    "language": "java",
+    "lines": [
+      1,
+      26
+    ],
+    "source_sha256": "33943227ac9535b735757daad2e8aacdbf83d9cf2b8ded43fa7bc0bd5aef76ae",
+    "code_sha256": "42304528b6c5ab2c0591456f87031e3813b8904d4e031f1e8dbae4657ef825ad"
+  },
+  "hosted-timer-graph": {
+    "file": "mongoose-timers/src/main/java/com/acme/hostedtimers/HostedGraph.java",
+    "language": "java",
+    "lines": [
+      1,
+      23
+    ],
+    "source_sha256": "83f13d34b13f67c83ef4b045dc7d817a2df8aebc50892a4ce7028bee66d44135",
+    "code_sha256": "6bb5b150eb5f6060f9fe637e03f03c1b2e86ff51c7dc9fa2c8705251fa823556"
   }
 }

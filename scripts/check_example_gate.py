@@ -142,4 +142,15 @@ class HostedBoundaryChecks(unittest.TestCase):
         interpreted='```java\nrun(FluxtionInterpreter.interpret(Graph::build));\n```'
         self.assertIn('uses the hosted compiler',self.render(interpreted))
 
+    def test_complete_source_stays_inside_expandable_details(self):
+        import markdown
+        source='??? info "Complete timer node"\n\n    <!-- public-code:timer-notice -->\n\nAfter the source.\n'
+        rendered=markdown.markdown(self.render(source),extensions=['pymdownx.details','pymdownx.superfences'])
+        self.assertIn('<details',rendered)
+        inside,after=rendered.split('</details>',1)
+        self.assertIn('OneShotNotice',inside)
+        self.assertIn('ScheduledTriggerNode',inside)
+        self.assertIn('After the source.',after)
+        self.assertNotIn('public-code:',rendered)
+
 if __name__=='__main__':unittest.main(verbosity=2)

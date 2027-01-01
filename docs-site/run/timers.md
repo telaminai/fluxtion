@@ -33,11 +33,27 @@ The included processors run without compiler sign-in. The project contains nine 
 
 <!-- public-code:timer-output -->
 
-`OneShotNotice` holds a reference to the timer. Its `@Start` method reads a runtime setting and arms it; its `@OnTrigger` method handles expiry:
+The host supplies the delay through this runtime interface:
+
+<!-- public-code:timer-settings -->
+
+`OneShotNotice` declares its timer and receives it in the constructor. The complete class below includes the settings registration, arming, expiry and completed-cycle callback:
 
 <!-- public-code:timer-notice -->
 
+`TimerGraphs.OneShot` creates the timer and joins it to the notice. The timer is an ordinary node; the constructor reference makes `OneShotNotice` depend on it, which is why `expired()` runs when the timer triggers. These are the builder's imports and its complete `OneShot` nested class:
+
+<!-- public-code:timer-graph-imports -->
+
+<!-- public-code:timer-one-shot-graph -->
+
 The host registers the scheduler **after `init()` and before `start()`**. Use the default interface name: the two-argument `Service` constructor below is deliberate. Registering the same scheduler under an unrelated name such as `"scheduler"` does not match the stock node; in this release it silently schedules nothing.
+
+These imports and the audit-capture helper are from `TimersMain`; the registration method immediately below uses them:
+
+<!-- public-code:timer-host-imports -->
+
+<!-- public-code:timer-capture -->
 
 <!-- public-code:timer-register -->
 
@@ -51,11 +67,17 @@ Changing the processor's `Clock` alone does not advance a separate scheduler. Su
 
 ## Cancel, rearm and stop
 
-The two `SchedulerService` interfaces return a task ID but expose no cancellation method. The stock trigger is not a cancellable or durable alarm. The example's `GenerationAlarm` adds an application policy: each arm gets a new token, and cancel invalidates the current token.
+The two `SchedulerService` interfaces return a task ID but expose no cancellation method. The stock trigger is not a cancellable or durable alarm. The complete `GenerationAlarm` below declares its scheduler and token state, registers the scheduler, and sets or clears `running` through lifecycle methods. Each arm gets a new token; cancel invalidates it.
 
 <!-- public-code:timer-cancel -->
 
 An old task can remain queued until its deadline. Its token check prevents it from starting a callback cycle. A second check when consuming the callback prevents a stale token from producing a notice. Rearming invalidates the previous arm; stop and teardown invalidate every pending arm. Starting again does not restore one. These guarantees belong to this example's code, with all calls on one owner thread.
+
+The consuming node and its `TimerGraphs.Guarded` builder make that second check and the dependency explicit. The builder uses the same imports shown for `OneShot` above:
+
+<!-- public-code:timer-guarded-notice -->
+
+<!-- public-code:timer-guarded-graph -->
 
 Physical queue cleanup belongs to the scheduler owner. This example's executor discards pending delayed tasks at shutdown and waits for its thread to finish. A different host needs its own tested shutdown policy. Persisting an alarm, delivering it after a process restart, or retrying an external effect requires application design; see [state, restart and replay](state-replay.md).
 
@@ -69,7 +91,33 @@ The JVM option is needed by the host's dependencies on this JDK. The POM also su
 
 <!-- public-code:hosted-timer-output -->
 
-The graph uses Mongoose's native `ScheduledTriggerNode`. Its configuration has runtime services and a processor, with **no feed or scheduler service declaration**:
+`IdleNotice` uses the Mongoose import, declares its timer and receives it in the constructor. Its runtime services have these interfaces:
+
+<!-- public-code:hosted-timer-settings -->
+
+<!-- public-code:hosted-timer-results -->
+
+<!-- public-code:hosted-timer-notice -->
+
+The same project includes the guarded and final-observation branches used by the output above. Their complete declarations are available here before the graph that joins them:
+
+??? info "Guarded timer, consumers and runtime service implementations"
+
+    <!-- public-code:hosted-timer-alarm -->
+
+    <!-- public-code:hosted-timer-guarded -->
+
+    <!-- public-code:hosted-timer-finish -->
+
+    <!-- public-code:hosted-timer-fixed-settings -->
+
+    <!-- public-code:hosted-timer-report -->
+
+`HostedGraph` creates `idleTimer` and passes it to `IdleNotice`, establishing the same ordinary constructor dependency as the plain Java example. The complete builder shows all three branches:
+
+<!-- public-code:hosted-timer-graph -->
+
+The configuration supplies the runtime services and processor, with **no feed or scheduler service declaration**:
 
 <!-- public-code:hosted-timer-yaml -->
 

@@ -50,7 +50,7 @@ def on_page_markdown(markdown, **kwargs):
         root=Path(__file__).resolve().parents[1]/'public-inputs'
         manifest=json.loads((root/'manifest.json').read_text())
         def public_include(match):
-            item=manifest[match[1]];data=(root/item['file']).read_bytes()
+            item=manifest[match[2]];data=(root/item['file']).read_bytes()
             if hashlib.sha256(data).hexdigest()!=item['source_sha256']:raise ValueError('Public source changed')
             if 'lines' in item:
                 start,end=item['lines']
@@ -58,8 +58,8 @@ def on_page_markdown(markdown, **kwargs):
             else:
                 code=re.findall('```'+item['language']+'\\n(.*?)\\n```',data.decode(),re.S)[item['index']]
             if hashlib.sha256(code.encode()).hexdigest()!=item['code_sha256']:raise ValueError('Public excerpt changed')
-            return '```'+item['language']+'\n'+code+'\n```'
-        markdown=re.sub(r'<!-- public-code:([a-z-]+) -->',public_include,markdown)
+            return textwrap.indent('```'+item['language']+'\n'+code+'\n```',match[1])
+        markdown=re.sub(r'^([ \t]*)<!-- public-code:([a-z-]+) -->[ \t]*$',public_include,markdown,flags=re.M)
     if '<!-- gym-config:' in markdown:
         root=Path(__file__).resolve().parents[1]/'gym-inputs'
         data=(root/'server-config.yml').read_bytes()
