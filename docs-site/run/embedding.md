@@ -29,6 +29,8 @@ Package the runtime and application dependencies. Keep generation in the build; 
 
 For more than one input type, buffering and host-action failures, see [deliver events](events.md). For managed feeds and threads, use [Mongoose](mongoose.md). The [host checklist](../reference/limits.md#embedding-checklist) covers shutdown, partial state and retry decisions.
 
+To wake an idle processor on its owner thread, use the [scheduled-timer example](timers.md). It includes a Java host, virtual-time tests and an application cancellation policy.
+
 ## Versions and evidence
 
 This is the published runtime **1.2.0** / compiler **1.1.0** example. Its [recorded checks](../test/evidence.md#complete-projects) are collected with the other examples. It demonstrates serial lifecycle ownership, not a complete queued or concurrent host.

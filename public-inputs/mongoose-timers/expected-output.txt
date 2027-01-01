@@ -1,0 +1,5 @@
+YAML delay: 25 ms
+Completed: {finish=1, guarded=1, idle=1}
+Callback threads: {finish=reminder-agent, guarded=reminder-agent, idle=reminder-agent}
+No input feed; no scheduler service in the configuration
+Server stopped; audit saved to target/hosted-timers.audit.yaml

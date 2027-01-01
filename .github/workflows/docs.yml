@@ -61,6 +61,7 @@ jobs:
           python scripts/check_link_policy.py
           python scripts/check_javadoc_validation.py
           python scripts/check_assistant_guide.py
+          python scripts/package_timer_examples.py --check
 
       - name: Build and check public site
         run: |

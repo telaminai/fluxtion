@@ -2,7 +2,18 @@
 
 <p class="lead">Which version ran, what passed and what that check covered.</p>
 
-The guides give commands and expected results. This page collects the recorded checks behind them, as of **30 December 2026**. Each result belongs to its named source and environment; use your own application tests to check your changes. Building this documentation verifies pinned source and output inclusions; it does not run the Java examples again.
+The guides give commands and expected results. This page collects the recorded checks behind them, as of **1 January 2027**. Each result belongs to its named source and environment; use your own application tests to check your changes. Building this documentation verifies pinned source and output inclusions; it does not run the Java examples again.
+
+## Scheduled timers {#timers}
+
+On **1 January 2027**, both [timer downloads](../run/timers.md) passed a clean Maven build and their main programs ran with runtime **1.3.0**, builder/compiler **1.2.0**, Maven plugin **1.3.5**, JDK **21.0.9** and Maven **3.9.9** on macOS. The hosted project also used Mongoose **1.4.0**. Generation and the two `regenerate` profiles were checked against a local released compiler. Clean builds and runs used cached public dependencies, empty Maven settings and networking denied; browser sign-in, hosted generation and an empty-cache build were not checked.
+
+| Project | Tests | Checks |
+|---|---:|---|
+| Plain Java | 9 passed | Idle callback and completed cycle on the owner thread; virtual deadline; runtime delay; default versus unrelated scheduler name; stale task after cancellation; rearming; stop/start; missing scheduler; executor shutdown |
+| Mongoose | 4 passed | Native scheduler with no input feed; same generated part with a virtual scheduler; YAML delay change; callback thread and enabled audit records; stopping before a pending deadline |
+
+Both mains produced the application output included in the guide and retained their audit records. The cancellation tests show stale tasks cannot produce notices under the examples' token policies; they do not show physical removal from the scheduler queue. These checks establish the behaviour of these two applications, not a timing bound, persistent alarms or a general host compatibility guarantee.
 
 ## Worked-case results {#worked-case-results}
 

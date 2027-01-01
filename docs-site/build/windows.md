@@ -21,6 +21,8 @@ Use `setClockStrategy` **after each `init()`**: initialisation restores the wall
 
 ### Schedule a host tick
 
+For a callback while no input events arrive, see [schedule a timer](../run/timers.md). A scheduled trigger uses a host scheduler; `FixedRateTrigger` still needs delivered work to observe a window boundary.
+
 The [five-second grouped-window example](groups.md#sum-each-key-over-a-time-window) delivers its three inputs, hands the processor to a scheduler for one tick, waits for that task and closes the scheduler before teardown. Its test checks the exact two-key sum. Use it to see how delivered work observes a changed processor clock.
 
 A continuously running host must also serialise business events and recurring ticks, handle delivery failures, stop accepting work and close its resources. An exception escaping a scheduled task stops that task's future executions. Test those host policies separately; a one-shot window test establishes no deadline guarantee.

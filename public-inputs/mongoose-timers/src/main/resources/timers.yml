@@ -1,0 +1,13 @@
+services:
+  - name: reminderSettings
+    serviceClass: com.acme.hostedtimers.ReminderSettings
+    service: !!com.acme.hostedtimers.FixedSettings
+      delayMillis: 25
+  - name: results
+    serviceClass: com.acme.hostedtimers.Results
+    service: !!com.acme.hostedtimers.Report { }
+eventHandlers:
+  - agentName: reminder-agent
+    eventHandlers:
+      reminders:
+        eventHandler: !!com.acme.hostedtimers.generated.HostedTimerProcessor { }

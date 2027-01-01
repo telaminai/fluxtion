@@ -8,6 +8,8 @@ Ana, Ben and Cleo visit a gym with room for two. The first version counts Ana's 
 
 Which part Mongoose takes on, and what stays with your application: [Deployment and resilience](deployment-and-resilience.md).
 
+For a processor that wakes without an input feed, use the separate [native Mongoose timer example](timers.md#run-it-in-mongoose).
+
 ## Download and build
 
 Use **Java 21, Maven and Bash**. [Download mongoose-examples v1.4.0-docs.2](https://codeload.github.com/telaminai/mongoose-examples/zip/refs/tags/v1.4.0-docs.2) and extract the whole repository. Keep the root POM: `gym-audit-story` uses it as its parent. From the repository root:

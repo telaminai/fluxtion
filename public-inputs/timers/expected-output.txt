@@ -1,0 +1,10 @@
+Configured delay: 25 ms
+Idle processor: 1 notice, 1 completed callback cycle, thread=timer-owner
+Virtual 99 ms: 0 notices
+Virtual 100 ms: 1 notice
+After cancellation: 1 queued task
+Cancelled task expired: 0 notices
+Rearmed, virtual 200 ms: 0 notices
+Rearmed, virtual 300 ms: 1 notice
+Restart without rearming: 1 notice total
+Restart with a new arm: 2 notices total

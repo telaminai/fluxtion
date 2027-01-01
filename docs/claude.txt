@@ -2,7 +2,7 @@
 
 Orientation for writing or modifying Fluxtion code: the core model, the authoring surfaces, compile shapes and common errors. Everything else is a pointer.
 
-Full site text: https://telaminai.github.io/fluxtion/claude-full.txt (663,097 bytes).
+Full site text: https://telaminai.github.io/fluxtion/claude-full.txt (675,638 bytes).
 
 This file is the canonical author-orientation document maintained by Telamin AI. It is intentionally written for an LLM cold-start — the structure is symptom-organised so you can scan it.
 
@@ -27,6 +27,8 @@ Node configuration is sent: configured node instance field values, private field
 - Embedded starter (zip), only to embed a processor in your own JVM application: https://fluxtion-playground.dev/start/scaffold?template=fluxtion-embedded - its main interprets the graph at startup, so it builds the graph on the hosted compiler every time it starts.
 
 HTTP request/reply: https://telaminai.github.io/fluxtion/run/http-requests/ — a tested included processor in an existing Java server or a custom Mongoose source. One owner runs the graph; each request gets a bounded wait on its own future. A timeout does not undo a started call. svc-admin-rest exposes fixed admin-command routes, not arbitrary JSON business endpoints.
+
+Timers: https://telaminai.github.io/fluxtion/run/timers/ — experimental runtime and Mongoose APIs; the host owns scheduling, the default scheduler service name matters, and the checked examples cover idle callbacks, virtual time and application cancellation.
 
 ## The mental model in 60 seconds
 

@@ -31,6 +31,7 @@ Reproduce a recorded run with its own POM and saved processor. The table below i
 | [Java starter](../start/by-hand.md#versions-and-evidence) | BOM 1.1.2; runtime 1.2.0; compiler 1.1.0; Mongoose 1.4.0; managed plugins 1.4.1; Maven plugin 1.3.5 | Signed-out build from an empty dependency cache, processor reuse and six exact fixture lines; separate upgrade check |
 | [Gym recording](../from-words-to-system.md) | Runtime 1.2.0; compiler 1.1.0; Mongoose 1.4.0 | That application's recorded builds, tests, fixture and server trace |
 | [Execution rules](../rules/index.md) | Runtime 1.2.0; compiler 1.1.0 | Published worked-case execution evidence, with [known limits](limits.md) |
+| [Scheduled timers](../run/timers.md) | Runtime 1.3.0; compiler 1.2.0; Mongoose 1.4.0 for the hosted example | These two applications' clean builds, idle callbacks, virtual time, cancellation and shutdown checks; [scope](../test/evidence.md#timers) |
 | Binary reader compatibility | Runtime 1.2.0 / Analyser 1.43.0 or later | [1.43.0](https://github.com/telaminai/fluxtionauditlog-analyser/releases/tag/v1.43.0) fixes the exception and consecutive-call display problems in 1.42.3 |
 
 The original Analyser pictures use version 1.42.3; the server-console pictures use Mongoose 1.4.0. The [first price-warning conversation](../start/with-claude.md#4-investigate-the-first-warning) uses plugin 0.1.10 and Analyser 1.43.0. Check reader compatibility separately from processor and host compatibility.
